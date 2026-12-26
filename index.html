@@ -107,6 +107,23 @@
 </head>
 <body class="bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] min-h-screen transition-colors duration-200">
 
+
+  <!-- Auto-Update Available Modal -->
+  <div id="update-available-modal" class="hidden fixed inset-0 z-[130] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#242526] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 dark:border-[#3E4042] text-center animate-fade-up">
+      <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-white shadow-lg" style="background: var(--brand);">
+        <i data-lucide="rocket" class="w-8 h-8"></i>
+      </div>
+      <span id="upd-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold mb-2">New Update Available</span>
+      <h3 id="upd-title" class="text-xl font-extrabold mb-1.5">Your Socially Updated!</h3>
+      <p id="upd-notes" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-5">A newer version is ready. Update now to get the latest features and fixes.</p>
+      <div class="flex gap-2">
+        <button onclick="dismissUpdateModal()" class="flex-1 py-2.5 rounded-xl bg-gray-200 dark:bg-[#3A3B3C] text-xs font-bold hover:opacity-90">Later</button>
+        <button onclick="applyAppUpdateNow()" class="flex-1 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-95" style="background: var(--brand);">Update Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-20 right-4 z-[120] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -189,7 +206,7 @@
           <img src="logo.jpg" alt="Your Socially" class="w-14 h-14 rounded-2xl object-cover shadow-lg ring-2 ring-blue-500/30" />
           <div class="text-left">
             <h1 id="auth-app-name" class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--brand);">Your Socially</h1>
-            <span id="auth-version-badge" class="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-gray-600 dark:text-gray-300">v3.0</span>
+            <span id="auth-version-badge" class="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-gray-600 dark:text-gray-300">v4.0</span>
           </div>
         </div>
         <p id="auth-tagline" class="text-base sm:text-xl text-gray-700 dark:text-gray-300 max-w-md mx-auto lg:mx-0 leading-relaxed">
@@ -291,7 +308,7 @@
             <img src="logo.jpg" alt="Your Socially" class="w-8 h-8 rounded-xl object-cover shadow-sm" />
             <div class="hidden sm:flex items-center gap-1.5">
               <span id="nav-app-name" class="font-extrabold text-[16px] tracking-tight" style="color: var(--brand);">Your Socially</span>
-              <span id="nav-version-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-[#3A3B3C] text-gray-600 dark:text-gray-300">v3.0</span>
+              <span id="nav-version-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-[#3A3B3C] text-gray-600 dark:text-gray-300">v4.0</span>
             </div>
           </button>
 
@@ -429,7 +446,7 @@
           <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-[#3E4042] shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Latest Upgrade</span>
-              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v3.0</span>
+              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v4.0</span>
             </div>
             <h4 id="right-upgrade-title" class="font-bold text-sm mb-1">Auth, Calls, ID Codes &amp; Editor</h4>
             <p id="right-upgrade-note" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
@@ -695,7 +712,7 @@
           <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background: var(--brand);"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
           <div class="min-w-0">
             <h3 class="font-bold text-sm sm:text-base truncate"><span id="adm-title-brand">Your Socially</span> — Admin Panel</h3>
-            <p class="text-[11px] text-gray-500 dark:text-gray-400">Admin: <span id="adm-signed-user" class="font-semibold">Admin1234</span> · Version <span id="adm-signed-ver" class="font-semibold">v3.0</span></p>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400">Admin: <span id="adm-signed-user" class="font-semibold">Admin1234</span> · Version <span id="adm-signed-ver" class="font-semibold">v4.0</span></p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -820,7 +837,7 @@
         config: {
           appName: 'Your Socially',
           tagline: 'Connect, share moments, message, voice & video call with everyone who matters.',
-          version: 'v3.0',
+          version: 'v4.0',
           themeIndex: 0,
           darkMode: false,
           announcementEnabled: true,
@@ -831,7 +848,7 @@
           adminPass: 'MYPASS2026',
         },
         changelog: [
-          { version: 'v3.0', title: 'Auth, Calls, ID Codes & Editor', notes: 'User signup/login, persistent sessions, audio/video calls, ID verification & live code editor.', date: '2026-12-26' },
+          { version: 'v4.0', title: 'Auth, Calls, ID Codes & Editor', notes: 'User signup/login, persistent sessions, audio/video calls, ID verification & live code editor.', date: '2026-12-26' },
           { version: 'v2.0', title: 'Admin Control & Themes', notes: 'Full upgrade system, live theme switcher, feature flags, and post moderation panel.', date: '2026-12-10' },
           { version: 'v1.0', title: 'Initial Launch', notes: 'News Feed, Stories, Reactions, Comments, Friends, and Messenger launched.', date: '2026-10-01' },
         ],
@@ -1849,7 +1866,7 @@
               }).join('')}
             </div>` : '<p class="text-xs text-gray-400">No blocked users.</p>'}
             <div class="mt-4 pt-3 border-t border-gray-100 dark:border-[#3E4042] flex items-center justify-between">
-              <button onclick="downloadAppHtml()" class="px-4 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>${t('download')}</button>
+              <div class="flex gap-2 flex-wrap"><button onclick="checkForAppUpdate(true)" class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-xs font-bold flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Check Update</button><button onclick="downloadAppHtml()" class="px-4 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>${t('download')}</button></div>
               <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700">${t('logout')}</button>
             </div>
           </div>
@@ -3071,6 +3088,59 @@
         navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }
+
+    // ---- Online Auto-Update Checker (reads ./version.json) ----
+    const APP_BUILD_VERSION = 'v4.0';
+    let latestServerVersion = null;
+
+    window.checkForAppUpdate = async function(manual = false) {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        if (manual) showToast('Update check works when hosted online.', 'info');
+        return;
+      }
+      try {
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('no version file');
+        const data = await res.json();
+        if (data && data.version && data.version !== APP_BUILD_VERSION) {
+          latestServerVersion = data.version;
+          document.getElementById('upd-badge').textContent = `${APP_BUILD_VERSION} → ${data.version}`;
+          document.getElementById('upd-title').textContent = data.title || 'New Update Available!';
+          document.getElementById('upd-notes').textContent = data.notes || 'Tap Update Now to load the latest version.';
+          openModal('update-available-modal');
+        } else if (manual) {
+          showToast(`You are on the latest version (${APP_BUILD_VERSION})!`, 'success');
+        }
+      } catch (e) {
+        if (manual) showToast('Could not check updates right now.', 'info');
+      }
+    };
+
+    window.dismissUpdateModal = function() {
+      closeModal('update-available-modal');
+    };
+
+    window.applyAppUpdateNow = async function() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+      } catch (e) {}
+      const url = new URL(location.href);
+      url.searchParams.set('v', latestServerVersion || Date.now());
+      location.replace(url.toString());
+    };
+
+    // Check automatically 1.5s after opening app
+    window.addEventListener('load', () => {
+      setTimeout(() => checkForAppUpdate(false), 1500);
+    });
+
     renderApp();
   </script>
 </body>
