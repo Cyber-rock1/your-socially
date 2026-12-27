@@ -4325,7 +4325,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v19.1';
+    const APP_BUILD_VERSION = 'v21.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -9125,7 +9125,7 @@
   
 
     // =========================================================================
-    // Your Socially V19.1 — Page Switch & Inside Page View, User Follow/Following
+    // Your Socially V21.0 — Page Switch & Inside Page View, User Follow/Following
     // System, Professional Mode Dashboard, Suggested Posts & Offline Re-sync
     // =========================================================================
     let activePageModeId = null; // non-null when user switched into a Page
@@ -9791,7 +9791,7 @@
   </div>
 
 
-  <!-- ===================== Your Socially V19.1 Styles & Script ===================== -->
+  <!-- ===================== Your Socially V21.0 Styles & Script ===================== -->
   <style>
     @keyframes ysVoiceBarPulse {
       0%, 100% { height: 4px; opacity: .55; }
@@ -9855,7 +9855,7 @@
 
   <script>
     // =========================================================================
-    // Your Socially V19.1 — Messenger Voice Messages (Record/Waveform/Speed),
+    // Your Socially V21.0 — Messenger Voice Messages (Record/Waveform/Speed),
     // Full Facebook-style Sounds (Record/Send/Receive/Post/Like/Cancel + Mute),
     // Chat Message Reactions, Reply-to-Message, and In-Chat Search
     // =========================================================================
@@ -10424,6 +10424,1028 @@
           : `<div class="m-auto text-xs text-gray-400">${v19InChatQuery ? 'No messages matched your search.' : 'Say hello, send a voice note 🎤, or start a call!'}</div>`;
         if (typingEl) hist.appendChild(typingEl);
         if (!v19InChatQuery && !v19OpenReactMsgId) hist.scrollTop = hist.scrollHeight;
+        if (window.lucide) lucide.createIcons();
+      };
+    })();
+  </script>
+
+
+  <!-- ===================== Your Socially V21.0 Messenger Action System ===================== -->
+  <style>
+    .ys-msg-dim-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .ys-msg-dim-overlay.hidden { display: none; }
+    .ys-action-bottom-bar {
+      background: #1C1D20;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .ys-action-bottom-bar button {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 5px; padding: 6px 4px; border-radius: 12px;
+      color: #E4E6EB; font-size: 11px; font-weight: 600;
+      transition: background 0.12s ease;
+    }
+    .ys-action-bottom-bar button:active { background: rgba(255,255,255,0.08); }
+    .ys-float-react-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 9999px;
+      background: #2C2D30; border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      max-width: calc(100vw - 24px);
+    }
+    .ys-float-react-pill button.ys-fr-emoji {
+      font-size: 26px; line-height: 1; padding: 2px;
+      transition: transform 0.12s ease;
+    }
+    .ys-float-react-pill button.ys-fr-emoji:active { transform: scale(1.3); }
+    .ys-float-react-pill button.ys-fr-plus {
+      width: 34px; height: 34px; border-radius: 9999px;
+      background: #4E4F50; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; line-height: 1;
+    }
+    .ys-emoji-sheet-panel {
+      background: #1E1F22;
+      border-radius: 22px 22px 0 0;
+      max-height: 76vh;
+      display: flex; flex-direction: column;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .ys-emoji-grid-btn {
+      font-size: 26px; line-height: 1; padding: 8px 0;
+      border-radius: 10px; text-align: center;
+      transition: background 0.1s ease, transform 0.1s ease;
+    }
+    .ys-emoji-grid-btn:active { background: rgba(255,255,255,0.1); transform: scale(1.22); }
+    .ys-more-card {
+      background: #26272B;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      width: min(320px, calc(100vw - 40px));
+      padding: 18px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .ys-more-card button {
+      width: 100%; text-align: left;
+      padding: 13px 6px; font-size: 16px; font-weight: 600;
+      color: #F2F3F5; border-radius: 12px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .ys-more-card button:active { background: rgba(255,255,255,0.08); }
+    .ys-pinned-banner {
+      background: #18191C;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 7px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+  </style>
+
+  <!-- Floating Reaction Pill + Highlighted Bubble + Bottom Bar (Messenger style) -->
+  <div id="ys-msg-action-overlay" class="ys-msg-dim-overlay hidden" onclick="closeMsgActionSheet()">
+    <div class="flex-1 flex flex-col items-center justify-center px-4 gap-3 overflow-hidden" onclick="event.stopPropagation()">
+      <div id="ys-action-react-pill" class="ys-float-react-pill"></div>
+      <div id="ys-action-msg-preview" class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm text-white bg-[#2E3035] border border-white/10 shadow-xl truncate"></div>
+    </div>
+    <div class="ys-action-bottom-bar" onclick="event.stopPropagation()">
+      <button type="button" onclick="ysActionReply()">
+        <span class="w-8 h-8 rounded-full flex items-center justify-center text-[#0084FF]"><i data-lucide="reply" class="w-6 h-6"></i></span>
+        <span>Reply</span>
+      </button>
+      <button type="button" onclick="ysActionCopy()">
+        <span class="w-8 h-8 rounded-full flex items-center justify-center text-[#0084FF]"><i data-lucide="copy" class="w-6 h-6"></i></span>
+        <span>Copy</span>
+      </button>
+      <button type="button" onclick="ysActionDelete()">
+        <span class="w-8 h-8 rounded-full flex items-center justify-center text-[#FF4D4F]"><i data-lucide="trash-2" class="w-6 h-6"></i></span>
+        <span>Delete</span>
+      </button>
+      <button type="button" onclick="openMsgMoreSheet()">
+        <span class="w-8 h-8 rounded-full flex items-center justify-center text-[#0084FF]"><i data-lucide="menu" class="w-6 h-6"></i></span>
+        <span>More</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Full Emoji Reaction Picker Sheet (when tapping +) -->
+  <div id="ys-emoji-sheet" class="ys-msg-dim-overlay hidden" onclick="closeEmojiSheet()">
+    <div class="ys-emoji-sheet-panel" onclick="event.stopPropagation()">
+      <div class="pt-2.5 pb-1 flex justify-center"><div class="w-10 h-1 rounded-full bg-white/30"></div></div>
+      <div class="px-4 py-2">
+        <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#3A3B3C]">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 shrink-0"></i>
+          <input id="ys-emoji-search" type="text" oninput="renderEmojiSheet(this.value)" placeholder="Search" class="flex-1 bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none" />
+        </div>
+      </div>
+      <div id="ys-emoji-sheet-body" class="flex-1 overflow-y-auto px-4 pb-6 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- More Popup Card (Pin / Forward / Unsend) -->
+  <div id="ys-msg-more-overlay" class="ys-msg-dim-overlay hidden items-center justify-center" onclick="closeMsgMoreSheet()">
+    <div class="ys-more-card" onclick="event.stopPropagation()">
+      <div class="text-xl font-extrabold text-white mb-2">More</div>
+      <button type="button" onclick="ysActionTogglePin()">
+        <i data-lucide="pin" class="w-5 h-5 text-[#0084FF]"></i>
+        <span id="ys-more-pin-label">Pin</span>
+      </button>
+      <button type="button" onclick="ysActionOpenForward()">
+        <i data-lucide="forward" class="w-5 h-5 text-[#0084FF]"></i>
+        <span>Forward</span>
+      </button>
+      <button id="ys-more-unsend-btn" type="button" onclick="ysActionUnsend()">
+        <i data-lucide="undo-2" class="w-5 h-5 text-amber-400"></i>
+        <span>Unsend</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Forward Message Friend Picker Modal -->
+  <div id="ys-forward-modal" class="ys-msg-dim-overlay hidden items-center justify-center" onclick="closeForwardModal()">
+    <div class="ys-more-card max-h-[75vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-lg font-extrabold text-white">Forward to...</span>
+        <button type="button" onclick="closeForwardModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ys-forward-list" class="flex-1 overflow-y-auto space-y-1.5"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Your Socially V21.0 — Full Facebook Messenger Action Overlay,
+    // Emoji Reaction Sheet (+), More Menu (Pin/Forward/Unsend), Time Dividers
+    // =========================================================================
+    (function() {
+      const DEFAULT_REACTIONS = ['❤️', '😆', '😮', '😢', '😡', '👍'];
+      const FB_REACTIONS = ['👍', '❤️', '🥰', '😆', '😮', '😢', '😡'];
+      const EMOJI_BANK = [
+        ['😀','smile happy grin'], ['😃','smile happy'], ['😄','happy laugh'], ['😁','grin teeth'],
+        ['😆','laugh haha xd'], ['🥹','tears happy moved'], ['😅','sweat laugh relief'], ['😂','cry laugh lol'],
+        ['🤣','rofl laugh floor'], ['🥲','smile tear'], ['☺️','blush smile'], ['😊','warm happy blush'],
+        ['😇','angel halo'], ['🙂','slight smile'], ['🙃','upside down'], ['😉','wink'],
+        ['😍','love heart eyes'], ['🥰','love hearts'], ['😘','kiss love'], ['😋','yum delicious'],
+        ['😛','tongue'], ['😜','wink tongue'], ['🤪','crazy goofy'], ['😝','squint tongue'],
+        ['🤗','hug'], ['🤭','giggle oops'], ['🫣','peek shy'], ['🤫','shh quiet'],
+        ['🤔','think hmm'], ['🫡','salute respect'], ['🤐','zip quiet'], ['🤨','skeptic'],
+        ['😐','neutral'], ['😑','blank'], ['😒','unimpressed'], ['🙄','eye roll'],
+        ['😬','awkward'], ['😌','relieved peace'], ['😔','sad down'], ['😪','sleepy'],
+        ['😴','sleep zzz'], ['😷','mask sick'], ['🤒','fever sick'], ['🤮','vomit sick'],
+        ['🤧','sneeze'], ['🥵','hot heat'], ['🥶','cold freeze'], ['🤯','mind blown'],
+        ['😎','cool sunglasses'], ['🤓','nerd glasses'], ['😕','confused'], ['😟','worried'],
+        ['😮','wow omg'], ['😲','astonished'], ['😳','shocked blush'], ['🥺','pleading cute'],
+        ['😢','cry sad tear'], ['😭','sob crying'], ['😱','scream scared'], ['😖','frustrated'],
+        ['😞','disappointed'], ['😤','steam angry'], ['😡','angry mad'], ['🤬','swear rage'],
+        ['💀','dead skull'], ['🤡','clown'], ['👻','ghost'], ['🫶','heart hands love'],
+        ['❤️','red heart love'], ['🧡','orange heart'], ['💛','yellow heart'], ['💚','green heart'],
+        ['💙','blue heart'], ['💜','purple heart'], ['🖤','black heart'], ['🤍','white heart'],
+        ['💔','broken heart'], ['🔥','fire lit hot'], ['✨','sparkle star'], ['🎉','party celebrate'],
+        ['🎊','confetti'], ['💯','100 perfect'], ['✅','check yes ok'], ['❌','no cross'],
+        ['👍','thumbs up like'], ['👎','thumbs down dislike'], ['👏','clap applause'], ['🙏','pray thanks please'],
+        ['💪','strong muscle'], ['🤝','handshake deal'], ['✌️','peace victory'], ['👌','ok perfect'],
+        ['🌹','rose flower'], ['🌸','blossom'], ['☕','coffee tea'], ['🍕','pizza food']
+      ];
+
+      let actUid = null;
+      let actMsgId = null;
+      let pressTimer = null;
+
+      function getQuickReactions() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('ys_quick_reactions') || 'null');
+          if (Array.isArray(saved) && saved.length === 6) return saved;
+        } catch (_) {}
+        return DEFAULT_REACTIONS.slice();
+      }
+      function getRecentReactions() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('ys_recent_reactions') || 'null');
+          if (Array.isArray(saved) && saved.length) return saved.slice(0, 8);
+        } catch (_) {}
+        return ['👍', '😒', '🤭'];
+      }
+      function pushRecentReaction(em) {
+        try {
+          const list = [em, ...getRecentReactions().filter(x => x !== em)].slice(0, 8);
+          localStorage.setItem('ys_recent_reactions', JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function getActMsg() {
+        if (!actUid || !actMsgId) return null;
+        const list = state.messages[actUid] || [];
+        const idx = list.findIndex(x => x.id === actMsgId);
+        return idx >= 0 ? { msg: list[idx], idx } : null;
+      }
+
+      function getPinnedForChat(uid) {
+        try {
+          const all = JSON.parse(localStorage.getItem('ys_pinned_msgs') || '{}');
+          return all[uid] || null;
+        } catch (_) { return null; }
+      }
+      function setPinnedForChat(uid, pinObj) {
+        try {
+          const all = JSON.parse(localStorage.getItem('ys_pinned_msgs') || '{}');
+          if (pinObj) all[uid] = pinObj; else delete all[uid];
+          localStorage.setItem('ys_pinned_msgs', JSON.stringify(all));
+        } catch (_) {}
+        if (typeof fbDb !== 'undefined' && fbDb && typeof chatPairId === 'function' && loggedInUserId) {
+          const pairId = chatPairId(loggedInUserId, uid);
+          fbDb.collection('chatMeta').doc(pairId).set({ pinnedMsg: pinObj || null }, { merge: true }).catch(() => {});
+        }
+      }
+
+      window.openMsgActionSheet = function(uid, msgId) {
+        const list = state.messages[uid] || [];
+        const m = list.find(x => x.id === msgId);
+        if (!m || m.unsent) return;
+        actUid = uid;
+        actMsgId = msgId;
+        if (typeof window.ysVibrate === 'function') window.ysVibrate(20);
+
+        const pill = document.getElementById('ys-action-react-pill');
+        if (pill) {
+          const qrs = getQuickReactions();
+          pill.innerHTML = qrs.map(em =>
+            `<button type="button" class="ys-fr-emoji" onclick="ysApplyReaction('${em}')">${em}</button>`
+          ).join('') + `<button type="button" class="ys-fr-plus" onclick="openEmojiSheet()" title="More emojis">+</button>`;
+        }
+        const prev = document.getElementById('ys-action-msg-preview');
+        if (prev) {
+          const label = m.mediaType === 'voice' ? '🎤 Voice message'
+            : (m.mediaType === 'image' ? '📷 Photo'
+            : (m.mediaType === 'video' ? '🎬 Video' : (m.text || 'Message')));
+          prev.textContent = label;
+          prev.style.background = (m.from === loggedInUserId) ? '#0084FF' : '#2E3035';
+        }
+        document.getElementById('ys-msg-action-overlay')?.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      window.closeMsgActionSheet = function() {
+        document.getElementById('ys-msg-action-overlay')?.classList.add('hidden');
+      };
+
+      window.ysApplyReaction = function(em) {
+        if (!actUid || !actMsgId) return;
+        pushRecentReaction(em);
+        if (typeof window.reactToChatMessage === 'function') {
+          window.reactToChatMessage(actUid, actMsgId, em);
+        }
+        window.closeEmojiSheet();
+        window.closeMsgActionSheet();
+      };
+
+      window.ysActionReply = function() {
+        if (actUid && actMsgId && typeof window.startChatReply === 'function') {
+          window.startChatReply(actUid, actMsgId);
+        }
+        window.closeMsgActionSheet();
+      };
+
+      window.ysActionCopy = function() {
+        const hit = getActMsg();
+        if (hit && hit.msg.text) {
+          try { navigator.clipboard.writeText(hit.msg.text); } catch (_) {}
+          if (typeof showToast === 'function') showToast('Copied!', 'success');
+        } else {
+          if (typeof showToast === 'function') showToast('Nothing to copy', 'info');
+        }
+        window.closeMsgActionSheet();
+      };
+
+      window.ysActionDelete = function() {
+        const hit = getActMsg();
+        if (hit && typeof window.deleteChatMessage === 'function') {
+          window.deleteChatMessage(actUid, hit.idx);
+        }
+        window.closeMsgActionSheet();
+      };
+
+      // ---- Full Emoji Sheet (+) ----
+      window.openEmojiSheet = function() {
+        document.getElementById('ys-msg-action-overlay')?.classList.add('hidden');
+        const inp = document.getElementById('ys-emoji-search');
+        if (inp) inp.value = '';
+        window.renderEmojiSheet('');
+        const sh = document.getElementById('ys-emoji-sheet');
+        if (sh) sh.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      };
+      window.closeEmojiSheet = function() {
+        document.getElementById('ys-emoji-sheet')?.classList.add('hidden');
+      };
+      window.renderEmojiSheet = function(q) {
+        const body = document.getElementById('ys-emoji-sheet-body');
+        if (!body) return;
+        const term = String(q || '').trim().toLowerCase();
+        if (term) {
+          const matches = EMOJI_BANK.filter(e => e[1].includes(term) || e[0].includes(term));
+          body.innerHTML = matches.length
+            ? `<div class="grid grid-cols-6 gap-1">${matches.map(e => `<button type="button" class="ys-emoji-grid-btn" onclick="ysApplyReaction('${e[0]}')">${e[0]}</button>`).join('')}</div>`
+            : `<div class="text-center text-sm text-gray-400 py-8">No emojis found</div>`;
+          return;
+        }
+        const qrs = getQuickReactions();
+        const rec = getRecentReactions();
+        body.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-gray-300">Your reactions</span>
+              <span class="text-xs font-bold text-[#0084FF]">Tap to use</span>
+            </div>
+            <div class="grid grid-cols-6 gap-1">${qrs.map(em => `<button type="button" class="ys-emoji-grid-btn" onclick="ysApplyReaction('${em}')">${em}</button>`).join('')}</div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-gray-300 mb-2">Recent</div>
+            <div class="grid grid-cols-6 gap-1">${rec.map(em => `<button type="button" class="ys-emoji-grid-btn" onclick="ysApplyReaction('${em}')">${em}</button>`).join('')}</div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-gray-300 mb-2">Facebook Reactions</div>
+            <div class="grid grid-cols-7 gap-1">${FB_REACTIONS.map(em => `<button type="button" class="ys-emoji-grid-btn" onclick="ysApplyReaction('${em}')">${em}</button>`).join('')}</div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-gray-300 mb-2">Smileys & people</div>
+            <div class="grid grid-cols-6 gap-1">${EMOJI_BANK.map(e => `<button type="button" class="ys-emoji-grid-btn" onclick="ysApplyReaction('${e[0]}')">${e[0]}</button>`).join('')}</div>
+          </div>
+        `;
+      };
+
+      // ---- More Sheet (Pin / Forward / Unsend) ----
+      window.openMsgMoreSheet = function() {
+        const hit = getActMsg();
+        if (!hit) return;
+        document.getElementById('ys-msg-action-overlay')?.classList.add('hidden');
+        const pin = getPinnedForChat(actUid);
+        const pinLbl = document.getElementById('ys-more-pin-label');
+        if (pinLbl) pinLbl.textContent = (pin && pin.id === actMsgId) ? 'Unpin' : 'Pin';
+        const unsendBtn = document.getElementById('ys-more-unsend-btn');
+        if (unsendBtn) unsendBtn.style.display = (hit.msg.from === loggedInUserId) ? 'flex' : 'none';
+        const ov = document.getElementById('ys-msg-more-overlay');
+        if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+        if (window.lucide) lucide.createIcons();
+      };
+      window.closeMsgMoreSheet = function() {
+        const ov = document.getElementById('ys-msg-more-overlay');
+        if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+      };
+      window.ysActionTogglePin = function() {
+        const hit = getActMsg();
+        if (!hit) return;
+        const pin = getPinnedForChat(actUid);
+        if (pin && pin.id === actMsgId) {
+          setPinnedForChat(actUid, null);
+          if (typeof showToast === 'function') showToast('Message unpinned', 'info');
+        } else {
+          const text = hit.msg.mediaType === 'voice' ? '🎤 Voice message'
+            : (hit.msg.mediaType === 'image' ? '📷 Photo'
+            : (hit.msg.mediaType === 'video' ? '🎬 Video' : (hit.msg.text || 'Message')));
+          setPinnedForChat(actUid, { id: hit.msg.id, text: text.slice(0, 90) });
+          if (typeof showToast === 'function') showToast('Message pinned!', 'success');
+        }
+        window.closeMsgMoreSheet();
+        if (typeof renderMessagesModal === 'function') renderMessagesModal();
+      };
+      window.ysUnpinChat = function(uid) {
+        setPinnedForChat(uid, null);
+        if (typeof renderMessagesModal === 'function') renderMessagesModal();
+      };
+      window.ysActionUnsend = function() {
+        const hit = getActMsg();
+        if (hit && typeof window.unsendChatMessage === 'function') {
+          window.unsendChatMessage(actUid, hit.idx);
+        }
+        window.closeMsgMoreSheet();
+      };
+
+      // ---- Forward Modal ----
+      window.ysActionOpenForward = function() {
+        window.closeMsgMoreSheet();
+        const listEl = document.getElementById('ys-forward-list');
+        if (!listEl) return;
+        const others = (state.users || []).filter(u => u.id !== loggedInUserId && !u.banned);
+        listEl.innerHTML = others.length ? others.map(u => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-white/5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${escapeHtml(u.avatar || '')}" class="w-9 h-9 rounded-full object-cover bg-gray-700 shrink-0" />
+              <span class="text-sm font-bold text-white truncate">${escapeHtml(u.name || 'User')}</span>
+            </div>
+            <button type="button" onclick="ysDoForward('${escapeHtml(u.id)}')" class="px-3.5 py-1.5 rounded-full bg-[#0084FF] text-white text-xs font-extrabold shrink-0">Send</button>
+          </div>
+        `).join('') : '<div class="text-xs text-gray-400 text-center py-4">No users found</div>';
+        const m = document.getElementById('ys-forward-modal');
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        if (window.lucide) lucide.createIcons();
+      };
+      window.closeForwardModal = function() {
+        const m = document.getElementById('ys-forward-modal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      };
+      window.ysDoForward = function(targetUid) {
+        const hit = getActMsg();
+        if (!hit || !targetUid) return;
+        const src = hit.msg;
+        if (!state.messages[targetUid]) state.messages[targetUid] = [];
+        const fwd = {
+          id: 'm' + Date.now() + Math.random().toString(36).slice(2, 6),
+          from: loggedInUserId,
+          text: src.text || '',
+          mediaType: src.mediaType || '',
+          mediaUrl: src.mediaUrl || '',
+          durationSec: src.durationSec || 0,
+          forwarded: true,
+          reactions: {},
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          ts: Date.now(),
+          seenAt: 0
+        };
+        state.messages[targetUid].push(fwd);
+        if (typeof pushCloudChatMessage === 'function') pushCloudChatMessage(targetUid, fwd);
+        if (typeof saveState === 'function') saveState();
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('msg-send');
+        window.closeForwardModal();
+        if (typeof showToast === 'function') showToast('Forwarded!', 'success');
+      };
+
+      // ---- Long-Press Handler Delegation on #msg-history ----
+      function bindLongPress() {
+        const hist = document.getElementById('msg-history');
+        if (!hist || hist.dataset.v20Bound) return;
+        hist.dataset.v20Bound = '1';
+        const start = (ev) => {
+          const b = ev.target.closest('[data-ys-msg-id]');
+          if (!b) return;
+          if (ev.target.closest('button, input, video, a')) return;
+          clearTimeout(pressTimer);
+          const mid = b.getAttribute('data-ys-msg-id');
+          pressTimer = setTimeout(() => {
+            if (activeChatUserId && mid) window.openMsgActionSheet(activeChatUserId, mid);
+          }, 380);
+        };
+        const cancel = () => clearTimeout(pressTimer);
+        hist.addEventListener('touchstart', start, { passive: true });
+        hist.addEventListener('touchend', cancel, { passive: true });
+        hist.addEventListener('touchmove', cancel, { passive: true });
+        hist.addEventListener('mousedown', start);
+        hist.addEventListener('mouseup', cancel);
+        hist.addEventListener('mouseleave', cancel);
+      }
+
+      // ---- Wrap renderMessagesModal to add Pinned Banner, Long-Press Attributes & Time Dividers ----
+      const _v20OrigRender = window.renderMessagesModal;
+      window.renderMessagesModal = function() {
+        if (typeof _v20OrigRender === 'function') _v20OrigRender();
+        bindLongPress();
+        if (!activeChatUserId || !loggedInUserId) return;
+
+        // Pinned message banner below #msg-header
+        const header = document.getElementById('msg-header');
+        const oldPin = document.getElementById('ys-pinned-banner-el');
+        const pin = getPinnedForChat(activeChatUserId);
+        if (pin && header && header.parentElement) {
+          let el = oldPin;
+          if (!el) {
+            el = document.createElement('div');
+            el.id = 'ys-pinned-banner-el';
+            el.className = 'ys-pinned-banner shrink-0';
+            header.insertAdjacentElement('afterend', el);
+          }
+          el.innerHTML = `<div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="pin" class="w-3.5 h-3.5 text-[#0084FF] shrink-0"></i>
+            <span class="text-[11px] font-bold text-[#0084FF] shrink-0">Pinned:</span>
+            <span class="text-xs text-gray-200 truncate">${escapeHtml(pin.text || '')}</span>
+          </div>
+          <button type="button" onclick="ysUnpinChat('${escapeHtml(activeChatUserId)}')" class="text-[10px] font-bold text-gray-400 hover:text-white px-1.5 shrink-0">Unpin</button>`;
+          if (window.lucide) lucide.createIcons();
+        } else if (oldPin) {
+          oldPin.remove();
+        }
+
+        // Attach data-ys-msg-id + subtle ••• trigger + Forwarded label to each message bubble
+        const hist = document.getElementById('msg-history');
+        if (!hist) return;
+        const msgs = (state.messages[activeChatUserId] || []).filter(m => !m.unsent);
+        const rows = Array.from(hist.children).filter(c => c.classList && c.classList.contains('flex-col'));
+        rows.forEach((row, i) => {
+          const m = msgs[i];
+          if (!m || !m.id) return;
+          row.setAttribute('data-ys-msg-id', m.id);
+          const actions = row.querySelector('.ys-msg-mini-actions');
+          if (actions && !actions.querySelector('.ys-v20-more-btn')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ys-v20-more-btn text-[10px] font-bold text-[#0084FF] px-1 hover:underline';
+            btn.textContent = '•••';
+            btn.title = 'React / Reply / Pin / Forward';
+            btn.onclick = (e) => { e.stopPropagation(); window.openMsgActionSheet(activeChatUserId, m.id); };
+            actions.appendChild(btn);
+          }
+          if (m.forwarded && !row.querySelector('.ys-fwd-tag')) {
+            const tag = document.createElement('div');
+            tag.className = 'ys-fwd-tag text-[9px] italic text-gray-400 px-1 mb-0.5';
+            tag.textContent = '↪ Forwarded';
+            row.insertBefore(tag, row.firstChild);
+          }
+        });
+      };
+    })();
+  </script>
+
+
+  <!-- ===================== Your Socially V21.0 Full Facebook Pages System ===================== -->
+  <div id="ys-page-edit-modal" class="hidden fixed inset-0 z-[115] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('ys-page-edit-modal')">
+    <div class="w-full max-w-md bg-white dark:bg-[#242526] rounded-3xl p-5 border border-gray-200 dark:border-white/10 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-gray-900 dark:text-white">Edit Page Info</h3>
+        <button type="button" onclick="closeModal('ys-page-edit-modal')" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 flex items-center justify-center text-gray-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <input id="pe-name" type="text" placeholder="Page Name" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1877F2]" />
+        <input id="pe-category" type="text" placeholder="Category (e.g. Digital Creator, Shop, Blog)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1877F2]" />
+        <textarea id="pe-bio" rows="2" placeholder="Page Bio / Description" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1877F2]"></textarea>
+        <input id="pe-location" type="text" placeholder="Location (e.g. Jashore, Bangladesh)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white focus:outline-none" />
+        <input id="pe-phone" type="text" placeholder="Phone / WhatsApp (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white focus:outline-none" />
+        <input id="pe-website" type="text" placeholder="Website or link (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white focus:outline-none" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('ys-page-edit-modal')" class="flex-1 py-2.5 rounded-xl bg-gray-200 dark:bg-[#3A3B3C] text-gray-800 dark:text-white font-bold text-xs">Cancel</button>
+        <button type="button" onclick="savePageEditInfo()" class="flex-1 py-2.5 rounded-xl bg-[#1877F2] text-white font-extrabold text-xs">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Page Switcher Sheet (Personal ID <-> All Your Pages) -->
+  <div id="ys-page-switcher-modal" class="hidden fixed inset-0 z-[116] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-page-switcher-modal')">
+    <div class="w-full sm:max-w-md bg-white dark:bg-[#242526] rounded-t-3xl sm:rounded-3xl p-5 border border-gray-200 dark:border-white/10 shadow-2xl max-h-[75vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-gray-900 dark:text-white">Switch Profile / Page</h3>
+        <button type="button" onclick="closeModal('ys-page-switcher-modal')" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 flex items-center justify-center text-gray-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ys-page-switcher-list" class="flex-1 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Your Socially V21.0 — Full Facebook Page Profile (Tabs: Posts / About /
+    // Photos / Dashboard), In-Page Rich Composer (Photo + BG + Check-In),
+    // Cover/Avatar Upload, Pin/Edit/Delete Page Posts, Quick Page Switcher
+    // =========================================================================
+    (function() {
+      let v21PageTab = 'posts';
+      let v21DraftPhoto = '';
+      let v21DraftBg = '';
+      let v21EditingPageId = null;
+
+      const V21_BGS = [
+        { name: 'None', css: '' },
+        { name: 'Blue', css: 'linear-gradient(135deg,#1877F2,#4F46E5)' },
+        { name: 'Sunset', css: 'linear-gradient(135deg,#FF416C,#FF4B2B)' },
+        { name: 'Emerald', css: 'linear-gradient(135deg,#059669,#10B981)' },
+        { name: 'Royal', css: 'linear-gradient(135deg,#7C3AED,#EC4899)' },
+        { name: 'Dark', css: 'linear-gradient(135deg,#111827,#374151)' }
+      ];
+
+      function syncPageDoc(pg) {
+        if (typeof fbDb !== 'undefined' && fbDb && pg && pg.id) {
+          try { fbDb.collection('pages').doc(pg.id).set(pg, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+      }
+
+      function syncPostDoc(p) {
+        if (typeof fbDb !== 'undefined' && fbDb && p && p.id) {
+          try { fbDb.collection('posts').doc(p.id).set(p, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+      }
+
+      function compressImgFile(file, maxW, quality, cb) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            cb(c.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      window.setPageProfileTab = function(tab, pageId) {
+        v21PageTab = tab;
+        window.openPageProfileView(pageId);
+      };
+
+      window.handlePagePhotoPick = function(ev, kind, pageId) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!pg) return;
+        compressImgFile(file, kind === 'cover' ? 900 : 320, kind === 'cover' ? 0.72 : 0.78, (dataUrl) => {
+          if (kind === 'cover') pg.coverUrl = dataUrl;
+          else pg.avatarUrl = dataUrl;
+          syncPageDoc(pg);
+          if (typeof saveState === 'function') saveState();
+          if (typeof showToast === 'function') showToast(kind === 'cover' ? 'Page cover updated!' : 'Page photo updated!', 'success');
+          if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like');
+          window.openPageProfileView(pageId);
+        });
+      };
+
+      window.handlePageDraftPhoto = function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        compressImgFile(file, 820, 0.74, (dataUrl) => {
+          v21DraftPhoto = dataUrl;
+          v21DraftBg = '';
+          const prev = document.getElementById('v21-pg-draft-prev');
+          if (prev) {
+            prev.innerHTML = `<div class="relative mt-2"><img src="${dataUrl}" class="w-full max-h-56 object-cover rounded-xl border border-gray-200 dark:border-white/10"/><button type="button" onclick="clearPageDraftPhoto()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs font-bold">✕</button></div>`;
+          }
+        });
+      };
+      window.clearPageDraftPhoto = function() {
+        v21DraftPhoto = '';
+        const prev = document.getElementById('v21-pg-draft-prev');
+        if (prev) prev.innerHTML = '';
+      };
+
+      window.setPageDraftBg = function(css) {
+        v21DraftBg = css || '';
+        const ta = document.getElementById('v21-pg-post-text');
+        if (ta) {
+          if (v21DraftBg) {
+            ta.style.background = v21DraftBg;
+            ta.style.color = '#ffffff';
+            ta.style.fontWeight = '700';
+            ta.style.textAlign = 'center';
+            ta.style.padding = '22px 14px';
+          } else {
+            ta.style.background = '';
+            ta.style.color = '';
+            ta.style.fontWeight = '';
+            ta.style.textAlign = '';
+            ta.style.padding = '';
+          }
+        }
+      };
+
+      window.submitRichPagePost = function(pageId) {
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!pg) return;
+        const ta = document.getElementById('v21-pg-post-text');
+        const locEl = document.getElementById('v21-pg-post-loc');
+        const txt = (ta ? ta.value : '').trim();
+        const loc = (locEl ? locEl.value : '').trim();
+        if (!txt && !v21DraftPhoto) {
+          if (typeof showToast === 'function') showToast('কিছু লিখুন অথবা ছবি যোগ করুন', 'error');
+          return;
+        }
+        const newPost = {
+          id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5),
+          userId: loggedInUserId,
+          pageId: pg.id,
+          pageName: pg.name,
+          pageAvatar: pg.avatarUrl || '',
+          text: txt,
+          image: v21DraftPhoto || '',
+          bgStyle: v21DraftPhoto ? '' : (v21DraftBg || ''),
+          location: loc,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now(),
+          likes: [],
+          comments: [],
+          shares: 0,
+          views: 1,
+          viewerIds: [loggedInUserId]
+        };
+        if (!Array.isArray(state.posts)) state.posts = [];
+        state.posts.unshift(newPost);
+        syncPostDoc(newPost);
+        v21DraftPhoto = '';
+        v21DraftBg = '';
+        if (typeof saveState === 'function') saveState();
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('post');
+        if (typeof window.ysVibrate === 'function') window.ysVibrate(18);
+        if (typeof showToast === 'function') showToast(`Posted on ${pg.name}!`, 'success');
+        if (typeof renderApp === 'function') renderApp();
+        window.openPageProfileView(pageId);
+      };
+
+      window.toggleLikePagePost = function(postId, pageId) {
+        const p = (state.posts || []).find(x => x.id === postId);
+        if (!p) return;
+        if (!Array.isArray(p.likes)) p.likes = [];
+        const idx = p.likes.indexOf(loggedInUserId);
+        if (idx >= 0) p.likes.splice(idx, 1);
+        else { p.likes.push(loggedInUserId); if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like'); }
+        syncPostDoc(p);
+        if (typeof saveState === 'function') saveState();
+        window.openPageProfileView(pageId);
+      };
+
+      window.togglePinPagePost = function(postId, pageId) {
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!pg) return;
+        pg.pinnedPostId = (pg.pinnedPostId === postId) ? '' : postId;
+        syncPageDoc(pg);
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast(pg.pinnedPostId ? '📌 Post pinned to top!' : 'Post unpinned', 'success');
+        window.openPageProfileView(pageId);
+      };
+
+      window.deletePagePost = function(postId, pageId) {
+        if (!confirm('এই পোস্টটি ডিলিট করবেন?')) return;
+        state.posts = (state.posts || []).filter(x => x.id !== postId);
+        if (typeof fbDb !== 'undefined' && fbDb) {
+          try { fbDb.collection('posts').doc(postId).delete().catch(() => {}); } catch (_) {}
+        }
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast('Post deleted', 'info');
+        if (typeof renderApp === 'function') renderApp();
+        window.openPageProfileView(pageId);
+      };
+
+      window.editPagePost = function(postId, pageId) {
+        const p = (state.posts || []).find(x => x.id === postId);
+        if (!p) return;
+        const next = prompt('Edit post text:', p.text || '');
+        if (next === null) return;
+        p.text = next.trim();
+        p.edited = true;
+        syncPostDoc(p);
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast('Post updated!', 'success');
+        window.openPageProfileView(pageId);
+      };
+
+      window.sharePageLink = function(pageId) {
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!pg) return;
+        const url = `${location.origin}${location.pathname}?page=${encodeURIComponent(pg.id)}`;
+        try { navigator.clipboard.writeText(url); } catch (_) {}
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('share');
+        if (typeof showToast === 'function') showToast(`Page link copied: ${pg.name}`, 'success');
+      };
+
+      window.openPageEditModal = function(pageId) {
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!pg) return;
+        v21EditingPageId = pageId;
+        document.getElementById('pe-name').value = pg.name || '';
+        document.getElementById('pe-category').value = pg.category || '';
+        document.getElementById('pe-bio').value = pg.bio || '';
+        document.getElementById('pe-location').value = pg.location || '';
+        document.getElementById('pe-phone').value = pg.phone || '';
+        document.getElementById('pe-website').value = pg.website || '';
+        openModal('ys-page-edit-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      window.savePageEditInfo = function() {
+        const pg = (state.pages || []).find(x => x.id === v21EditingPageId);
+        if (!pg) return;
+        const nm = document.getElementById('pe-name').value.trim();
+        if (!nm) return;
+        pg.name = nm;
+        pg.category = document.getElementById('pe-category').value.trim() || 'Digital Creator';
+        pg.bio = document.getElementById('pe-bio').value.trim();
+        pg.location = document.getElementById('pe-location').value.trim();
+        pg.phone = document.getElementById('pe-phone').value.trim();
+        pg.website = document.getElementById('pe-website').value.trim();
+        syncPageDoc(pg);
+        if (typeof saveState === 'function') saveState();
+        closeModal('ys-page-edit-modal');
+        if (typeof showToast === 'function') showToast('Page info saved!', 'success');
+        if (typeof renderApp === 'function') renderApp();
+        window.openPageProfileView(pg.id);
+      };
+
+      window.openPageSwitcher = function() {
+        if (typeof ensurePagesArray === 'function') ensurePagesArray();
+        const me = (typeof currentUser === 'function') ? currentUser() : { name: 'Me', avatar: '' };
+        const owned = (state.pages || []).filter(p => p.ownerId === loggedInUserId);
+        const listEl = document.getElementById('ys-page-switcher-list');
+        if (!listEl) return;
+        const isPersonal = !activePageModeId;
+        listEl.innerHTML = `
+          <button type="button" onclick="switchBackToPersonalProfile(); closeModal('ys-page-switcher-modal')" class="w-full flex items-center justify-between p-2.5 rounded-2xl ${isPersonal ? 'bg-[#1877F2]/15 border border-[#1877F2]' : 'hover:bg-gray-100 dark:hover:bg-white/5'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeHtml(me.avatar || '')}" class="w-10 h-10 rounded-full object-cover bg-gray-700 shrink-0"/>
+              <div class="text-left min-w-0">
+                <div class="text-sm font-extrabold text-gray-900 dark:text-white truncate">${escapeHtml(me.name || 'Personal Profile')}</div>
+                <div class="text-[11px] text-gray-400">Personal Profile</div>
+              </div>
+            </div>
+            ${isPersonal ? '<span class="text-xs font-extrabold text-[#1877F2]">Active ✓</span>' : ''}
+          </button>
+          ${owned.map(pg => {
+            const act = activePageModeId === pg.id;
+            return `<button type="button" onclick="switchIntoPage('${escapeHtml(pg.id)}'); closeModal('ys-page-switcher-modal')" class="w-full flex items-center justify-between p-2.5 rounded-2xl ${act ? 'bg-[#1877F2]/15 border border-[#1877F2]' : 'hover:bg-gray-100 dark:hover:bg-white/5'}">
+              <div class="flex items-center gap-3 min-w-0">
+                ${pg.avatarUrl
+                  ? `<img src="${escapeHtml(pg.avatarUrl)}" class="w-10 h-10 rounded-xl object-cover shrink-0"/>`
+                  : `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1877F2] to-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">${escapeHtml((pg.name || 'P')[0].toUpperCase())}</div>`}
+                <div class="text-left min-w-0">
+                  <div class="text-sm font-extrabold text-gray-900 dark:text-white truncate">${escapeHtml(pg.name)} ✓</div>
+                  <div class="text-[11px] text-gray-400">${escapeHtml(pg.category || 'Page')} · ${(pg.followers || []).length} followers</div>
+                </div>
+              </div>
+              ${act ? '<span class="text-xs font-extrabold text-[#1877F2]">Active ✓</span>' : '<span class="text-[11px] font-bold text-[#1877F2]">Switch</span>'}
+            </button>`;
+          }).join('')}
+        `;
+        openModal('ys-page-switcher-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      // ---- Full Upgraded openPageProfileView (Facebook Page A-to-Z!) ----
+      window.openPageProfileView = function(pageId) {
+        if (typeof ensurePagesArray === 'function') ensurePagesArray();
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!pg) return;
+        viewingPageId = pageId;
+        const isOwner = pg.ownerId === loggedInUserId;
+        const isFollowing = (pg.followers || []).includes(loggedInUserId);
+        const isActing = activePageModeId === pg.id;
+
+        document.getElementById('pp-topbar-title').textContent = pg.name;
+        const repBtn = document.getElementById('pp-report-btn');
+        if (repBtn) repBtn.onclick = () => reportPageToAdmin(pg.id);
+
+        let pagePosts = (state.posts || []).filter(p => p.pageId === pg.id || (p.text || '').startsWith(`[${pg.name}]`));
+        // Sort pinned post to the very top
+        if (pg.pinnedPostId) {
+          pagePosts = pagePosts.slice().sort((a, b) => (a.id === pg.pinnedPostId ? -1 : (b.id === pg.pinnedPostId ? 1 : (b.createdAt || 0) - (a.createdAt || 0))));
+        }
+        const photoPosts = pagePosts.filter(p => p.image);
+        const totalLikes = pagePosts.reduce((s, p) => s + ((p.likes || []).length), 0);
+        const totalComments = pagePosts.reduce((s, p) => s + ((p.comments || []).length), 0);
+        const totalViews = pagePosts.reduce((s, p) => s + Number(p.views || (p.viewerIds || []).length || 1), 0);
+
+        const coverHtml = pg.coverUrl
+          ? `<img src="${escapeHtml(pg.coverUrl)}" class="w-full h-40 object-cover"/>`
+          : `<div class="w-full h-40 bg-gradient-to-br from-[#1877F2] via-indigo-600 to-purple-700"></div>`;
+        const avatarHtml = pg.avatarUrl
+          ? `<img src="${escapeHtml(pg.avatarUrl)}" class="w-24 h-24 rounded-3xl object-cover border-4 border-white dark:border-[#18191A] shadow-xl bg-gray-800"/>`
+          : `<div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-700 border-4 border-white dark:border-[#18191A] text-white font-extrabold text-4xl flex items-center justify-center shadow-xl">${escapeHtml((pg.name || 'P').slice(0, 1).toUpperCase())}</div>`;
+
+        const tabs = [
+          { id: 'posts', label: 'Posts' },
+          { id: 'about', label: 'About' },
+          { id: 'photos', label: 'Photos' },
+          ...(isOwner ? [{ id: 'dashboard', label: 'Dashboard' }] : [])
+        ];
+        if (!tabs.some(t => t.id === v21PageTab)) v21PageTab = 'posts';
+
+        let tabContent = '';
+        if (v21PageTab === 'posts') {
+          const composerHtml = isOwner ? `
+            <div class="bg-[#F0F2F5] dark:bg-[#242526] rounded-2xl p-3.5 border border-gray-200 dark:border-white/10 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-[#1877F2]">🚩 Post as ${escapeHtml(pg.name)}</span>
+              </div>
+              <textarea id="v21-pg-post-text" rows="2" placeholder="What's on your Page's mind?" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#3A3B3C] text-gray-900 dark:text-white text-sm placeholder-gray-400 focus:outline-none"></textarea>
+              <div id="v21-pg-draft-prev"></div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${V21_BGS.map(b => `<button type="button" onclick="setPageDraftBg('${b.css}')" title="${b.name}" class="w-6 h-6 rounded-full border ${b.css ? 'border-white/40' : 'border-gray-400 bg-white dark:bg-gray-700'}" style="${b.css ? 'background:' + b.css : ''}"></button>`).join('')}
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="v21-pg-post-loc" type="text" placeholder="📍 Check-in location (optional)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-[#3A3B3C] text-xs text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none" />
+                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold shrink-0">
+                  📷 Photo
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePageDraftPhoto(event)" />
+                </label>
+                <button type="button" onclick="submitRichPagePost('${pg.id}')" class="px-4 py-1.5 rounded-xl bg-[#1877F2] text-white text-xs font-extrabold shrink-0">Post</button>
+              </div>
+            </div>` : '';
+
+          const postsHtml = pagePosts.length ? pagePosts.map(p => {
+            const cleanText = escapeHtml((p.text || '').replace(`[${pg.name}] `, ''));
+            const liked = (p.likes || []).includes(loggedInUserId);
+            const isPinned = pg.pinnedPostId === p.id;
+            return `
+              <div class="bg-[#F0F2F5] dark:bg-[#242526] rounded-2xl p-3.5 border ${isPinned ? 'border-[#1877F2]' : 'border-gray-200 dark:border-white/10'}">
+                ${isPinned ? `<div class="text-[10px] font-extrabold text-[#1877F2] mb-1.5">📌 Pinned Post</div>` : ''}
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${pg.avatarUrl
+                      ? `<img src="${escapeHtml(pg.avatarUrl)}" class="w-8 h-8 rounded-lg object-cover shrink-0"/>`
+                      : `<div class="w-8 h-8 rounded-lg bg-[#1877F2] text-white text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml((pg.name || 'P')[0].toUpperCase())}</div>`}
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-gray-900 dark:text-white truncate">${escapeHtml(pg.name)} <span class="text-[#1877F2]">✓</span></div>
+                      <div class="text-[10px] text-gray-400">${escapeHtml(p.time || 'Just now')}${p.location ? ' · 📍 ' + escapeHtml(p.location) : ''}${p.edited ? ' · Edited' : ''}</div>
+                    </div>
+                  </div>
+                  ${isOwner ? `<div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="togglePinPagePost('${p.id}','${pg.id}')" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-[#1877F2]" title="Pin">${isPinned ? 'Unpin' : 'Pin'}</button>
+                    <button type="button" onclick="editPagePost('${p.id}','${pg.id}')" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-gray-300" title="Edit">Edit</button>
+                    <button type="button" onclick="deletePagePost('${p.id}','${pg.id}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-[10px] font-bold text-red-400" title="Delete">Del</button>
+                  </div>` : ''}
+                </div>
+                ${cleanText ? (p.bgStyle && !p.image
+                  ? `<div class="rounded-xl px-4 py-8 text-center text-white font-extrabold text-base whitespace-pre-line mb-2" style="background:${p.bgStyle};">${cleanText}</div>`
+                  : `<p class="text-sm text-gray-900 dark:text-white whitespace-pre-line mb-2">${cleanText}</p>`) : ''}
+                ${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full max-h-72 object-cover rounded-xl mb-2 border border-black/10"/>` : ''}
+                <div class="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-white/10 text-xs font-bold">
+                  <button type="button" onclick="toggleLikePagePost('${p.id}','${pg.id}')" class="flex-1 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 ${liked ? 'text-[#1877F2]' : 'text-gray-500 dark:text-gray-300'}">
+                    ${liked ? '👍 Liked' : '👍 Like'} (${(p.likes || []).length})
+                  </button>
+                  <button type="button" onclick="if(typeof openCommentsPage==='function') openCommentsPage('${p.id}')" class="flex-1 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-300">
+                    💬 Comment (${(p.comments || []).length})
+                  </button>
+                  <button type="button" onclick="sharePageLink('${pg.id}')" class="flex-1 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-300">
+                    ↗ Share
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="text-center py-8 text-sm text-gray-400">No posts on this Page yet.</div>';
+          tabContent = composerHtml + postsHtml;
+        } else if (v21PageTab === 'about') {
+          tabContent = `
+            <div class="bg-[#F0F2F5] dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-white/10 space-y-3 text-sm">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-gray-900 dark:text-white">About this Page</h3>
+                ${isOwner ? `<button type="button" onclick="openPageEditModal('${pg.id}')" class="px-3 py-1 rounded-full bg-[#1877F2]/15 text-[#1877F2] text-xs font-extrabold">Edit Info</button>` : ''}
+              </div>
+              <div class="text-gray-700 dark:text-gray-200"><b>Category:</b> ${escapeHtml(pg.category || 'Digital Creator')}</div>
+              ${pg.bio ? `<div class="text-gray-700 dark:text-gray-200"><b>Bio:</b> ${escapeHtml(pg.bio)}</div>` : ''}
+              ${pg.location ? `<div class="text-gray-700 dark:text-gray-200"><b>📍 Location:</b> ${escapeHtml(pg.location)}</div>` : ''}
+              ${pg.phone ? `<div class="text-gray-700 dark:text-gray-200"><b>📞 Phone:</b> ${escapeHtml(pg.phone)}</div>` : ''}
+              ${pg.website ? `<div class="text-gray-700 dark:text-gray-200 truncate"><b>🔗 Website:</b> <a href="${escapeHtml(pg.website)}" target="_blank" class="text-[#1877F2] underline">${escapeHtml(pg.website)}</a></div>` : ''}
+              <div class="text-gray-400 text-xs">Followers: <b>${(pg.followers || []).length}</b> · Total Posts: <b>${pagePosts.length}</b></div>
+            </div>`;
+        } else if (v21PageTab === 'photos') {
+          tabContent = photoPosts.length
+            ? `<div class="grid grid-cols-3 gap-1.5">${photoPosts.map(p => `<img src="${escapeHtml(p.image)}" class="aspect-square w-full object-cover rounded-xl border border-white/10"/>`).join('')}</div>`
+            : '<div class="text-center py-10 text-sm text-gray-400">No photos uploaded on this Page yet.</div>';
+        } else if (v21PageTab === 'dashboard') {
+          tabContent = `
+            <div class="space-y-3">
+              <h3 class="text-sm font-extrabold text-gray-900 dark:text-white">Professional Page Dashboard</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3.5 rounded-2xl bg-[#1877F2]/10 border border-[#1877F2]/25"><div class="text-[11px] font-bold text-[#1877F2]">Followers</div><div class="text-2xl font-extrabold text-gray-900 dark:text-white mt-0.5">${(pg.followers || []).length}</div></div>
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25"><div class="text-[11px] font-bold text-emerald-500">Posts</div><div class="text-2xl font-extrabold text-gray-900 dark:text-white mt-0.5">${pagePosts.length}</div></div>
+                <div class="p-3.5 rounded-2xl bg-pink-500/10 border border-pink-500/25"><div class="text-[11px] font-bold text-pink-500">Reactions</div><div class="text-2xl font-extrabold text-gray-900 dark:text-white mt-0.5">${totalLikes}</div></div>
+                <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25"><div class="text-[11px] font-bold text-amber-500">Comments</div><div class="text-2xl font-extrabold text-gray-900 dark:text-white mt-0.5">${totalComments}</div></div>
+                <div class="col-span-2 p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-between">
+                  <div><div class="text-[11px] font-bold text-purple-400">Estimated Reach / Views</div><div class="text-2xl font-extrabold text-gray-900 dark:text-white mt-0.5">${totalViews}</div></div>
+                  <button type="button" onclick="sharePageLink('${pg.id}')" class="px-3.5 py-2 rounded-xl bg-[#1877F2] text-white text-xs font-extrabold">Invite / Share</button>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        document.getElementById('page-profile-body').innerHTML = `
+          <div class="relative">
+            ${coverHtml}
+            ${isOwner ? `<label class="cursor-pointer absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black/65 text-white text-[11px] font-bold">📷 Cover<input type="file" accept="image/*" class="hidden" onchange="handlePagePhotoPick(event,'cover','${pg.id}')"/></label>` : ''}
+            <div class="absolute -bottom-10 left-4">
+              ${avatarHtml}
+              ${isOwner ? `<label class="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#1877F2] border-2 border-white dark:border-[#18191A] text-white text-xs flex items-center justify-center shadow">📷<input type="file" accept="image/*" class="hidden" onchange="handlePagePhotoPick(event,'avatar','${pg.id}')"/></label>` : ''}
+            </div>
+          </div>
+          <div class="pt-12 px-4 pb-3 border-b border-gray-200 dark:border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 truncate">${escapeHtml(pg.name)} <span class="text-[#1877F2] text-base">✓</span></h2>
+              ${isOwner ? `<button type="button" onclick="openPageSwitcher()" class="px-3 py-1.5 rounded-full bg-gray-200 dark:bg-[#3A3B3C] text-gray-900 dark:text-white text-[11px] font-extrabold shrink-0">⇄ Switch</button>` : ''}
+            </div>
+            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-0.5">${escapeHtml(pg.category || 'Digital Creator')} · <b>${(pg.followers || []).length}</b> followers · <b>${pagePosts.length}</b> posts</p>
+            ${pg.bio ? `<p class="text-sm text-gray-700 dark:text-gray-200 mt-1.5">${escapeHtml(pg.bio)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 mt-3">
+              <button type="button" onclick="toggleFollowPage('${pg.id}'); openPageProfileView('${pg.id}')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold ${isFollowing ? 'bg-gray-200 dark:bg-[#3A3B3C] text-gray-800 dark:text-white' : 'bg-[#1877F2] text-white'}">
+                ${isFollowing ? '✓ Following' : '+ Follow'}
+              </button>
+              <button type="button" onclick="sharePageLink('${pg.id}')" class="py-2.5 px-3.5 rounded-xl bg-gray-200 dark:bg-[#3A3B3C] text-gray-800 dark:text-white text-xs font-extrabold">↗ Share</button>
+              ${isOwner ? `
+                <button type="button" onclick="openPageEditModal('${pg.id}')" class="py-2.5 px-3.5 rounded-xl bg-gray-200 dark:bg-[#3A3B3C] text-gray-800 dark:text-white text-xs font-extrabold">✎ Edit</button>
+                <button type="button" onclick="${isActing ? 'switchBackToPersonalProfile()' : `switchIntoPage('${pg.id}')`}" class="w-full py-2.5 px-3 rounded-xl ${isActing ? 'bg-emerald-500/15 text-emerald-500' : 'bg-blue-500/15 text-[#1877F2]'} text-xs font-extrabold">
+                  ${isActing ? '✓ Acting as Page · Switch Back to Personal' : '🔄 Switch into this Page'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+          <div class="flex border-b border-gray-200 dark:border-white/10 bg-white dark:bg-[#242526] sticky top-0 z-10">
+            ${tabs.map(t => `<button type="button" onclick="setPageProfileTab('${t.id}','${pg.id}')" class="flex-1 py-2.5 text-xs font-extrabold border-b-2 transition ${v21PageTab === t.id ? 'border-[#1877F2] text-[#1877F2]' : 'border-transparent text-gray-500 dark:text-gray-400'}">${t.label}</button>`).join('')}
+          </div>
+          <div class="p-4 flex flex-col gap-3">${tabContent}</div>
+        `;
+        openModal('page-profile-modal');
         if (window.lucide) lucide.createIcons();
       };
     })();
