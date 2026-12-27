@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-socially-v18-0';
+const CACHE_NAME = 'your-socially-v25-0';
 const PRECACHE_URLS = ['./', './index.html', './cover.jpg', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -64,4 +64,64 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(fetch(req).catch(() => caches.match(req)));
+});
+
+// Incoming Call OS Notification Click Handler (Answer / Decline / Open)
+self.addEventListener('notificationclick', (e) => {
+  const notif = e.notification;
+  const data = (notif && notif.data) || {};
+  const action = e.action || 'open';
+  const callId = data.callId || '';
+  if (notif) notif.close();
+
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({
+            type: 'ys-call-notif-action',
+            action: action,
+            callId: callId
+          });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        const target = './index.html' + (callId ? ('?incomingCall=' + encodeURIComponent(callId) + '&action=' + encodeURIComponent(action)) : '');
+        return self.clients.openWindow(target);
+      }
+    })
+  );
+});
+
+// Web Push Listener (supports future server-side FCM / Web Push wakeup)
+self.addEventListener('push', (e) => {
+  let payload = {};
+  try { payload = e.data ? e.data.json() : {}; } catch (_) {
+    payload = { title: 'Incoming Call', body: e.data ? e.data.text() : 'Someone is calling you on Your Socially.' };
+  }
+  const callerName = payload.callerName || payload.title || 'Your Socially';
+  const isVideo = !!payload.isVideo;
+  const callId = payload.callId || '';
+  const options = {
+    body: payload.body || (callerName + (isVideo ? ' is video calling you' : ' is calling you')),
+    icon: payload.icon || './cover.jpg',
+    badge: './cover.jpg',
+    tag: callId ? ('ys-incoming-call-' + callId) : 'ys-incoming-call',
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [500, 250, 500, 250, 500, 250, 500],
+    data: { callId: callId, type: 'incoming-call' },
+    actions: [
+      { action: 'accept', title: 'Answer' },
+      { action: 'decline', title: 'Decline' }
+    ]
+  };
+  e.waitUntil(
+    self.registration.showNotification(
+      (isVideo ? 'Video Call · ' : 'Voice Call · ') + callerName,
+      options
+    )
+  );
 });

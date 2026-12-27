@@ -931,82 +931,6 @@
     </div>
   </div>
 
-  <div id="incoming-call-modal" class="hidden fixed inset-0 z-[92] bg-gray-950/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-slate-900 to-gray-950 text-white shadow-2xl border border-white/15 p-7 flex flex-col items-center text-center">
-      <span id="inc-call-type" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-6">
-        Incoming Voice Call
-      </span>
-      <div class="relative call-pulse text-emerald-400 mb-5">
-        <div id="inc-caller-avatar"></div>
-      </div>
-      <h3 id="inc-caller-name" class="text-2xl font-extrabold mb-1">Caller Name</h3>
-      <p id="inc-caller-id" class="text-xs font-mono text-gray-400 mb-2">YS-10002</p>
-      <p class="text-xs text-gray-300 mb-8 animate-pulse">Ringing...</p>
-      <div class="flex items-center justify-center gap-8 w-full">
-        <div class="flex flex-col items-center gap-1.5">
-          <button onclick="declineIncomingCall()" class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg transition">
-            <i data-lucide="phone-off" class="w-7 h-7"></i>
-          </button>
-          <span class="text-xs text-gray-300 font-semibold">Decline</span>
-        </div>
-        <div class="flex flex-col items-center gap-1.5">
-          <button onclick="acceptIncomingCall()" class="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center shadow-lg transition">
-            <i data-lucide="phone" class="w-7 h-7"></i>
-          </button>
-          <span class="text-xs text-emerald-300 font-semibold">Receive</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Audio / Video Call Modal -->
-  <div id="call-modal" class="hidden fixed inset-0 z-[85] bg-gray-950/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md rounded-3xl overflow-hidden bg-gradient-to-b from-gray-900 to-gray-950 text-white shadow-2xl border border-white/10 p-6 flex flex-col items-center justify-between min-h-[460px]">
-      <div class="w-full flex items-center justify-between text-xs text-gray-300">
-        <span id="call-mode-label" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 font-semibold">
-          <i data-lucide="phone" class="w-3.5 h-3.5"></i>Voice Call
-        </span>
-        <span id="call-timer" class="font-mono font-bold">00:00</span>
-      </div>
-
-      <!-- Simulated Video Background (for Video Call) -->
-      <div id="call-video-stage" class="hidden w-full h-56 rounded-2xl my-4 relative overflow-hidden bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 flex items-center justify-center border border-white/10">
-        <div id="call-video-avatar" class="scale-125"></div>
-        <div class="absolute bottom-3 left-3 text-[11px] bg-black/50 px-2.5 py-1 rounded-full">Simulated Video Preview</div>
-        <div id="call-self-pip" class="absolute bottom-3 right-3 w-20 h-24 rounded-xl bg-gray-800 border border-white/30 flex items-center justify-center text-xs font-bold shadow-lg overflow-hidden">
-          <video id="call-local-video" autoplay muted playsinline class="hidden w-full h-full object-cover"></video>
-          <span id="call-self-pip-label">You</span>
-        </div>
-      </div>
-
-      <!-- Avatar Center (for Audio Call) -->
-      <div id="call-audio-stage" class="my-8 flex flex-col items-center text-center">
-        <div class="relative call-pulse text-emerald-400 mb-5">
-          <div id="call-audio-avatar"></div>
-        </div>
-        <h3 id="call-peer-name" class="text-2xl font-extrabold mb-1"></h3>
-        <p id="call-status-text" class="text-sm text-emerald-400 font-medium">Calling...</p>
-        <p id="call-mic-indicator" class="mt-2 text-[11px] text-gray-300 flex items-center gap-1.5"></p>
-      </div>
-
-      <!-- Call Controls -->
-      <div class="flex items-center gap-4">
-        <button id="call-mute-btn" onclick="toggleCallMute()" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Mute Mic">
-          <i data-lucide="mic" class="w-5 h-5"></i>
-        </button>
-        <button id="call-cam-btn" onclick="toggleCallCam()" class="hidden w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Toggle Camera">
-          <i data-lucide="video" class="w-5 h-5"></i>
-        </button>
-        <button id="call-spk-btn" onclick="toggleCallSpeaker()" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Speaker">
-          <i data-lucide="volume-2" class="w-5 h-5"></i>
-        </button>
-        <button onclick="endCall()" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 flex items-center justify-center shadow-lg transition" title="End Call">
-          <i data-lucide="phone-off" class="w-6 h-6"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Marketplace Listing Modal -->
   <div id="listing-modal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#242526] rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200 dark:border-[#3E4042]">
@@ -3696,8 +3620,21 @@
         if (micInd) micInd.textContent = 'Mic/Camera unavailable in this preview';
         return;
       }
+      callMuted = false;
       try {
-        localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!isVideo });
+        const audioConstraints = {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        };
+        try {
+          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: !!isVideo });
+        } catch (_) {
+          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!isVideo });
+        }
+        if (localMediaStream) {
+          localMediaStream.getAudioTracks().forEach(t => { t.enabled = true; });
+        }
         if (micInd) micInd.textContent = isVideo ? 'Live Mic & Camera Active' : 'Live Mic Active';
         if (isVideo && vidEl) {
           vidEl.srcObject = localMediaStream;
@@ -3706,6 +3643,7 @@
         }
       } catch (err) {
         if (micInd) micInd.textContent = 'Allow Mic/Camera permission for live call';
+        if (typeof showToast === 'function') showToast('Please allow Microphone permission for call audio.', 'error');
       }
     }
 
@@ -4325,7 +4263,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v24.0';
+    const APP_BUILD_VERSION = 'v25.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -4892,8 +4830,32 @@
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' }
-      ]
+        { urls: 'stun:stun2.l.google.com:19302' },
+        {
+          urls: 'stun:stun.relay.metered.ca:80'
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:80?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ],
+      iceCandidatePoolSize: 10
     };
 
     let v11ChatPairUnsub = null;
@@ -5496,6 +5458,50 @@
     };
 
     // ---- Real-Time WebRTC Audio & Video Calling via Firestore Signaling ----
+    let v25PendingCandidates = [];
+    let v25RemoteStream = null;
+
+    function playRemoteAudioSafe(stream) {
+      const ra = document.getElementById('call-remote-audio');
+      if (!ra) return;
+      if (stream) {
+        if (ra.srcObject !== stream) ra.srcObject = stream;
+      }
+      ra.muted = false;
+      ra.volume = 1.0;
+      const playPromise = ra.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          const resumeAudio = () => {
+            try { ra.muted = false; ra.volume = 1.0; ra.play().catch(() => {}); } catch (_) {}
+            document.removeEventListener('click', resumeAudio);
+            document.removeEventListener('touchstart', resumeAudio);
+          };
+          document.addEventListener('click', resumeAudio, { once: true });
+          document.addEventListener('touchstart', resumeAudio, { once: true });
+        });
+      }
+    }
+
+    function addRemoteIceCandidateSafe(pc, candData) {
+      if (!pc || !candData) return;
+      const cand = new RTCIceCandidate(candData);
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        pc.addIceCandidate(cand).catch(() => {});
+      } else {
+        v25PendingCandidates.push(cand);
+      }
+    }
+
+    async function flushRemoteIceCandidates(pc) {
+      if (!pc || !pc.remoteDescription || !pc.remoteDescription.type) return;
+      const list = v25PendingCandidates.slice();
+      v25PendingCandidates = [];
+      for (const c of list) {
+        try { await pc.addIceCandidate(c); } catch (_) {}
+      }
+    }
+
     function cleanupWebRtc() {
       if (v11ActiveCallDocUnsub) { try { v11ActiveCallDocUnsub(); } catch (_) {} v11ActiveCallDocUnsub = null; }
       if (v11RemoteCandUnsub) { try { v11RemoteCandUnsub(); } catch (_) {} v11RemoteCandUnsub = null; }
@@ -5503,6 +5509,8 @@
         try { v11PeerConn.ontrack = null; v11PeerConn.onicecandidate = null; v11PeerConn.close(); } catch (_) {}
         v11PeerConn = null;
       }
+      v25PendingCandidates = [];
+      v25RemoteStream = null;
       const rv = document.getElementById('call-remote-video');
       if (rv) { rv.srcObject = null; rv.classList.add('hidden'); }
       const ra = document.getElementById('call-remote-audio');
@@ -5514,11 +5522,16 @@
     }
 
     function createPeerConnection(callRef, localCandCol, isVideo) {
+      v25PendingCandidates = [];
+      v25RemoteStream = new MediaStream();
       const pc = new RTCPeerConnection(ICE_SERVERS);
       v11PeerConn = pc;
 
       if (localMediaStream) {
-        localMediaStream.getTracks().forEach(track => pc.addTrack(track, localMediaStream));
+        localMediaStream.getTracks().forEach(track => {
+          track.enabled = true;
+          pc.addTrack(track, localMediaStream);
+        });
       }
 
       pc.onicecandidate = event => {
@@ -5528,10 +5541,13 @@
       };
 
       pc.ontrack = event => {
-        const remoteStream = event.streams && event.streams[0];
-        if (!remoteStream) return;
-        const ra = document.getElementById('call-remote-audio');
-        if (ra) { ra.srcObject = remoteStream; ra.play().catch(() => {}); }
+        let remoteStream = event.streams && event.streams[0];
+        if (!remoteStream) {
+          if (!v25RemoteStream) v25RemoteStream = new MediaStream();
+          if (event.track) v25RemoteStream.addTrack(event.track);
+          remoteStream = v25RemoteStream;
+        }
+        playRemoteAudioSafe(remoteStream);
         if (isVideo) {
           const rv = document.getElementById('call-remote-video');
           const va = document.getElementById('call-video-avatar');
@@ -5692,6 +5708,7 @@
           }
           const pc = createPeerConnection(callRef, 'calleeCandidates', !!isVideo);
           await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          await flushRemoteIceCandidates(pc);
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           await callRef.update({
@@ -5708,7 +5725,7 @@
           v11RemoteCandUnsub = callRef.collection('callerCandidates').onSnapshot(s => {
             s.docChanges().forEach(ch => {
               if (ch.type === 'added' && pc) {
-                try { pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(() => {}); } catch (_) {}
+                try { addRemoteIceCandidateSafe(pc, ch.doc.data()); } catch (_) {}
               }
             });
           });
@@ -5811,7 +5828,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=18.0').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.0').catch(() => {});
       });
     }
 
@@ -6496,14 +6513,17 @@
             }
           }
           if (pc && !pc.currentRemoteDescription && data.answer) {
-            try { await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); } catch (_) {}
+            try {
+              await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+              await flushRemoteIceCandidates(pc);
+            } catch (_) {}
           }
         });
 
         v11RemoteCandUnsub = callRef.collection('calleeCandidates').onSnapshot(snap => {
           snap.docChanges().forEach(change => {
             if (change.type === 'added' && pc) {
-              try { pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {}); } catch (_) {}
+              try { addRemoteIceCandidateSafe(pc, change.doc.data()); } catch (_) {}
             }
           });
         });
@@ -6513,10 +6533,105 @@
       }
     };
 
+    // ---- Background OS Call Notifications (shows caller name when user is in YouTube/Facebook/other app) ----
+    let ysCallNotifPermAsked = false;
+    let ysRingWatchUnsub = null;
+
+    function ensureCallNotificationPermission() {
+      if (typeof Notification === 'undefined') return;
+      if (Notification.permission === 'default' && !ysCallNotifPermAsked) {
+        ysCallNotifPermAsked = true;
+        try {
+          const p = Notification.requestPermission();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    // Request notification permission smoothly on first user interaction
+    document.addEventListener('click', function _ysAskNotifOnce() {
+      ensureCallNotificationPermission();
+      document.removeEventListener('click', _ysAskNotifOnce);
+    }, { once: true });
+
+    async function showIncomingCallSystemNotification(caller, isVideo, callId) {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      const callerName = (caller && caller.name) ? String(caller.name) : 'Someone';
+      const title = (isVideo ? '📹 Video Call · ' : '📞 Voice Call · ') + callerName;
+      const body = callerName + ' আপনাকে ' + (isVideo ? 'ভিডিও কল' : 'ভয়েস কল') + ' দিয়েছে — Answer করতে ট্যাপ করুন';
+      const tag = callId ? ('ys-incoming-call-' + callId) : 'ys-incoming-call';
+      const options = {
+        body: body,
+        icon: (caller && caller.photoUrl) ? caller.photoUrl : './cover.jpg',
+        badge: './cover.jpg',
+        tag: tag,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [500, 250, 500, 250, 500, 250, 500],
+        data: { callId: callId || '', type: 'incoming-call' },
+        actions: [
+          { action: 'accept', title: 'Answer' },
+          { action: 'decline', title: 'Decline' }
+        ]
+      };
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, options);
+            return;
+          }
+        }
+      } catch (_) {}
+      try {
+        const n = new Notification(title, {
+          body: options.body,
+          icon: options.icon,
+          tag: options.tag,
+          requireInteraction: true
+        });
+        n.onclick = () => {
+          try { window.focus(); } catch (_) {}
+          n.close();
+        };
+      } catch (_) {}
+    }
+
+    async function closeIncomingCallSystemNotification(callId) {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if (!reg || !reg.getNotifications) return;
+        const list = await reg.getNotifications();
+        list.forEach(n => {
+          if (!n.tag) return;
+          if (callId) {
+            if (n.tag === 'ys-incoming-call-' + callId) n.close();
+          } else if (n.tag.startsWith('ys-incoming-call')) {
+            n.close();
+          }
+        });
+      } catch (_) {}
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== 'ys-call-notif-action') return;
+        if (d.action === 'accept' && pendingIncomingCall) {
+          if (typeof window.acceptIncomingCall === 'function') window.acceptIncomingCall();
+        } else if (d.action === 'decline' && pendingIncomingCall) {
+          if (typeof window.declineIncomingCall === 'function') window.declineIncomingCall();
+        }
+      });
+    }
+
     // Receiver immediately marks calleeRinging: true when incoming call popup opens
+    // + shows top OS notification with caller name if user is on YouTube / Facebook / other app
     const _v13OrigSubscribeIncoming = subscribeIncomingCalls;
     subscribeIncomingCalls = function() {
       if (!fbDb || !loggedInUserId) return;
+      ensureCallNotificationPermission();
       if (v11IncomingCallUnsub) { try { v11IncomingCallUnsub(); } catch (_) {} }
       try {
         v11IncomingCallUnsub = fbDb.collection('calls')
@@ -6528,25 +6643,53 @@
               const d = change.doc.data();
               if (!d || v11ActiveCallId) return;
               if (Date.now() - Number(d.createdAt || 0) > 60000) return;
-              v11ActiveCallId = change.doc.id;
+              const callId = change.doc.id;
+              v11ActiveCallId = callId;
               v11CallIsCaller = false;
               // Tell caller our phone is online and RINGING right now!
-              fbDb.collection('calls').doc(change.doc.id).set({ calleeRinging: true }, { merge: true }).catch(() => {});
+              fbDb.collection('calls').doc(callId).set({ calleeRinging: true }, { merge: true }).catch(() => {});
               pendingIncomingCall = {
                 fromUserId: d.fromUserId,
                 isVideo: !!d.isVideo,
-                callId: change.doc.id,
+                callId: callId,
                 fromCloud: true
               };
               const caller = getUser(d.fromUserId) || { name: d.fromName || 'Friend', initials: 'YS' };
               const titleEl = document.getElementById('incoming-call-name');
               const typeEl = document.getElementById('incoming-call-type');
               const avEl = document.getElementById('incoming-call-avatar');
+              const incNameAlt = document.getElementById('inc-caller-name');
+              const incTypeAlt = document.getElementById('inc-call-type');
+              const incAvAlt = document.getElementById('inc-caller-avatar');
               if (titleEl) titleEl.textContent = caller.name;
+              if (incNameAlt) incNameAlt.textContent = caller.name;
               if (typeEl) typeEl.textContent = d.isVideo ? 'Incoming Video Call — Ringing...' : 'Incoming Audio Call — Ringing...';
+              if (incTypeAlt) incTypeAlt.textContent = d.isVideo ? 'Incoming Video Call' : 'Incoming Voice Call';
               if (avEl) avEl.innerHTML = avatarHtml(caller, 'w-20 h-20 text-2xl');
+              if (incAvAlt) incAvAlt.innerHTML = avatarHtml(caller, 'w-20 h-20 text-2xl');
               openModal('incoming-call-modal');
               if (typeof playRingtone === 'function') playRingtone();
+
+              // Show system notification bar alert when user is outside Your Socially (YouTube / Facebook / other app)
+              if (document.hidden || document.visibilityState !== 'visible' || !document.hasFocus()) {
+                showIncomingCallSystemNotification(caller, !!d.isVideo, callId);
+              }
+
+              // Auto-close OS notification if caller cancels before receiver answers
+              if (ysRingWatchUnsub) { try { ysRingWatchUnsub(); } catch (_) {} }
+              ysRingWatchUnsub = fbDb.collection('calls').doc(callId).onSnapshot(doc => {
+                const cd = doc.data();
+                if (cd && (cd.status === 'ended' || cd.status === 'declined' || cd.status === 'accepted')) {
+                  closeIncomingCallSystemNotification(callId);
+                  if (cd.status === 'ended' && pendingIncomingCall && pendingIncomingCall.callId === callId) {
+                    stopCallTones();
+                    closeModal('incoming-call-modal');
+                    pendingIncomingCall = null;
+                    v11ActiveCallId = null;
+                  }
+                  if (ysRingWatchUnsub) { try { ysRingWatchUnsub(); } catch (_) {} ysRingWatchUnsub = null; }
+                }
+              }, () => {});
             });
           }, () => {});
       } catch (_) {}
@@ -6555,17 +6698,25 @@
     const _v13OrigEndCall = window.endCall;
     window.endCall = function(remoteEnded = false) {
       stopCallTones();
+      closeIncomingCallSystemNotification();
+      if (ysRingWatchUnsub) { try { ysRingWatchUnsub(); } catch (_) {} ysRingWatchUnsub = null; }
       if (typeof _v13OrigEndCall === 'function') _v13OrigEndCall(remoteEnded);
     };
     const _v13OrigDecline = window.declineIncomingCall;
     window.declineIncomingCall = function() {
       stopCallTones();
+      closeIncomingCallSystemNotification();
+      if (ysRingWatchUnsub) { try { ysRingWatchUnsub(); } catch (_) {} ysRingWatchUnsub = null; }
       if (typeof _v13OrigDecline === 'function') _v13OrigDecline();
     };
     const _v13OrigAccept = window.acceptIncomingCall;
     window.acceptIncomingCall = async function() {
       stopCallTones();
+      closeIncomingCallSystemNotification();
+      if (ysRingWatchUnsub) { try { ysRingWatchUnsub(); } catch (_) {} ysRingWatchUnsub = null; }
       resetCallTimerDisplay();
+      const _ra = document.getElementById('call-remote-audio');
+      if (_ra) { try { _ra.muted = false; _ra.volume = 1.0; } catch (_) {} }
       v11CallConnected = true;
       if (typeof _v13OrigAccept === 'function') await _v13OrigAccept();
       if (!callTimerInt) startCallTimer();
@@ -12147,9 +12298,9 @@
           pill.className = 'ys-net-offline';
           pill.innerHTML = `<span>📡 No internet · Offline mode (Saved feed)</span>`;
         } else if (mode === 'slow') {
-          pill.className = 'ys-net-slow';
-          pill.innerHTML = `<span>📶 Slow network (${info.eff.toUpperCase()}) · Data Saver ON</span>`;
-        } else if (lastNetMode === 'offline' || lastNetMode === 'slow' || forceShow) {
+          pill.className = 'hidden';
+          pill.innerHTML = '';
+        } else if (lastNetMode === 'offline' || forceShow) {
           pill.className = 'ys-net-online';
           pill.innerHTML = `<span>🟢 Back online (${info.eff.toUpperCase()}) · Synced!</span>`;
           netHideTimer = setTimeout(() => { pill.classList.add('hidden'); }, 2600);

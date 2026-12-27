@@ -1,6 +1,9 @@
 {
-  "version": "v24.0",
-  "versionCode": 25,
-  "title": "Your Socially V24.0",
-  "notes": "Lifetime Views on Photo & Text Posts, Pro Subscription (bKash Personal 01641048837 Send Money + TrxID Verification & Owner Approve), Exclusive Pro Analytics & Themes."
+  "version": "v25.0",
+  "title": "Your Socially V.25",
+  "notes": "Removed slow network (2G/3G) banner, fixed two-way voice/video calling audio, and added background call OS notifications with caller name.",
+  "sizeBytes": 768780,
+  "sizeKB": 751,
+  "sizeLabel": "751 KB",
+  "forceUpdate": true
 }
