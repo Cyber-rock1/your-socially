@@ -1,9 +1,9 @@
 {
-  "version": "v11.0",
+  "version": "v12.0",
   "forceUpdate": true,
-  "sizeBytes": 394677,
-  "sizeKB": 385,
-  "sizeLabel": "385 KB",
-  "title": "Messenger AMOLED, Real-Time WebRTC Call & Seen Avatar!",
-  "notes": "Real-time online/offline last seen badges, Messenger Seen profile avatar under messages, Call Log cards with Call back, real-time WebRTC audio/video calling, and automatic GitHub update detection."
+  "sizeBytes": 430223,
+  "sizeKB": 420,
+  "sizeLabel": "420 KB",
+  "title": "Offline Mode, Back-Button Fix, Chat Info & Admin Reports Inbox!",
+  "notes": "Browse saved posts/photos offline, fixed Android Back button in Messenger, added Chat Info (Profile/Block/Report/Call), and added Messenger-style Admin Panel Reports Inbox (ID/Profile, Messenger, Photo, Video)."
 }
