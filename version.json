@@ -1,9 +1,9 @@
 {
-  "version": "v25.8",
-  "title": "Your Socially V.25.8",
-  "notes": "Facebook-style Pull-to-Refresh on Home News Feed with crisp refresh sound and fresh post ordering, fixed live relative timestamps on both shared posts and Original Post cards (no longer stuck on Just now), and guaranteed newest Post/Share at the top of profiles (below Pinned posts).",
-  "sizeBytes": 864070,
-  "sizeKB": 844,
-  "sizeLabel": "844 KB",
+  "version": "v25.9",
+  "title": "Your Socially V.25.9",
+  "notes": "Extended Pull-to-Refresh (with refresh chime sound & haptic feedback) to both Profile pages and Your Socially Chat Inbox, and added real-time Online / Offline status dots & badges on every profile.",
+  "sizeBytes": 869412,
+  "sizeKB": 849,
+  "sizeLabel": "849 KB",
   "forceUpdate": true
 }

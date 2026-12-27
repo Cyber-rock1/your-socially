@@ -2554,7 +2554,7 @@
             <div class="px-5 pb-5 relative text-center">
               <div class="-mt-16 mb-2.5 flex justify-center">
                 <div class="relative p-1.5 rounded-full bg-white dark:bg-[#242526] shadow-xl">
-                  ${avatarHtml(me, 'w-32 h-32 text-3xl')}
+                  <div class="relative inline-block">${avatarHtml(me, 'w-32 h-32 text-3xl')}<span class="ys-presence-dot absolute bottom-2 right-2 w-5 h-5 rounded-full bg-[#24B44C] ring-4 ring-white dark:ring-[#242526] shadow-sm" data-ys-uid="${escapeHtml(me.id)}" title="Online"></span></div>
                   <input id="avatar-file-input" type="file" accept="image/*" style="position:fixed;top:-9999px;left:-9999px;opacity:0;" onchange="uploadProfileImage(event, 'profilePhoto')" />
                   <button type="button" onclick="triggerAvatarUpload()" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-gray-100 dark:bg-[#3A3B3C] text-gray-900 dark:text-white flex items-center justify-center shadow-md border-2 border-white dark:border-[#242526] hover:scale-105 transition" title="Change Profile Photo">
                     <i data-lucide="camera" class="w-4 h-4"></i>
@@ -2567,6 +2567,9 @@
                 ${verifiedBadgeHtml(me.verified)}${window.ysProBadgeHtml(me)}
               </div>
               <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">${friendCount} friends · ${state.posts.filter(p => p.userId === me.id).length} posts</p>
+              <div class="flex justify-center mt-1">
+                <span class="ys-presence-pill inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30" data-ys-uid="${escapeHtml(me.id)}"><span class="w-1.5 h-1.5 rounded-full bg-[#24B44C] animate-pulse"></span>Online</span>
+              </div>
               ${me.bio ? `<p class="text-sm text-gray-700 dark:text-gray-200 mb-2 max-w-md mx-auto leading-relaxed">${escapeHtml(me.bio)}</p>` : ''}
               ${(me.location || me.work) ? `<p class="text-xs text-gray-500 dark:text-gray-400 mb-3 flex items-center justify-center gap-1.5 flex-wrap">${me.location ? `<span>📍 ${escapeHtml(me.location)}</span>` : ''}${me.location && me.work ? '<span>·</span>' : ''}${me.work ? `<span>💼 ${escapeHtml(me.work)}</span>` : ''}</p>` : ''}
 
@@ -2686,7 +2689,7 @@
             </div>
             <div class="px-5 pb-5 relative">
               <div class="-mt-12 mb-3 flex items-end justify-between flex-wrap gap-3">
-                <div class="p-1 rounded-full bg-white dark:bg-[#242526] shadow-md">${avatarHtml(u, 'w-20 h-20 text-2xl')}</div>
+                <div class="p-1 rounded-full bg-white dark:bg-[#242526] shadow-md relative">${avatarHtml(u, 'w-20 h-20 text-2xl')}<span class="ys-presence-dot absolute bottom-1 right-1 w-4 h-4 rounded-full ${isUserTrulyOnline(u) ? 'bg-[#24B44C]' : 'bg-gray-400'} ring-[3px] ring-white dark:ring-[#242526]" data-ys-uid="${escapeHtml(u.id)}" title="${isUserTrulyOnline(u) ? 'Online' : 'Offline'}"></span></div>
                 <div class="flex gap-2 flex-wrap">
                   ${isOfficialBotUser(u) ? `
                     <button onclick="toggleFollowBot()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-extrabold shadow-sm active:scale-95 transition-all ${isFollowingBot() ? 'bg-gray-200 dark:bg-[#3A3B3C] text-gray-800 dark:text-white border border-gray-300/60 dark:border-white/10' : 'text-white'}" style="${isFollowingBot() ? '' : 'background: linear-gradient(135deg,#1877F2,#6366F1);'}">
@@ -2712,6 +2715,10 @@
                   <i data-lucide="copy" class="w-3 h-3"></i>
                 </button>
                 <span class="text-xs text-gray-500">· ${escapeHtml(u.location || 'Bangladesh')}</span>
+                <span class="ys-presence-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isUserTrulyOnline(u) ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30' : 'bg-gray-500/15 text-gray-500 dark:text-gray-400 border border-gray-400/25'}" data-ys-uid="${escapeHtml(u.id)}">
+                  <span class="w-1.5 h-1.5 rounded-full ${isUserTrulyOnline(u) ? 'bg-[#24B44C] animate-pulse' : 'bg-gray-400'}"></span>
+                  ${isUserTrulyOnline(u) ? 'Online' : ('Offline' + (typeof formatPresenceShort === 'function' && formatPresenceShort(u) ? ' · ' + escapeHtml(formatPresenceShort(u)) + ' ago' : ''))}
+                </span>
                 ${isOfficialBotUser(u) ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-[#1877F2] bg-blue-500/10 px-2 py-0.5 rounded-full">${Array.isArray(u.followers) ? u.followers.length : 0} Followers</span>` : ''}
               </div>
               <p class="text-sm text-gray-700 dark:text-gray-300">${escapeHtml(u.bio || '')}</p>
@@ -4566,7 +4573,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v25.8';
+    const APP_BUILD_VERSION = 'v25.9';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6161,7 +6168,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25.8').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.9').catch(() => {});
       });
     }
 
@@ -13520,10 +13527,40 @@
     let _isRefreshing = false;
     let _refreshCount = 0;
 
-    window.refreshNewsFeed = function() {
+    // Live presence badge updater (runs every 20s so Online/Offline stays real-time!)
+    function updateLivePresenceBadges() {
+      if (typeof isUserTrulyOnline !== 'function' || typeof state === 'undefined') return;
+      document.querySelectorAll('.ys-presence-dot[data-ys-uid]').forEach(dot => {
+        const uid = dot.getAttribute('data-ys-uid');
+        if (!uid) return;
+        const u = (typeof loggedInUserId !== 'undefined' && uid === loggedInUserId) ? { online: true } : (state.users || []).find(x => x && x.id === uid);
+        const on = (uid === loggedInUserId) ? true : isUserTrulyOnline(u);
+        dot.classList.toggle('bg-[#24B44C]', on);
+        dot.classList.toggle('bg-gray-400', !on);
+        dot.title = on ? 'Online' : 'Offline';
+      });
+      document.querySelectorAll('.ys-presence-pill[data-ys-uid]').forEach(el => {
+        const uid = el.getAttribute('data-ys-uid');
+        if (!uid) return;
+        const u = (state.users || []).find(x => x && x.id === uid);
+        const on = (typeof loggedInUserId !== 'undefined' && uid === loggedInUserId) ? true : isUserTrulyOnline(u);
+        const shortSeen = (!on && u && typeof formatPresenceShort === 'function') ? formatPresenceShort(u) : '';
+        el.className = 'ys-presence-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ' +
+          (on ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30' : 'bg-gray-500/15 text-gray-500 dark:text-gray-400 border border-gray-400/25');
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + (on ? 'bg-[#24B44C] animate-pulse' : 'bg-gray-400') + '"></span>' +
+          (on ? 'Online' : ('Offline' + (shortSeen ? ' · ' + shortSeen + ' ago' : '')));
+      });
+    }
+    setInterval(updateLivePresenceBadges, 20000);
+
+    window.refreshNewsFeed = function(mode) {
       if (_isRefreshing) return;
       _isRefreshing = true;
       _refreshCount++;
+      const targetMode = mode || (
+        (document.getElementById('messages-modal') && !document.getElementById('messages-modal').classList.contains('hidden')) ? 'messages'
+        : ((typeof activeTab !== 'undefined' && (activeTab === 'profile' || activeTab === 'userprofile')) ? 'profile' : 'feed')
+      );
       const pill = document.getElementById('ys-ptr-pill');
       const spin = document.getElementById('ys-ptr-spinner');
       const label = document.getElementById('ys-ptr-label');
@@ -13531,37 +13568,48 @@
         pill.style.transform = 'translate(-50%, 56px)';
         pill.classList.add('show');
         spin.classList.add('spin');
-        label.textContent = 'Refreshing feed...';
+        label.textContent = targetMode === 'messages' ? 'Refreshing chats...' : (targetMode === 'profile' ? 'Refreshing profile...' : 'Refreshing feed...');
       }
       window.ysPlayRefreshSound();
       if (window.ysVibrate) window.ysVibrate(15);
 
       setTimeout(() => {
-        if (typeof state !== 'undefined' && Array.isArray(state.posts) && state.posts.length > 2) {
-          // Rotate non-pinned posts slightly on repeated refreshes like Facebook so fresh posts surface up top
-          const pinned = state.posts.filter(p => p && p.pinned && !(typeof isOfficialBotUser === 'function' && isOfficialBotUser(p.userId)));
-          const rest = state.posts.filter(p => !(p && p.pinned && !(typeof isOfficialBotUser === 'function' && isOfficialBotUser(p.userId))));
-          if (_refreshCount % 2 === 1) {
-            rest.sort((a, b) => window.ysExtractPostTs(b) - window.ysExtractPostTs(a));
-          } else {
-            // Light smart shuffle of recent posts so different posts appear at the top on pull-to-refresh
-            const topFresh = rest.slice(0, Math.min(8, rest.length));
-            const older = rest.slice(Math.min(8, rest.length));
-            for (let i = topFresh.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              [topFresh[i], topFresh[j]] = [topFresh[j], topFresh[i]];
+        if (targetMode === 'messages') {
+          if (typeof renderMessagesModal === 'function') renderMessagesModal();
+          updateLivePresenceBadges();
+          if (typeof showToast === 'function') showToast('Chats & Active status refreshed ✓', 'success');
+        } else if (targetMode === 'profile') {
+          if (typeof renderApp === 'function') renderApp();
+          updateLiveTimestamps();
+          updateLivePresenceBadges();
+          if (typeof showToast === 'function') showToast('Profile refreshed ✓', 'success');
+        } else {
+          if (typeof state !== 'undefined' && Array.isArray(state.posts) && state.posts.length > 2) {
+            const pinned = state.posts.filter(p => p && p.pinned && !(typeof isOfficialBotUser === 'function' && isOfficialBotUser(p.userId)));
+            const rest = state.posts.filter(p => !(p && p.pinned && !(typeof isOfficialBotUser === 'function' && isOfficialBotUser(p.userId))));
+            if (_refreshCount % 2 === 1) {
+              rest.sort((a, b) => window.ysExtractPostTs(b) - window.ysExtractPostTs(a));
+            } else {
+              const topFresh = rest.slice(0, Math.min(8, rest.length));
+              const older = rest.slice(Math.min(8, rest.length));
+              for (let i = topFresh.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [topFresh[i], topFresh[j]] = [topFresh[j], topFresh[i]];
+              }
+              rest.length = 0;
+              rest.push(...topFresh, ...older);
             }
-            rest.length = 0;
-            rest.push(...topFresh, ...older);
+            state.posts = [...pinned, ...rest];
           }
-          state.posts = [...pinned, ...rest];
+          if (typeof renderApp === 'function') renderApp();
+          updateLiveTimestamps();
+          updateLivePresenceBadges();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (typeof showToast === 'function') showToast('News Feed refreshed ✓', 'success');
         }
-        if (typeof renderApp === 'function') renderApp();
-        updateLiveTimestamps();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        if (typeof showToast === 'function') showToast('News Feed refreshed ✓', 'success');
+
         if (pill && spin && label) {
-          label.textContent = 'Feed updated ✓';
+          label.textContent = targetMode === 'messages' ? 'Chats updated ✓' : (targetMode === 'profile' ? 'Profile updated ✓' : 'Feed updated ✓');
           spin.classList.remove('spin');
           setTimeout(() => {
             pill.style.transform = 'translate(-50%, -80px)';
@@ -13571,22 +13619,47 @@
         } else {
           _isRefreshing = false;
         }
-      }, 650);
+      }, 550);
     };
 
-    // 5. Touch Pull-to-Refresh listener for Home News Feed
+    // 5. Touch Pull-to-Refresh listener for Feed, Own Profile, Other Profile & Messenger Chat Inbox!
     let ptrStartY = 0;
     let ptrPulling = false;
     let ptrDist = 0;
+    let ptrMode = 'feed';
     const PTR_THRESHOLD = 68;
+
+    function getPtrScrollTop(mode, target) {
+      if (mode === 'messages') {
+        const scroller = target && target.closest ? target.closest('#chat-list-container, #messages-modal .overflow-y-auto') : null;
+        if (scroller) return scroller.scrollTop || 0;
+        const msgList = document.getElementById('chat-list-container');
+        if (msgList) return msgList.scrollTop || 0;
+        return 0;
+      }
+      return window.scrollY || document.documentElement.scrollTop || 0;
+    }
 
     window.addEventListener('touchstart', function(e) {
       if (_isRefreshing) return;
-      if (typeof activeTab !== 'undefined' && activeTab !== 'feed') return;
-      // Only activate when scrolled to the very top and no modal is open
-      const openModalEl = document.querySelector('#messages-modal:not(.hidden), #comments-page-modal:not(.hidden), #chat-info-modal:not(.hidden), #share-modal:not(.hidden)');
-      if (openModalEl) return;
-      if ((window.scrollY || document.documentElement.scrollTop || 0) <= 2) {
+      const msgModal = document.getElementById('messages-modal');
+      const isMsgOpen = msgModal && !msgModal.classList.contains('hidden');
+      const blockingModal = document.querySelector('#comments-page-modal:not(.hidden), #chat-info-modal:not(.hidden), #share-modal:not(.hidden)');
+      if (blockingModal) return;
+
+      if (isMsgOpen) {
+        // Only trigger on Inbox list (not while inside an open chat bubble pane on mobile)
+        if (typeof mobileChatOpen !== 'undefined' && mobileChatOpen) return;
+        ptrMode = 'messages';
+      } else if (typeof activeTab !== 'undefined' && (activeTab === 'profile' || activeTab === 'userprofile')) {
+        ptrMode = 'profile';
+      } else if (typeof activeTab === 'undefined' || activeTab === 'feed') {
+        ptrMode = 'feed';
+      } else {
+        return;
+      }
+
+      if (getPtrScrollTop(ptrMode, e.target) <= 2) {
         ptrStartY = e.touches[0].clientY;
         ptrPulling = true;
         ptrDist = 0;
@@ -13600,7 +13673,7 @@
         ptrDist = 0;
         return;
       }
-      if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) {
+      if (getPtrScrollTop(ptrMode, e.target) > 2) {
         ptrPulling = false;
         return;
       }
@@ -13620,7 +13693,7 @@
       if (!ptrPulling) return;
       ptrPulling = false;
       if (ptrDist >= PTR_THRESHOLD) {
-        window.refreshNewsFeed();
+        window.refreshNewsFeed(ptrMode);
       } else {
         const pill = document.getElementById('ys-ptr-pill');
         if (pill) {
