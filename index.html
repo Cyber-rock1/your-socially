@@ -446,7 +446,7 @@
           <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-[#3E4042] shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Latest Upgrade</span>
-              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v5.1</span>
+              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v5.2</span>
             </div>
             <h4 id="right-upgrade-title" class="font-bold text-sm mb-1">Auth, Calls, ID Codes &amp; Editor</h4>
             <p id="right-upgrade-note" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
@@ -1196,7 +1196,7 @@
 
       mergeSavedAccounts(state);
       const user = state.users.find(u =>
-        ((u.email || '').trim().toLowerCase() === ident || (u.idCode || '').trim().toLowerCase() === ident) && String(u.pass || '').trim() === pass
+        (normalizeEmail(u.email) === normalizeEmail(ident) || (u.idCode || '').trim().toLowerCase() === ident) && String(u.pass || '').trim() === pass
       );
       if (!user) {
         err.textContent = 'Invalid email/ID Code or password.';
@@ -1212,23 +1212,78 @@
       if (!user.banned) showToast(`Welcome back, ${user.name}!`, 'success');
     };
 
+    function normalizeEmail(raw) {
+      const e = String(raw || '').trim().toLowerCase();
+      const parts = e.split('@');
+      if (parts.length !== 2) return e;
+      let [local, domain] = parts;
+      if (domain === 'gmail.com' || domain === 'googlemail.com') {
+        domain = 'gmail.com';
+        local = local.split('+')[0].replace(/\./g, '');
+      }
+      return local + '@' + domain;
+    }
+
+    function generateUniqueIdCode() {
+      const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const existing = new Set((state.users || []).map(u => String(u.idCode || '').toUpperCase()));
+      let code = '';
+      for (let attempt = 0; attempt < 20; attempt++) {
+        let rand = '';
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint8Array(6);
+          window.crypto.getRandomValues(buf);
+          for (let i = 0; i < buf.length; i++) rand += alphabet[buf[i] % alphabet.length];
+        } else {
+          for (let i = 0; i < 6; i++) rand += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        const tsPart = (Date.now().toString(36).toUpperCase().slice(-2));
+        code = `YS-${tsPart}${rand}`;
+        if (!existing.has(code)) return code;
+      }
+      return `YS-${Date.now().toString(36).toUpperCase().slice(-8)}`;
+    }
+
+    function ensureUniqueIdCodes() {
+      if (!Array.isArray(state.users)) return;
+      const seen = new Set();
+      let changed = false;
+      state.users.forEach(u => {
+        if (!u) return;
+        const c = String(u.idCode || '').trim().toUpperCase();
+        if (!c || seen.has(c)) {
+          u.idCode = generateUniqueIdCode();
+          changed = true;
+        }
+        seen.add(u.idCode.toUpperCase());
+      });
+      if (changed) saveState();
+    }
+
     window.handleUserSignup = function(e) {
       e.preventDefault();
       const name = document.getElementById('su-name').value.trim();
-      const email = document.getElementById('su-email').value.trim().toLowerCase();
+      const rawEmail = document.getElementById('su-email').value.trim().toLowerCase();
+      const email = rawEmail;
+      const normEmail = normalizeEmail(rawEmail);
       const dob = document.getElementById('su-dob').value;
       const pass = document.getElementById('su-pass').value.trim();
       const err = document.getElementById('signup-error');
 
-      if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
-        err.textContent = 'An account with this email already exists.';
+      // Check both active state.users and dedicated accounts backup key
+      let storedAccounts = [];
+      try { storedAccounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]') || []; } catch (_) {}
+      const emailExists =
+        state.users.some(u => normalizeEmail(u.email) === normEmail) ||
+        storedAccounts.some(u => normalizeEmail(u.email) === normEmail);
+
+      if (emailExists) {
+        err.textContent = 'This Gmail is already registered! You can only create 1 account per Gmail.';
         err.classList.remove('hidden');
         return;
       }
       err.classList.add('hidden');
-      const idNum = state.nextIdNum || (10000 + state.users.length + 1);
-      state.nextIdNum = idNum + 1;
-      const idCode = `YS-${idNum}`;
+      const idCode = generateUniqueIdCode();
       const parts = name.split(/\s+/);
       const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
       const colors = ['#1877F2', '#059669', '#7C3AED', '#E11D48', '#D97706', '#0EA5E9'];
@@ -1284,7 +1339,7 @@
     function isAdminOwnerAccount() {
       const u = loggedInUserId && state.users && state.users.find(x => x.id === loggedInUserId);
       if (!u || !u.email) return false;
-      return u.email.trim().toLowerCase() === ADMIN_OWNER_EMAIL;
+      return normalizeEmail(u.email) === ADMIN_OWNER_EMAIL;
     }
 
     function canSeeAdminOption() {
@@ -1507,6 +1562,7 @@
     }
 
     function renderApp() {
+      ensureUniqueIdCodes();
       pruneExpiredStories();
       checkConnection();
       applyConfig();
@@ -3456,7 +3512,7 @@
     }
 
     // ---- Online Auto-Update Checker (reads ./version.json) ----
-    const APP_BUILD_VERSION = 'v5.1';
+    const APP_BUILD_VERSION = 'v5.2';
     let latestServerVersion = null;
 
     window.checkForAppUpdate = async function(manual = false) {
