@@ -1,6 +1,6 @@
 {
-  "version": "19.0",
-  "versionCode": 19,
-  "title": "Your Socially V19.0",
-  "notes": "Messenger Voice Messages (Record, Waveform, 1x/1.5x/2x), Record/Send/Receive/Post Sound Effects + Mute toggle, Chat Reactions, Reply-to-Message, In-Chat Search."
+  "version": "v19.1",
+  "versionCode": 20,
+  "title": "Your Socially V19.1",
+  "notes": "Fixed repeated update popup loop permanently. Update once and use the app smoothly without re-prompting."
 }

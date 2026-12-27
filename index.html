@@ -4325,7 +4325,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v19.0';
+    const APP_BUILD_VERSION = 'v19.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -4360,8 +4360,20 @@
         const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('no version file');
         const data = await res.json();
+        const _ysNormVer = (v) => String(v || '').trim().replace(/^v/i, '');
+        const _ysIsNewer = (srv, cur) => {
+          const a = _ysNormVer(srv).split('.').map(n => parseInt(n, 10) || 0);
+          const b = _ysNormVer(cur).split('.').map(n => parseInt(n, 10) || 0);
+          const len = Math.max(a.length, b.length);
+          for (let i = 0; i < len; i++) {
+            const x = a[i] || 0, y = b[i] || 0;
+            if (x > y) return true;
+            if (x < y) return false;
+          }
+          return false;
+        };
         const _ysInstalledVer = (() => { try { return localStorage.getItem('ys_installed_ver') || ''; } catch (_) { return ''; } })();
-        if (data && data.version && data.version !== APP_BUILD_VERSION && data.version !== _ysInstalledVer) {
+        if (data && data.version && _ysIsNewer(data.version, APP_BUILD_VERSION) && (!_ysInstalledVer || _ysIsNewer(data.version, _ysInstalledVer))) {
           latestServerVersion = data.version;
           latestUpdateSizeBytes = Number(data.sizeBytes) || (Number(data.sizeKB) ? Number(data.sizeKB) * 1024 : 278000);
           const sizeText = data.sizeLabel || formatBytesSize(latestUpdateSizeBytes);
@@ -4456,7 +4468,7 @@
       const url = new URL(location.href);
       url.searchParams.set('v', latestServerVersion || Date.now());
       url.searchParams.set('r', String(Date.now()));
-      try { localStorage.setItem('ys_installed_ver', latestServerVersion || APP_BUILD_VERSION); } catch (_) {}
+      try { localStorage.setItem('ys_installed_ver', String(latestServerVersion || APP_BUILD_VERSION).trim().replace(/^v/i, '')); } catch (_) {}
       url.searchParams.set('updated', '1');
       location.replace(url.toString());
     };
@@ -4477,6 +4489,8 @@
       try {
         const params = new URLSearchParams(location.search);
         if (params.get('updated') === '1') {
+          try { localStorage.setItem('ys_installed_ver', String(APP_BUILD_VERSION).trim().replace(/^v/i, '')); } catch (_) {}
+          try { document.getElementById('update-available-modal')?.classList.add('hidden'); } catch (_) {}
           setTimeout(() => showToast(`Updated to ${APP_BUILD_VERSION}! Enjoy the new version.`, 'success'), 1300);
           params.delete('updated');
           const clean = location.pathname + (params.toString() ? '?' + params.toString() : '');
@@ -8351,7 +8365,7 @@
     // =========================================================================
 
     // Persist current version immediately so this version NEVER prompts to re-update!
-    try { localStorage.setItem('ys_installed_ver', APP_BUILD_VERSION); } catch (_) {}
+    try { localStorage.setItem('ys_installed_ver', String(APP_BUILD_VERSION).trim().replace(/^v/i, '')); } catch (_) {}
 
     // ---- 1. Hide Video Upload, Reels & Go Live UI elements cleanly ----
     (function injectV15CleanCss() {
@@ -9111,7 +9125,7 @@
   
 
     // =========================================================================
-    // Your Socially V19.0 — Page Switch & Inside Page View, User Follow/Following
+    // Your Socially V19.1 — Page Switch & Inside Page View, User Follow/Following
     // System, Professional Mode Dashboard, Suggested Posts & Offline Re-sync
     // =========================================================================
     let activePageModeId = null; // non-null when user switched into a Page
@@ -9777,7 +9791,7 @@
   </div>
 
 
-  <!-- ===================== Your Socially V19.0 Styles & Script ===================== -->
+  <!-- ===================== Your Socially V19.1 Styles & Script ===================== -->
   <style>
     @keyframes ysVoiceBarPulse {
       0%, 100% { height: 4px; opacity: .55; }
@@ -9841,7 +9855,7 @@
 
   <script>
     // =========================================================================
-    // Your Socially V19.0 — Messenger Voice Messages (Record/Waveform/Speed),
+    // Your Socially V19.1 — Messenger Voice Messages (Record/Waveform/Speed),
     // Full Facebook-style Sounds (Record/Send/Receive/Post/Like/Cancel + Mute),
     // Chat Message Reactions, Reply-to-Message, and In-Chat Search
     // =========================================================================
