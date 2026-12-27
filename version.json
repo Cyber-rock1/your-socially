@@ -1,9 +1,9 @@
 {
-  "version": "v25.9",
-  "title": "Your Socially V.25.9",
-  "notes": "Extended Pull-to-Refresh (with refresh chime sound & haptic feedback) to both Profile pages and Your Socially Chat Inbox, and added real-time Online / Offline status dots & badges on every profile.",
-  "sizeBytes": 869412,
-  "sizeKB": 849,
-  "sizeLabel": "849 KB",
+  "version": "v26.0",
+  "title": "Your Socially V.26.0",
+  "notes": "Removed the post composer box from the Home News Feed (kept it inside your Profile only), and unified the crisp refresh chime sound across Pull-to-Refresh, Update popups, incoming Messages, and Notifications/Notices.",
+  "sizeBytes": 867896,
+  "sizeKB": 848,
+  "sizeLabel": "848 KB",
   "forceUpdate": true
 }
