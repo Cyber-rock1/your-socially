@@ -1,9 +1,9 @@
 {
-  "version": "v25.5",
-  "title": "Your Socially V.25.5",
-  "notes": "Protected official Bot YS-00001 (no Friend Request, Message, Call, Block or Report), organic News Feed (removed Pinned by Admin on bot posts), fixed Chat List & Comment profile navigation, upgraded Facebook-style reactions with sound & spring animation, and added Bot auto-reply comments.",
-  "sizeBytes": 790070,
-  "sizeKB": 772,
-  "sizeLabel": "772 KB",
+  "version": "v25.6",
+  "title": "Your Socially V.25.6",
+  "notes": "Official Bot now has a brand new avatar & cover photo, Follow/Following toggle with live follower count, fixed Back button (both floating Back button & Android back) when visiting a profile from Chat Info or News Feed, and added tap-to-copy ID Code on profiles.",
+  "sizeBytes": 850895,
+  "sizeKB": 831,
+  "sizeLabel": "831 KB",
   "forceUpdate": true
 }
