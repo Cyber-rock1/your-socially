@@ -1,9 +1,9 @@
 {
   "version": "v25.0",
   "title": "Your Socially V.25",
-  "notes": "Removed slow network (2G/3G) banner, fixed two-way calling audio, added background call notifications, enabled Lifetime PRO for cyberdiba@gmail.com, and added Admin Panel Pro Subscription by ID Code.",
-  "sizeBytes": 774511,
-  "sizeKB": 756,
-  "sizeLabel": "756 KB",
+  "notes": "Fixed PRO ∞ badge display next to all user names, restored bKash Personal payment flow access/preview, automatic Lifetime PRO exclusively for cyberdiba@gmail.com, and Admin Panel Pro by ID Code.",
+  "sizeBytes": 776549,
+  "sizeKB": 758,
+  "sizeLabel": "758 KB",
   "forceUpdate": true
 }
