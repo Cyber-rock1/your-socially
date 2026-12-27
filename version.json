@@ -1,9 +1,9 @@
 {
-  "version": "v9.5",
+  "version": "v10.0",
   "forceUpdate": true,
-  "sizeBytes": 341295,
-  "sizeKB": 333,
-  "sizeLabel": "333 KB",
-  "title": "New Reels & Video Experience (Views + Who Reacted)!",
-  "notes": "Unique vertical glassmorphic Reels design with live View counts, upload time pill, floating React/Comment/Share rail, and a Reactions popup showing exactly who reacted!"
+  "sizeBytes": 346391,
+  "sizeKB": 338,
+  "sizeLabel": "338 KB",
+  "title": "Cross-Platform Share Sheet, Unique Views & Clean Reels!",
+  "notes": "Fixed duplicate Share & View counting, added Facebook-style Share sheet (WhatsApp, Facebook, Telegram, More Apps, Copy Link), and fixed Reels overlay spacing above video controls."
 }
