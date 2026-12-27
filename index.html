@@ -160,7 +160,7 @@
         <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-bold">
           Back to Login
         </button>
-        <button onclick="openAdminModal()" class="w-full py-2 rounded-xl border border-gray-300 dark:border-[#4E4F50] text-xs font-semibold">
+        <button id="suspended-admin-btn" onclick="openAdminModal()" class="hidden w-full py-2 rounded-xl border border-gray-300 dark:border-[#4E4F50] text-xs font-semibold">
           Admin Login
         </button>
       </div>
@@ -177,7 +177,7 @@
       <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
         The platform is temporarily in maintenance mode while our admin rolls out new upgrades. Please check back shortly!
       </p>
-      <button onclick="openAdminModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95 transition" style="background: var(--brand);">
+      <button id="maint-admin-btn" onclick="openAdminModal()" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95 transition" style="background: var(--brand);">
         <i data-lucide="shield-check" class="w-4 h-4"></i>
         Admin Login
       </button>
@@ -188,7 +188,7 @@
   <div id="auth-screen" class="hidden min-h-screen flex flex-col justify-between bg-[#F0F2F5] dark:bg-[#18191A] p-4 sm:p-6">
     <!-- Top bar: Admin Login on TOP-LEFT as requested -->
     <div class="max-w-5xl w-full mx-auto flex items-center justify-between">
-      <button onclick="openAdminModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white shadow-md hover:opacity-95 transition" style="background: var(--brand);">
+      <button id="auth-admin-btn" onclick="openAdminModal()" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white shadow-md hover:opacity-95 transition" style="background: var(--brand);">
         <i data-lucide="shield-check" class="w-4 h-4"></i>
         Admin Login
       </button>
@@ -298,7 +298,7 @@
       <div class="max-w-[1440px] mx-auto h-full px-3 sm:px-4 flex items-center justify-between gap-2">
         <!-- Left: Brand + Search -->
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-          <button onclick="openAdminModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition shrink-0" style="background: var(--brand);" title="Admin Panel">
+          <button id="header-admin-btn" onclick="openAdminModal()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition shrink-0" style="background: var(--brand);" title="Admin Panel">
             <i data-lucide="shield" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Admin</span>
             <span id="admin-active-dot" class="hidden w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/60"></span>
@@ -446,13 +446,13 @@
           <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-[#3E4042] shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Latest Upgrade</span>
-              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v5.0</span>
+              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v5.1</span>
             </div>
             <h4 id="right-upgrade-title" class="font-bold text-sm mb-1">Auth, Calls, ID Codes &amp; Editor</h4>
             <p id="right-upgrade-note" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
               User signup/login, persistent sessions, audio/video calls, ID verification &amp; live code editor.
             </p>
-            <button onclick="openAdminModal()" class="w-full py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-[#3E4042] hover:bg-gray-50 dark:hover:bg-[#3A3B3C] transition">
+            <button id="right-admin-btn" onclick="openAdminModal()" class="hidden w-full py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-[#3E4042] hover:bg-gray-50 dark:hover:bg-[#3A3B3C] transition">
               Open Admin Panel
             </button>
           </div>
@@ -920,15 +920,15 @@
           { id: 'u5', idCode: 'YS-10005', email: 'farhan@gmail.com', pass: '123456', dob: '2000-09-29', name: 'Farhan Kabir', handle: '@farhan.k', initials: 'FK', color: '#D97706', bio: 'Startup enthusiast & reader', verified: false, online: true, banned: false, isFriend: false, requestIncoming: false, role: 'Member', location: 'Sylhet, Bangladesh', twoFactor: false, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Everyone' },
         ],
         stories: [
-          { id: 's1', userId: 'u2', text: 'Golden hour by the river', gradient: 'linear-gradient(135deg, #ec4899, #f59e0b)', time: '2h ago' },
-          { id: 's2', userId: 'u3', text: 'Weekend coding sprint', gradient: 'linear-gradient(135deg, #10b981, #06b6d4)', time: '4h ago' },
-          { id: 's3', userId: 'u5', text: 'New books arrived today!', gradient: 'linear-gradient(135deg, #111827, #4f46e5)', time: '6h ago' },
+          { id: 's1', userId: 'u2', text: 'Golden hour by the river', gradient: 'linear-gradient(135deg, #ec4899, #f59e0b)', time: '2h ago', createdAt: Date.now() - 2 * 3600 * 1000 },
+          { id: 's2', userId: 'u3', text: 'Weekend coding sprint', gradient: 'linear-gradient(135deg, #10b981, #06b6d4)', time: '4h ago', createdAt: Date.now() - 4 * 3600 * 1000 },
+          { id: 's3', userId: 'u5', text: 'New books arrived today!', gradient: 'linear-gradient(135deg, #111827, #4f46e5)', time: '6h ago', createdAt: Date.now() - 6 * 3600 * 1000 },
         ],
         posts: [
           {
             id: 'p1', userId: 'u1',
             text: 'অফিশিয়াল আপগ্রেড! Your Socially v3.0 এখন লাইভ — নতুন আইডি খোলা, ইউনিক ID Code, ইনবক্সে Voice ও Video Call এবং Admin Verified Blue Badge সিস্টেম চালু হয়েছে!',
-            image: CAFE_IMG, privacy: 'Public', feeling: 'Excited', time: 'Just now',
+            image: CAFE_IMG, privacy: 'Public', feeling: 'Excited', time: 'Just now', createdAt: Date.now() - 5 * 60 * 1000,
             pinned: true, reported: false, saved: false, shares: 18,
             reactions: { like: 34, love: 25, haha: 2, wow: 7, sad: 0 }, userReaction: 'love',
             comments: [
@@ -938,7 +938,7 @@
           {
             id: 'p2', userId: 'u2',
             text: 'Quiet evening by the river with wooden boats drifting into the sunset. Nothing beats this peace.',
-            image: RIVER_IMG, privacy: 'Public', feeling: 'Blessed', time: '3h ago',
+            image: RIVER_IMG, privacy: 'Public', feeling: 'Blessed', time: '3h ago', createdAt: Date.now() - 3 * 3600 * 1000,
             pinned: false, reported: false, saved: true, shares: 9,
             reactions: { like: 42, love: 31, haha: 0, wow: 11, sad: 0 }, userReaction: null,
             comments: [{ id: 'c3', userId: 'u1', text: 'Amazing shot Nusrat!', time: '2h ago' }],
@@ -946,7 +946,7 @@
           {
             id: 'p3', userId: 'u3',
             text: 'Tip for developers: Always design mobile-first and keep your UI clean. Simple interfaces win every time!',
-            image: '', privacy: 'Friends', feeling: 'Thoughtful', time: '7h ago',
+            image: '', privacy: 'Friends', feeling: 'Thoughtful', time: '7h ago', createdAt: Date.now() - 7 * 3600 * 1000,
             pinned: false, reported: true, saved: false, shares: 3,
             reactions: { like: 17, love: 4, haha: 1, wow: 0, sad: 0 }, userReaction: null, comments: [],
           },
@@ -1265,6 +1265,7 @@
     };
 
     window.logoutUser = function() {
+      adminLoggedIn = false;
       saveSession(null);
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       window.addEventListener('load', () => {
@@ -1275,8 +1276,109 @@
       showToast('You have been logged out.', 'info');
     };
 
+
+    // ---- v5.1 Helpers: Owner-only Admin, 24h Story Expiry, Facebook-style Time ----
+    const ADMIN_OWNER_EMAIL = 'cyberdiba@gmail.com';
+    const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+
+    function isAdminOwnerAccount() {
+      const u = loggedInUserId && state.users && state.users.find(x => x.id === loggedInUserId);
+      if (!u || !u.email) return false;
+      return u.email.trim().toLowerCase() === ADMIN_OWNER_EMAIL;
+    }
+
+    function canSeeAdminOption() {
+      return isAdminOwnerAccount() || !!adminLoggedIn;
+    }
+
+    function updateAdminButtonsVisibility() {
+      const allowed = canSeeAdminOption();
+      ['header-admin-btn', 'right-admin-btn', 'auth-admin-btn', 'maint-admin-btn', 'suspended-admin-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !allowed);
+      });
+    }
+
+    function parseLegacyTimeMs(label) {
+      if (!label || typeof label !== 'string') return null;
+      const t = label.trim().toLowerCase();
+      const now = Date.now();
+      if (t === 'just now' || t === 'now') return now;
+      const m = t.match(/(\d+)\s*(s|sec|m|min|h|hr|d|day|w|wk|mo|month|y|yr)/);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      const unit = m[2];
+      if (unit.startsWith('s')) return now - n * 1000;
+      if (unit.startsWith('mo')) return now - n * 30 * 24 * 3600 * 1000;
+      if (unit.startsWith('m')) return now - n * 60 * 1000;
+      if (unit.startsWith('h')) return now - n * 3600 * 1000;
+      if (unit.startsWith('d')) return now - n * 24 * 3600 * 1000;
+      if (unit.startsWith('w')) return now - n * 7 * 24 * 3600 * 1000;
+      if (unit.startsWith('y')) return now - n * 365 * 24 * 3600 * 1000;
+      return null;
+    }
+
+    function formatRelativeTime(createdAt, fallback) {
+      let ts = typeof createdAt === 'number' && isFinite(createdAt) ? createdAt : null;
+      if (!ts && fallback) ts = parseLegacyTimeMs(fallback);
+      if (!ts) return fallback || 'Just now';
+      const diff = Math.max(0, Date.now() - ts);
+      const sec = Math.floor(diff / 1000);
+      if (sec < 60) return 'Just now';
+      const min = Math.floor(sec / 60);
+      if (min < 60) return min === 1 ? '1 min ago' : min + ' mins ago';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr === 1 ? '1 hr ago' : hr + ' hrs ago';
+      const day = Math.floor(hr / 24);
+      if (day < 7) return day === 1 ? '1 day ago' : day + ' days ago';
+      const wk = Math.floor(day / 7);
+      if (day < 30) return wk === 1 ? '1 week ago' : wk + ' weeks ago';
+      const mo = Math.floor(day / 30);
+      if (mo < 12) return mo === 1 ? '1 month ago' : mo + ' months ago';
+      const yr = Math.floor(day / 365);
+      return yr === 1 ? '1 year ago' : yr + ' years ago';
+    }
+
+    function getStoryRemainingText(createdAt) {
+      if (!createdAt) return '';
+      const rem = STORY_TTL_MS - (Date.now() - createdAt);
+      if (rem <= 0) return 'Expired';
+      const hrs = Math.floor(rem / 3600000);
+      const mins = Math.floor((rem % 3600000) / 60000);
+      if (hrs >= 1) return hrs + 'h left';
+      return Math.max(1, mins) + 'm left';
+    }
+
+    function pruneExpiredStories() {
+      if (!Array.isArray(state.stories)) return false;
+      const now = Date.now();
+      let changed = false;
+      state.stories.forEach(s => {
+        if (s && !s.createdAt) {
+          s.createdAt = parseLegacyTimeMs(s.time) || now;
+          changed = true;
+        }
+      });
+      const before = state.stories.length;
+      state.stories = state.stories.filter(s => s && (now - s.createdAt) < STORY_TTL_MS);
+      if (state.stories.length !== before) changed = true;
+      if (changed) saveState();
+      return state.stories.length !== before;
+    }
+
+    // Periodic check every 60s to auto-expire 24h stories and refresh relative post times
+    setInterval(() => {
+      try {
+        const removed = pruneExpiredStories();
+        if (removed && typeof renderApp === 'function' && loggedInUserId && activeTab === 'feed') {
+          renderApp();
+        }
+      } catch (_) {}
+    }, 60 * 1000);
+
     function applyConfig() {
       applyCustomCss();
+      updateAdminButtonsVisibility();
       const cfg = state.config;
       const theme = THEME_PRESETS[cfg.themeIndex] || THEME_PRESETS[0];
       document.documentElement.style.setProperty('--brand', theme.primary);
@@ -1405,6 +1507,7 @@
     }
 
     function renderApp() {
+      pruneExpiredStories();
       checkConnection();
       applyConfig();
 
@@ -1549,7 +1652,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
                   <span class="font-mono">${escapeHtml(author.idCode)}</span><span>·</span>
-                  <span>${escapeHtml(p.time)}</span><span>·</span><span>${escapeHtml(p.privacy || 'Public')}</span>
+                  <span>${escapeHtml(formatRelativeTime(p.createdAt, p.time))}</span><span>·</span><span>${escapeHtml(p.privacy || 'Public')}</span>
                 </div>
               </div>
             </div>
@@ -1942,11 +2045,11 @@
               <div class="font-bold text-sm">Saved Posts</div>
               <div class="text-[11px] text-gray-500">Your bookmarks</div>
             </button>
-            <button onclick="openAdminModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
+            ${canSeeAdminOption() ? `<button onclick="openAdminModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600 mb-2"></i>
               <div class="font-bold text-sm">Admin Panel</div>
               <div class="text-[11px] text-gray-500">Control &amp; verify</div>
-            </button>
+            </button>` : ''}
           </div>
 
           <div class="bg-white dark:bg-[#242526] rounded-3xl p-2 border border-gray-200 dark:border-[#3E4042] digital-card flex flex-col">
@@ -2274,7 +2377,7 @@
         image: pendingPostImage, video: pendingPostVideo,
         privacy: document.getElementById('post-privacy')?.value || 'Public',
         feeling: document.getElementById('post-feeling')?.value || '',
-        time: 'Just now', pinned: false, reported: false, saved: false, shares: 0,
+        time: 'Just now', createdAt: Date.now(), pinned: false, reported: false, saved: false, shares: 0,
         reactions: { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 }, userReaction: null, comments: [],
       });
       pendingPostImage = ''; pendingPostVideo = '';
@@ -2579,13 +2682,14 @@
       if (!txt && !pendingStoryMediaUrl) { showToast('Type a message or upload a photo/video.', 'error'); return; }
       state.stories.unshift({
         id: 's' + Date.now(), userId: loggedInUserId, text: txt, gradient: storyGradient,
-        mediaType: pendingStoryMediaType, mediaUrl: pendingStoryMediaUrl, time: 'Just now'
+        mediaType: pendingStoryMediaType, mediaUrl: pendingStoryMediaUrl, time: 'Just now', createdAt: Date.now()
       });
       pendingStoryMediaType = ''; pendingStoryMediaUrl = '';
       saveState(); closeModal('story-modal'); renderApp(); showToast('Story shared!', 'success');
     };
     window.viewStory = function(id) {
-      const s = state.stories.find(x => x.id === id); if (!s) return;
+      pruneExpiredStories();
+      const s = state.stories.find(x => x.id === id); if (!s) { showToast('This story has expired (24h limit).', 'info'); renderApp(); return; }
       const u = getUser(s.userId);
       const body = document.getElementById('story-view-body');
       body.style.background = s.gradient;
@@ -2595,7 +2699,7 @@
       } else if (s.mediaType === 'video' && s.mediaUrl) {
         mediaHtml = `<video src="${escapeHtml(s.mediaUrl)}" controls autoplay playsinline class="max-h-80 w-full rounded-2xl shadow-lg my-3 bg-black"></video>`;
       }
-      body.innerHTML = `<div class="flex items-center gap-2.5">${avatarHtml(u, 'w-9 h-9 text-xs ring-2 ring-white')}<div><div class="font-bold text-sm">${escapeHtml(u.name)}</div><div class="text-[11px] opacity-80">${escapeHtml(s.time)}</div></div></div><div class="flex-1 flex flex-col items-center justify-center">${mediaHtml}${s.text ? `<p class="text-xl font-extrabold text-center drop-shadow leading-snug">${escapeHtml(s.text)}</p>` : ''}</div><div class="text-center text-xs opacity-75">${escapeHtml(state.config.appName)} Stories</div>`;
+      body.innerHTML = `<div class="flex items-center gap-2.5">${avatarHtml(u, 'w-9 h-9 text-xs ring-2 ring-white')}<div><div class="font-bold text-sm">${escapeHtml(u.name)}</div><div class="text-[11px] opacity-80">${escapeHtml(formatRelativeTime(s.createdAt, s.time))} · ${escapeHtml(getStoryRemainingText(s.createdAt))}</div></div></div><div class="flex-1 flex flex-col items-center justify-center">${mediaHtml}${s.text ? `<p class="text-xl font-extrabold text-center drop-shadow leading-snug">${escapeHtml(s.text)}</p>` : ''}</div><div class="text-center text-xs opacity-75">${escapeHtml(state.config.appName)} Stories</div>`;
       openModal('story-view-modal');
       if (storyTimer) clearInterval(storyTimer);
       let pct = 0; const bar = document.getElementById('story-progress-bar'); bar.style.width = '0%';
@@ -2936,6 +3040,10 @@
 
     // ---- Admin Panel System ----
     window.openAdminModal = function() {
+      if (!canSeeAdminOption()) {
+        showToast('Admin Panel is only available for the owner account.', 'error');
+        return;
+      }
       document.getElementById('admin-login-error').classList.add('hidden');
       if (adminLoggedIn) {
         document.getElementById('admin-login-box').classList.add('hidden');
@@ -3348,7 +3456,7 @@
     }
 
     // ---- Online Auto-Update Checker (reads ./version.json) ----
-    const APP_BUILD_VERSION = 'v5.0';
+    const APP_BUILD_VERSION = 'v5.1';
     let latestServerVersion = null;
 
     window.checkForAppUpdate = async function(manual = false) {

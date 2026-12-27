@@ -1,5 +1,5 @@
 {
-  "version": "v5.0",
-  "title": "Facebook-Style Profile, Menu & Reels Upgrade!",
-  "notes": "Fixed cover photo upload, added profile post composer, work/edu/city/address intro, hidden Gmail from profile, added Reels & Facebook-style Menu tab."
+  "version": "v5.1",
+  "title": "24h Stories, Post Timestamps & Owner-Only Admin!",
+  "notes": "Stories now auto-expire after 24 hours, posts show Facebook-style relative time (mins/hrs/days/weeks/months ago), and the Admin Panel option is hidden from everyone except Cyberdiba@gmail.com."
 }
