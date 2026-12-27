@@ -2059,19 +2059,37 @@
             </div>
           </div>
           ${p.text ? `<div class="px-4 pb-3 text-sm sm:text-[15px] leading-relaxed whitespace-pre-line">${escapeHtml(p.text)}</div>` : ''}
-          ${p.sharedFrom ? `
+          ${p.sharedFrom ? (() => {
+            const origU = getUser(p.sharedFrom.userId) || {};
+            const origUid = origU.id || p.sharedFrom.userId || '';
+            const origName = p.sharedFrom.authorName || origU.name || 'User';
+            const isOrigMe = origUid === loggedInUserId;
+            const isOrigFollowing = !isOrigMe && origUid && window.isFollowingUser(origUid);
+            return `
             <div class="mx-4 mb-3 rounded-2xl border border-gray-200 dark:border-[#3E4042] overflow-hidden bg-[#F7F8FA] dark:bg-[#1E1F20]">
-              <div class="p-3 pb-2 flex items-center gap-2">
-                ${avatarHtml(getUser(p.sharedFrom.userId), 'w-7 h-7 text-[10px]')}
-                <div class="min-w-0">
-                  <div class="text-xs font-bold flex items-center gap-1">${escapeHtml(p.sharedFrom.authorName || getUser(p.sharedFrom.userId).name)} ${verifiedBadgeHtml(getUser(p.sharedFrom.userId).verified)}${window.ysProBadgeHtml(getUser(p.sharedFrom.userId))}</div>
-                  <div class="text-[10px] text-gray-500">Original Post · ${escapeHtml(p.sharedFrom.time || '')}</div>
+              <div class="p-3 pb-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button type="button" onclick="event.stopPropagation(); viewUserProfile('${escapeHtml(origUid)}')" class="shrink-0 rounded-full active:scale-95 transition-transform">
+                    ${avatarHtml(origU, 'w-8 h-8 text-[10px]')}
+                  </button>
+                  <div class="min-w-0">
+                    <button type="button" onclick="event.stopPropagation(); viewUserProfile('${escapeHtml(origUid)}')" class="text-xs font-bold flex items-center gap-1 text-left hover:underline truncate max-w-full">
+                      <span class="truncate">${escapeHtml(origName)}</span> ${verifiedBadgeHtml(origU.verified)}${window.ysProBadgeHtml(origU)}
+                    </button>
+                    <div class="text-[10px] text-gray-500">Original Post · ${escapeHtml(p.sharedFrom.time || '')}</div>
+                  </div>
                 </div>
+                ${!isOrigMe && origUid ? `
+                  <button type="button" onclick="event.stopPropagation(); toggleFollowUser('${escapeHtml(origUid)}')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold active:scale-95 transition-all ${isOrigFollowing ? 'bg-gray-200 dark:bg-[#3A3B3C] text-gray-700 dark:text-gray-200' : 'bg-blue-500/15 text-[#1877F2] hover:bg-blue-500/25 border border-blue-500/30'}">
+                    <i data-lucide="${isOrigFollowing ? 'check' : 'user-plus'}" class="w-3 h-3"></i>
+                    <span>${isOrigFollowing ? 'Following' : 'Follow'}</span>
+                  </button>
+                ` : ''}
               </div>
               ${p.sharedFrom.text ? `<div class="px-3 pb-2.5 text-xs sm:text-sm whitespace-pre-line">${escapeHtml(p.sharedFrom.text)}</div>` : ''}
               ${p.sharedFrom.video ? `<video src="${escapeHtml(p.sharedFrom.video)}" controls playsinline preload="metadata" class="w-full max-h-[380px] bg-black"></video>` : (p.sharedFrom.image ? `<img src="${escapeHtml(p.sharedFrom.image)}" alt="Shared media" class="w-full max-h-[360px] object-cover" />` : '')}
-            </div>
-          ` : (p.video ? `<div class="bg-black"><video src="${escapeHtml(p.video)}" controls playsinline preload="metadata" class="w-full max-h-[460px] bg-black"></video></div>` : (p.image ? `<div class="bg-black/5 dark:bg-black/20"><img src="${escapeHtml(p.image)}" alt="Post media" class="w-full max-h-[440px] object-cover" /></div>` : ''))}
+            </div>`;
+          })() : (p.video ? `<div class="bg-black"><video src="${escapeHtml(p.video)}" controls playsinline preload="metadata" class="w-full max-h-[460px] bg-black"></video></div>` : (p.image ? `<div class="bg-black/5 dark:bg-black/20"><img src="${escapeHtml(p.image)}" alt="Post media" class="w-full max-h-[440px] object-cover" /></div>` : ''))}
           <div class="px-4 py-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-[#3E4042]">
             <div class="flex items-center gap-1.5"><span>${topEmojis || '👍'}</span><span class="font-medium">${totalReactions}</span></div>
             <div class="flex items-center gap-3"><span>${p.comments.length} comments</span><span>${p.shares} shares</span></div>
@@ -2500,7 +2518,15 @@
 
     function renderProfileHtml(mode = 'posts') {
       const me = currentUser();
-      const myPosts = state.posts.filter(p => mode === 'saved' ? p.saved : p.userId === me.id);
+      const myPosts = state.posts
+        .filter(p => mode === 'saved' ? p.saved : p.userId === me.id)
+        .slice()
+        .sort((a, b) => {
+          const ap = (a && a.pinned) ? 1 : 0;
+          const bp = (b && b.pinned) ? 1 : 0;
+          if (ap !== bp) return bp - ap;
+          return Number((b && b.createdAt) || 0) - Number((a && a.createdAt) || 0);
+        });
       const friendCount = state.users.filter(u => u.id !== me.id && u.isFriend).length;
       const introItems = [
         me.work ? { icon: 'briefcase', text: me.work } : null,
@@ -2636,7 +2662,15 @@
       if (!uid || uid === loggedInUserId) return renderProfileHtml('posts');
       const u = getUser(uid);
       const blocked = isBlockedByMe(uid);
-      const userPosts = state.posts.filter(p => p.userId === uid);
+      const userPosts = state.posts
+        .filter(p => p.userId === uid)
+        .slice()
+        .sort((a, b) => {
+          const ap = (a && a.pinned) ? 1 : 0;
+          const bp = (b && b.pinned) ? 1 : 0;
+          if (ap !== bp) return bp - ap;
+          return Number((b && b.createdAt) || 0) - Number((a && a.createdAt) || 0);
+        });
       const hideContent = blocked || (u.profileLocked && !u.isFriend);
 
       return `
@@ -2964,39 +2998,48 @@
       if (window.ysVibrate) window.ysVibrate(10);
     };
 
-    window.isFollowingBot = function() {
+    window.isFollowingUser = function(targetId) {
+      if (!targetId) return false;
       const me = (typeof currentUser === 'function') ? currentUser() : null;
-      const bot = (state.users || []).find(u => isOfficialBotUser(u));
       if (!me) return false;
-      const inMyFollowing = Array.isArray(me.following) && me.following.includes('ys_official_bot');
-      const inBotFollowers = bot && Array.isArray(bot.followers) && bot.followers.includes(me.id);
-      return !!(inMyFollowing || inBotFollowers);
+      const target = (state.users || []).find(u => u && u.id === targetId);
+      const inMyFollowing = Array.isArray(me.following) && me.following.includes(targetId);
+      const inTargetFollowers = target && Array.isArray(target.followers) && target.followers.includes(me.id);
+      return !!(inMyFollowing || inTargetFollowers);
     };
 
-    window.toggleFollowBot = function() {
+    window.toggleFollowUser = function(targetId) {
       const me = (typeof currentUser === 'function') ? currentUser() : null;
-      const bot = (state.users || []).find(u => isOfficialBotUser(u));
-      if (!me || !bot) return;
+      const target = (state.users || []).find(u => u && u.id === targetId);
+      if (!me || !target || target.id === me.id) return;
       if (!Array.isArray(me.following)) me.following = [];
-      if (!Array.isArray(bot.followers)) bot.followers = [];
-      const already = me.following.includes(bot.id) || bot.followers.includes(me.id);
+      if (!Array.isArray(target.followers)) target.followers = [];
+      const already = me.following.includes(target.id) || target.followers.includes(me.id);
       if (already) {
-        me.following = me.following.filter(id => id !== bot.id);
-        bot.followers = bot.followers.filter(id => id !== me.id);
-        showToast('Your Socially App আনফলো করা হয়েছে', 'info');
+        me.following = me.following.filter(id => id !== target.id);
+        target.followers = target.followers.filter(id => id !== me.id);
+        showToast((target.name || 'User') + ' আনফলো করা হয়েছে', 'info');
       } else {
-        if (!me.following.includes(bot.id)) me.following.push(bot.id);
-        if (!bot.followers.includes(me.id)) bot.followers.push(me.id);
-        showToast('Your Socially App ফলো করা হয়েছে! নতুন পোস্ট সবার আগে পাবেন।', 'success');
+        if (!me.following.includes(target.id)) me.following.push(target.id);
+        if (!target.followers.includes(me.id)) target.followers.push(me.id);
+        showToast((target.name || 'User') + ' ফলো করা হয়েছে!', 'success');
         if (window.ysPlaySound) window.ysPlaySound('like');
       }
       if (window.ysVibrate) window.ysVibrate(14);
       if (typeof saveState === 'function') saveState();
       if (typeof cloudSaveUser === 'function') {
         try { cloudSaveUser(me); } catch (_) {}
-        try { cloudSaveUser(bot); } catch (_) {}
+        try { cloudSaveUser(target); } catch (_) {}
       }
       if (typeof renderApp === 'function') renderApp();
+    };
+
+    window.isFollowingBot = function() {
+      return window.isFollowingUser('ys_official_bot');
+    };
+
+    window.toggleFollowBot = function() {
+      return window.toggleFollowUser('ys_official_bot');
     };
 
     window.goBackFromProfile = function() {
@@ -4516,7 +4559,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v25.6';
+    const APP_BUILD_VERSION = 'v25.7';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5474,53 +5517,83 @@
 
     // ---- Upgraded Messenger Renderer (AMOLED Inbox + Last Seen Green Badges + Seen Avatar Receipts + Call Log Cards) ----
     window.renderMessagesModal = function() {
-      const allOthers = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.banned && !isBlockedByMe(u.id));
-      // Sort by most recent conversation, then online status
-      allOthers.sort((a, b) => {
+      const me = currentUser();
+      const myFriends = Array.isArray(me && me.friends) ? me.friends : [];
+      const allNonBlocked = state.users.filter(u => u && u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.banned && !isBlockedByMe(u.id));
+
+      // Chat list shows ONLY confirmed friends OR users who have exchanged messages/calls
+      const eligibleChatUsers = allNonBlocked.filter(u => {
+        const isConfirmedFriend = !!(u.isFriend === true || myFriends.includes(u.id) || (Array.isArray(u.friends) && u.friends.includes(loggedInUserId)));
+        const hasHistory = Array.isArray(state.messages[u.id]) && state.messages[u.id].length > 0;
+        return isConfirmedFriend || hasHistory;
+      });
+
+      // Sort by most recent conversation, then real-time online status
+      eligibleChatUsers.sort((a, b) => {
         const la = (state.messages[a.id] || []).slice(-1)[0]?.ts || 0;
         const lb = (state.messages[b.id] || []).slice(-1)[0]?.ts || 0;
         if (la !== lb) return lb - la;
         return (isUserTrulyOnline(b) ? 1 : 0) - (isUserTrulyOnline(a) ? 1 : 0);
       });
-      const others = chatSearchQuery
-        ? allOthers.filter(u => (u.name + ' ' + (u.idCode || '')).toLowerCase().includes(chatSearchQuery))
-        : allOthers;
-      if (!allOthers.some(u => u.id === activeChatUserId) && allOthers[0]) activeChatUserId = allOthers[0].id;
 
-      const me = currentUser();
+      // Search allows finding any non-blocked user by name or YS- ID
+      const qLower = String(chatSearchQuery || '').trim().toLowerCase();
+      const others = qLower
+        ? allNonBlocked.filter(u => ((u.name || '') + ' ' + (u.idCode || '')).toLowerCase().includes(qLower))
+        : eligibleChatUsers;
+
+      if (!others.some(u => u.id === activeChatUserId) && others[0]) activeChatUserId = others[0].id;
+
+      // Top real-time Online / Active strip (shows currently online users FIRST!)
+      const activeStripUsers = allNonBlocked.slice().sort((a, b) => {
+        const oa = isUserTrulyOnline(a) ? 1 : 0;
+        const ob = isUserTrulyOnline(b) ? 1 : 0;
+        if (oa !== ob) return ob - oa;
+        return Number(b.lastActive || 0) - Number(a.lastActive || 0);
+      });
+      const liveOnlineCount = activeStripUsers.filter(u => isUserTrulyOnline(u)).length;
+
       const activeStrip = `
-        <div class="px-1 pb-2.5">
+        <div class="px-1 pb-2 shrink-0">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input id="msg-search-input" type="text" value="${escapeHtml(chatSearchQuery)}" oninput="filterChatThreads(this.value)" placeholder="Search Your Socially" class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F0F2F5] dark:bg-[#262626] text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
           </div>
         </div>
-        <div class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-3 mb-1 px-1">
-          <button onclick="openStoryModal()" class="flex flex-col items-center gap-1 shrink-0 w-16">
-            <div class="relative pt-2">
-              <span class="absolute -top-0.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-gray-200 dark:bg-[#3A3A3C] text-[9px] font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap shadow">Your note</span>
-              ${avatarHtml(me, 'w-14 h-14 text-sm ring-2 ring-gray-300 dark:ring-white/20')}
-            </div>
-            <span class="text-[11px] text-gray-500 dark:text-gray-300 truncate w-full text-center">Your story</span>
-          </button>
-          ${allOthers.slice(0, 14).map((u, idx) => {
-            const hasStory = (state.stories || []).some(s => s.userId === u.id);
-            const online = isUserTrulyOnline(u);
-            const shortSeen = formatPresenceShort(u);
-            return `<button onclick="openChatWith('${u.id}')" class="flex flex-col items-center gap-1 shrink-0 w-16">
-              <div class="relative pt-2 ${hasStory ? '' : ''}">
-                ${online && idx === 0 ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#24B44C] text-white text-[9px] font-bold whitespace-nowrap shadow z-10 flex items-center gap-0.5">📞 Call</span>' : ''}
-                <div class="rounded-full ${hasStory ? 'p-[2.5px] ring-2 ring-[#0084FF]' : ''}">
-                  ${avatarHtml(u, 'w-14 h-14 text-sm')}
-                </div>
-                ${online
-                  ? '<span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#24B44C] ring-[2.5px] ring-white dark:ring-black"></span>'
-                  : (shortSeen ? `<span class="absolute bottom-0 right-0 px-1.5 py-0.5 rounded-full bg-[#133A1E] text-[#4ADE80] text-[9px] font-extrabold leading-none ring-2 ring-white dark:ring-black">${escapeHtml(shortSeen)}</span>` : '')
-                }
+        <div class="shrink-0 mb-2 border-b border-gray-100 dark:border-white/10">
+          <div class="flex items-center justify-between px-1.5 mb-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-500 dark:text-gray-400">
+              <span class="w-2 h-2 rounded-full ${liveOnlineCount > 0 ? 'bg-[#24B44C] animate-pulse' : 'bg-gray-400'}"></span>
+              Active Now (${liveOnlineCount})
+            </span>
+          </div>
+          <div class="flex items-start gap-3 overflow-x-auto no-scrollbar pt-1 pb-3 px-1 min-h-[100px]">
+            <button onclick="openStoryModal()" class="flex flex-col items-center gap-1.5 shrink-0 w-16">
+              <div class="relative pt-2.5">
+                <span class="absolute top-0 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-gray-200 dark:bg-[#3A3A3C] text-[9px] font-semibold text-gray-700 dark:text-gray-200 whitespace-nowrap shadow z-10">Your note</span>
+                ${avatarHtml(me, 'w-14 h-14 text-sm ring-2 ring-gray-300 dark:ring-white/20')}
               </div>
-              <span class="text-[11px] font-medium text-gray-700 dark:text-gray-200 truncate w-full text-center">${escapeHtml(u.name.split(' ')[0])}</span>
-            </button>`;
-          }).join('')}
+              <span class="text-[11px] text-gray-500 dark:text-gray-300 truncate w-full text-center">Your story</span>
+            </button>
+            ${activeStripUsers.slice(0, 18).map((u, idx) => {
+              const hasStory = (state.stories || []).some(s => s.userId === u.id);
+              const online = isUserTrulyOnline(u);
+              const shortSeen = formatPresenceShort(u);
+              return `<button onclick="openChatWith('${u.id}')" class="flex flex-col items-center gap-1.5 shrink-0 w-16">
+                <div class="relative pt-2.5">
+                  ${online ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#24B44C] text-white text-[8px] font-extrabold whitespace-nowrap shadow z-10">Active</span>' : ''}
+                  <div class="rounded-full ${hasStory ? 'p-[2px] ring-2 ring-[#0084FF]' : ''}">
+                    ${avatarHtml(u, 'w-14 h-14 text-sm')}
+                  </div>
+                  ${online
+                    ? '<span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#24B44C] ring-[2.5px] ring-white dark:ring-black"></span>'
+                    : (shortSeen ? `<span class="absolute bottom-0 right-0 px-1.5 py-0.5 rounded-full bg-[#133A1E] text-[#4ADE80] text-[9px] font-extrabold leading-none ring-2 ring-white dark:ring-black">${escapeHtml(shortSeen)}</span>` : '')
+                  }
+                </div>
+                <span class="text-[11px] font-medium text-gray-700 dark:text-gray-200 truncate w-full text-center">${escapeHtml((u.name || 'User').split(' ')[0])}</span>
+              </button>`;
+            }).join('')}
+          </div>
         </div>
       `;
 
@@ -6081,7 +6154,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25.6').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.7').catch(() => {});
       });
     }
 
@@ -13276,11 +13349,10 @@
         if (state.posts.some(p => p && p.id === postId)) return false;
 
         const defaultNotes = [
-          '• অফিশিয়াল বটের নতুন প্রোফাইল ও কভার ছবি যুক্ত হয়েছে',
-          '• বটকে Follow করার অপশন চালু হয়েছে — ফলো করলে নতুন পোস্ট সবার আগে পাবেন',
-          '• চ্যাট বা কমেন্ট থেকে কারো প্রোফাইলে গেলে Back বাটন (স্ক্রিন ও ফোন ব্যাক) পুরোপুরি কাজ করবে',
-          '• যেকোনো প্রোফাইলের ID Code ট্যাপ করে কপি করার সুবিধা যুক্ত হয়েছে',
-          '• বটকে Friend Request, Message, Call, Block বা Report করা যাবে না'
+          '• শেয়ার করা পোস্টের ভেতর থেকে মূল লেখকের ছবি/নামে ট্যাপ করে প্রোফাইলে যাওয়া ও সরাসরি Follow বাটন যুক্ত হয়েছে',
+          '• প্রোফাইলে নতুন Post বা Share সবার উপরে দেখা যাবে (Pin করা পোস্ট থাকলে সেটি সবার আগে থাকবে)',
+          '• Chat List এখন পরিষ্কার: শুধু Confirmed Friend বা যাদের সাথে মেসেজ/কল হয়েছে তাদেরই দেখাবে',
+          '• Your Socially চ্যাট বক্সের ওপরে রিয়েল-টাইম Active Now স্ট্রিপ (কাটা ছাড়াই) যুক্ত হয়েছে'
         ].join('\n');
 
         const cleanNotes = String(notesText || '').trim() || defaultNotes;

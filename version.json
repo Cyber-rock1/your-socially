@@ -1,9 +1,9 @@
 {
-  "version": "v25.6",
-  "title": "Your Socially V.25.6",
-  "notes": "Official Bot now has a brand new avatar & cover photo, Follow/Following toggle with live follower count, fixed Back button (both floating Back button & Android back) when visiting a profile from Chat Info or News Feed, and added tap-to-copy ID Code on profiles.",
-  "sizeBytes": 850895,
-  "sizeKB": 831,
-  "sizeLabel": "831 KB",
+  "version": "v25.7",
+  "title": "Your Socially V.25.7",
+  "notes": "Added Follow button & clickable author profile inside shared posts, profile post sorting (Pinned first, then newest posts/shares), clean Messenger Chat List (only confirmed friends or active conversations), and fixed real-time Active Now horizontal strip at the top of Your Socially chat.",
+  "sizeBytes": 855001,
+  "sizeKB": 835,
+  "sizeLabel": "835 KB",
   "forceUpdate": true
 }
