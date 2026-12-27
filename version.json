@@ -1,8 +1,9 @@
 {
-  "version": "v7.1",
-  "sizeBytes": 314362,
-  "sizeKB": 307,
-  "sizeLabel": "307 KB",
-  "title": "Continue with Google (Gmail Sign-In)!",
-  "notes": "Official Google/Gmail logo login button added with Firebase Authentication, automatic profile photo & name import, global 1-Gmail-1-ID sync, and owner-only Admin unlock for Cyberdiba@gmail.com."
+  "version": "v8.0",
+  "forceUpdate": true,
+  "sizeBytes": 325425,
+  "sizeKB": 318,
+  "sizeLabel": "318 KB",
+  "title": "Messenger Upgrade, Delete Story & Clean Navbar!",
+  "notes": "Messenger-style inbox with Unsend/Delete messages, Audio/Video Call & Block, Delete Story button, removed top version badge, and mandatory update gate."
 }
