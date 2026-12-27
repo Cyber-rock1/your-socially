@@ -1,9 +1,9 @@
 {
-  "version": "v14.4",
+  "version": "v17.0",
   "forceUpdate": true,
-  "sizeBytes": 529650,
-  "sizeKB": 517,
-  "sizeLabel": "517 KB",
-  "title": "Large Video Upload (100 MB – 50 GB Support)!",
-  "notes": "Removed 15 MB video upload cap; large videos (100 MB – 50 GB) now save cleanly via IndexedDB Blob without crashing phone memory, while videos up to ~22 MB sync across all phones."
+  "sizeBytes": 579054,
+  "sizeKB": 565,
+  "sizeLabel": "565 KB",
+  "title": "Events, Marketplace, Check-In & Profile ID Share!",
+  "notes": "Added Facebook-style Check-In location tags, Events Hub (Create/Going/Interested), functional Marketplace Buy & Sell with Message Seller, and Shareable Profile ID Card."
 }
