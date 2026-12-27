@@ -1,5 +1,5 @@
 {
-  "version": "v5.2",
-  "title": "Unique Global ID Codes & Strict 1-Gmail-1-ID!",
-  "notes": "Fixed duplicate YS-10006 ID Codes by generating globally unique cryptographic ID Codes (YS-XXXXXXXX) and added strict Gmail normalization so only 1 account can be created per Gmail."
+  "version": "v5.3",
+  "title": "Account Signup Bug Fixed!",
+  "notes": "Fixed the signup crash caused by reading the accounts backup object as an array. Unique ID Codes (YS-XXXXXXXX) and 1-Gmail-1-ID validation now work smoothly."
 }
