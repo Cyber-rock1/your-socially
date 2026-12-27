@@ -1,9 +1,9 @@
 {
-  "version": "v25.7",
-  "title": "Your Socially V.25.7",
-  "notes": "Added Follow button & clickable author profile inside shared posts, profile post sorting (Pinned first, then newest posts/shares), clean Messenger Chat List (only confirmed friends or active conversations), and fixed real-time Active Now horizontal strip at the top of Your Socially chat.",
-  "sizeBytes": 855001,
-  "sizeKB": 835,
-  "sizeLabel": "835 KB",
+  "version": "v25.8",
+  "title": "Your Socially V.25.8",
+  "notes": "Facebook-style Pull-to-Refresh on Home News Feed with crisp refresh sound and fresh post ordering, fixed live relative timestamps on both shared posts and Original Post cards (no longer stuck on Just now), and guaranteed newest Post/Share at the top of profiles (below Pinned posts).",
+  "sizeBytes": 864070,
+  "sizeKB": 844,
+  "sizeLabel": "844 KB",
   "forceUpdate": true
 }
