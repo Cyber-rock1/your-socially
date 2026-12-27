@@ -1,5 +1,8 @@
 {
-  "version": "v5.3",
-  "title": "Account Signup Bug Fixed!",
-  "notes": "Fixed the signup crash caused by reading the accounts backup object as an array. Unique ID Codes (YS-XXXXXXXX) and 1-Gmail-1-ID validation now work smoothly."
+  "version": "v6.0",
+  "sizeBytes": 297637,
+  "sizeKB": 291,
+  "sizeLabel": "291 KB",
+  "title": "Play Store Live Update, Splash Screen & Private Notifications!",
+  "notes": "Private per-user notifications, Facebook-style loading splash screen, real-time Play Store-style update progress with KB/MB size, and searchable newest-first Admin Panel directory."
 }
