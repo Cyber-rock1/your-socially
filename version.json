@@ -1,9 +1,9 @@
 {
-  "version": "v9.0",
+  "version": "v9.5",
   "forceUpdate": true,
-  "sizeBytes": 328587,
-  "sizeKB": 321,
-  "sizeLabel": "321 KB",
-  "title": "Authentic Facebook-Style Design Upgrade!",
-  "notes": "Centered Facebook-style Profile with circular camera buttons, Add to story & Edit profile, You locked your profile card, tall Create story card with your photo, and 6-icon Facebook mobile bottom nav."
+  "sizeBytes": 341295,
+  "sizeKB": 333,
+  "sizeLabel": "333 KB",
+  "title": "New Reels & Video Experience (Views + Who Reacted)!",
+  "notes": "Unique vertical glassmorphic Reels design with live View counts, upload time pill, floating React/Comment/Share rail, and a Reactions popup showing exactly who reacted!"
 }
