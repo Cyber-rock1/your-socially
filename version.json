@@ -1,9 +1,9 @@
 {
-  "version": "v25.2",
-  "title": "Your Socially V.25.2",
-  "notes": "Fixed Android back button exiting the app from Messenger & modals, updated Report icon to shield-alert, and cleaned up post header spacing.",
-  "sizeBytes": 778927,
-  "sizeKB": 761,
-  "sizeLabel": "761 KB",
+  "version": "v25.3",
+  "title": "Your Socially V.25.3",
+  "notes": "Renamed Chat Inbox to Your Socially, removed Professional Mode, fixed Bio cloud clear/save, added Facebook-style Story rings on News Feed, fixed truncated post labels, and added the Verified + Lifetime PRO auto-update bot 'Your Socially App'.",
+  "sizeBytes": 785201,
+  "sizeKB": 767,
+  "sizeLabel": "767 KB",
   "forceUpdate": true
 }
