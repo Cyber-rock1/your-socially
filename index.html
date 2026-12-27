@@ -74,8 +74,14 @@
     .reaction-popover {
       opacity: 0;
       pointer-events: none;
-      transform: translateY(8px) scale(0.95);
-      transition: all 0.16s ease;
+      transform: translateY(10px) scale(0.88);
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .reaction-popover button {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .reaction-popover button:hover {
+      transform: scale(1.42) translateY(-7px);
     }
     .reaction-wrapper:hover .reaction-popover,
     .reaction-popover.open {
@@ -1342,6 +1348,14 @@
       return state.users.find(u => u.id === id) || { id: 'unknown', idCode: 'YS-00000', name: 'Deleted User', handle: '@user', initials: '?', color: '#6b7280', verified: false, online: false, banned: false };
     }
 
+    function isOfficialBotUser(uOrId) {
+      if (!uOrId) return false;
+      const u = typeof uOrId === 'string' ? (state.users || []).find(x => x && (x.id === uOrId || String(x.idCode || '').toUpperCase() === uOrId.toUpperCase())) : uOrId;
+      if (typeof uOrId === 'string' && (uOrId === 'ys_official_bot' || uOrId.toUpperCase() === 'YS-00001')) return true;
+      if (!u) return false;
+      return !!(u.isBot === true || u.id === 'ys_official_bot' || String(u.idCode || '').toUpperCase() === 'YS-00001' || String(u.email || '').toLowerCase() === 'bot@yoursocially.app');
+    }
+
     function getUserByIdCode(code) {
       const clean = String(code || '').trim().toUpperCase();
       return state.users.find(u => (u.idCode || '').toUpperCase() === clean);
@@ -1517,6 +1531,7 @@
     function generateUniqueIdCode() {
       const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
       const existing = new Set((state.users || []).map(u => String(u.idCode || '').toUpperCase()));
+      existing.add('YS-00001');
       let code = '';
       for (let attempt = 0; attempt < 20; attempt++) {
         let rand = '';
@@ -1852,7 +1867,7 @@
 
     function renderContacts() {
       const list = document.getElementById('contacts-list');
-      const others = state.users.filter(u => u.id !== loggedInUserId && !u.banned && !isBlockedByMe(u.id));
+      const others = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.banned && !isBlockedByMe(u.id));
       document.getElementById('online-count').textContent = `${others.filter(u => u.online).length} online`;
       list.innerHTML = others.map(u => `
         <div class="flex items-center justify-between p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-[#3A3B3C] transition gap-1">
@@ -2014,7 +2029,7 @@
 
       return `
         <article class="bg-white dark:bg-[#242526] rounded-3xl mb-4 border border-gray-200/80 dark:border-[#3E4042] digital-card overflow-hidden animate-fade-up">
-          ${p.pinned ? `<div class="px-4 py-1.5 text-[11px] font-bold flex items-center gap-1.5 border-b border-gray-100 dark:border-[#3E4042]" style="background: var(--brand-soft); color: var(--brand);"><i data-lucide="pin" class="w-3.5 h-3.5"></i>Pinned by Admin</div>` : ''}
+          ${(p.pinned && !isOfficialBotUser(p.userId)) ? `<div class="px-4 py-1.5 text-[11px] font-bold flex items-center gap-1.5 border-b border-gray-100 dark:border-[#3E4042]" style="background: var(--brand-soft); color: var(--brand);"><i data-lucide="pin" class="w-3.5 h-3.5"></i>Pinned</div>` : ''}
           <div class="p-4 pb-3 flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${(() => {
@@ -2039,7 +2054,7 @@
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="toggleSavePost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] ${p.saved ? 'text-amber-500' : 'text-gray-400'}" title="Save"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
-              <button onclick="reportPost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-red-500" title="Report"><i data-lucide="shield-alert" class="w-4 h-4"></i></button>
+              ${isOfficialBotUser(p.userId) ? '' : `<button onclick="reportPost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-red-500" title="Report"><i data-lucide="shield-alert" class="w-4 h-4"></i></button>`}
               ${(p.userId === loggedInUserId || adminLoggedIn) ? `<button onclick="openEditPostModal('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-[#1877F2]" title="Edit Post &amp; Privacy"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deletePost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-red-500" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
             </div>
           </div>
@@ -2085,7 +2100,7 @@
               <div class="flex flex-col gap-2 mb-2.5">
                 ${p.comments.map(c => {
                   const cu = getUser(c.userId);
-                  return `<div class="flex items-start gap-2">${avatarHtml(cu, 'w-7 h-7 text-[10px] mt-0.5')}<div class="bg-[#E4E6EB]/75 dark:bg-[#3A3B3C] rounded-2xl px-3 py-1.5 text-xs flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="font-bold flex items-center gap-1">${escapeHtml(cu.name)} ${verifiedBadgeHtml(cu.verified)}${window.ysProBadgeHtml(cu)}</span><span class="text-[10px] text-gray-500">${escapeHtml(c.time)}</span></div>${c.text ? `<p class="mt-0.5 break-words">${escapeHtml(c.text)}</p>` : ''}${c.mediaType === 'image' && c.mediaUrl ? `<img src="${escapeHtml(c.mediaUrl)}" alt="" class="mt-1.5 rounded-xl max-h-48 max-w-full object-cover border border-black/10" />` : ''}${c.mediaType === 'video' && c.mediaUrl ? `<video src="${escapeHtml(c.mediaUrl)}" controls playsinline preload="metadata" class="mt-1.5 rounded-xl max-h-52 max-w-full bg-black"></video>` : ''}</div></div>`;
+                  return `<div class="flex items-start gap-2"><button type="button" onclick="viewUserProfile('${cu.id}')" class="shrink-0 mt-0.5 rounded-full" title="View profile">${avatarHtml(cu, 'w-7 h-7 text-[10px]')}</button><div class="bg-[#E4E6EB]/75 dark:bg-[#3A3B3C] rounded-2xl px-3 py-1.5 text-xs flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><button type="button" onclick="viewUserProfile('${cu.id}')" class="font-bold flex items-center gap-1 hover:underline text-left">${escapeHtml(cu.name)} ${verifiedBadgeHtml(cu.verified)}${window.ysProBadgeHtml(cu)}</button><span class="text-[10px] text-gray-500">${escapeHtml(c.time)}</span></div>${c.text ? `<p class="mt-0.5 break-words">${escapeHtml(c.text)}</p>` : ''}${c.mediaType === 'image' && c.mediaUrl ? `<img src="${escapeHtml(c.mediaUrl)}" alt="" class="mt-1.5 rounded-xl max-h-48 max-w-full object-cover border border-black/10" />` : ''}${c.mediaType === 'video' && c.mediaUrl ? `<video src="${escapeHtml(c.mediaUrl)}" controls playsinline preload="metadata" class="mt-1.5 rounded-xl max-h-52 max-w-full bg-black"></video>` : ''}</div></div>`;
                 }).join('')}
               </div>
               <form onsubmit="submitComment(event, '${p.id}')" class="flex items-center gap-1.5">
@@ -2110,7 +2125,7 @@
     function renderFriendsHtml() {
       const incoming = state.users.filter(u => u.id !== loggedInUserId && u.requestIncoming && !isBlockedByMe(u.id));
       const outgoing = state.users.filter(u => u.id !== loggedInUserId && u.requestSent && !u.isFriend && !isBlockedByMe(u.id));
-      const suggestions = state.users.filter(u => u.id !== loggedInUserId && !u.isFriend && !u.requestIncoming && !u.requestSent && !u.banned && !isBlockedByMe(u.id));
+      const suggestions = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.isFriend && !u.requestIncoming && !u.requestSent && !u.banned && !isBlockedByMe(u.id));
       const friends = state.users.filter(u => u.id !== loggedInUserId && u.isFriend && !u.banned && !isBlockedByMe(u.id));
       return `
         <div class="flex flex-col gap-4">
@@ -2632,7 +2647,7 @@
               <div class="-mt-12 mb-3 flex items-end justify-between flex-wrap gap-3">
                 <div class="p-1 rounded-full bg-white dark:bg-[#242526] shadow-md">${avatarHtml(u, 'w-20 h-20 text-2xl')}</div>
                 <div class="flex gap-2 flex-wrap">
-                  ${blocked ? `<button onclick="unblockUser('${u.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">${t('unblock')}</button>` : `
+                  ${isOfficialBotUser(u) ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/15 text-[#1877F2] text-xs font-extrabold border border-blue-500/30">🤖 Official App Bot</span>` : (blocked ? `<button onclick="unblockUser('${u.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">${t('unblock')}</button>` : `
                     ${u.isFriend ? `<button onclick="unfriendUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-xs font-bold">Friends ✓</button>`
                       : u.requestSent ? `<button onclick="cancelFriendRequest('${u.id}')" class="px-3 py-1.5 rounded-xl bg-gray-200 dark:bg-[#3A3B3C] text-xs font-bold">${t('cancelReq')}</button>`
                       : u.requestIncoming ? `<button onclick="acceptFriend('${u.id}')" class="px-3 py-1.5 rounded-xl text-white text-xs font-bold" style="background: var(--brand);">${t('confirm')}</button>`
@@ -2640,7 +2655,7 @@
                     <button onclick="openChatWith('${u.id}')" class="px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-[#3A3B3C] text-xs font-semibold flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>Message</button>
                     <button onclick="startCall('${u.id}', true)" class="px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-xs font-semibold"><i data-lucide="video" class="w-3.5 h-3.5"></i></button>
                     <button onclick="blockUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 text-xs font-bold">${t('block')}</button>
-                  `}
+                  `)}
                 </div>
               </div>
               <div class="flex items-center gap-2"><h2 class="text-xl font-extrabold">${escapeHtml(u.name)}</h2>${verifiedBadgeHtml(u.verified)}${window.ysProBadgeHtml(u)}</div>
@@ -2919,6 +2934,7 @@
       showToast(me.profileLocked ? 'Profile locked!' : 'Profile unlocked!', 'success');
     };
     window.blockUser = function(uid) {
+      if (isOfficialBotUser(uid)) { showToast('অফিসিয়াল বটকে ব্লক করা যাবে না।', 'info'); return; }
       if (uid === loggedInUserId) return;
       const list = getMyBlockedList();
       if (!list.includes(uid)) list.push(uid);
@@ -2934,6 +2950,7 @@
       showToast(`${getUser(uid).name} unblocked!`, 'success');
     };
     window.sendFriendRequest = function(uid) {
+      if (isOfficialBotUser(uid)) { showToast('Your Socially App একটি অফিসিয়াল বট — Friend Request পাঠানো যাবে না।', 'info'); return; }
       const u = getUser(uid);
       u.requestSent = true;
       state.notifications.unshift({ id: 'n' + Date.now(), userId: loggedInUserId, text: `Friend request sent to ${u.name} (${u.idCode}).`, time: 'Just now', read: false, icon: 'user-plus' });
@@ -3062,11 +3079,18 @@
     };
     window.reactPost = function(postId, rxId) {
       const p = state.posts.find(x => x.id === postId); if (!p) return;
-      if (p.userReaction === rxId) { p.reactions[rxId] = Math.max(0, (p.reactions[rxId] || 0) - 1); p.userReaction = null; }
-      else {
+      if (!p.reactions) p.reactions = { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
+      if (p.userReaction === rxId) {
+        p.reactions[rxId] = Math.max(0, (p.reactions[rxId] || 0) - 1);
+        p.userReaction = null;
+      } else {
         if (p.userReaction) p.reactions[p.userReaction] = Math.max(0, (p.reactions[p.userReaction] || 0) - 1);
-        p.reactions[rxId] = (p.reactions[rxId] || 0) + 1; p.userReaction = rxId;
+        p.reactions[rxId] = (p.reactions[rxId] || 0) + 1;
+        p.userReaction = rxId;
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like');
+        if (typeof window.ysVibrate === 'function') window.ysVibrate(14);
       }
+      if (typeof cloudSavePost === 'function') cloudSavePost(p);
       saveState(); renderApp();
     };
     window.focusComment = function(postId) { document.getElementById(`comment-input-${postId}`)?.focus(); };
@@ -3076,6 +3100,18 @@
       const text = input?.value.trim(); if (!text) return;
       const p = state.posts.find(x => x.id === postId); if (!p) return;
       p.comments.push({ id: 'c' + Date.now(), userId: loggedInUserId, text, time: 'Just now' });
+      if (isOfficialBotUser(p.userId)) {
+        setTimeout(() => {
+          p.comments.push({
+            id: 'c_bot_' + Date.now(),
+            userId: 'ys_official_bot',
+            text: 'ধন্যবাদ আপনার মন্তব্যের জন্য! নতুন আপডেট ও ফিচারের খবর এখানেই জানানো হবে।',
+            time: 'Just now'
+          });
+          if (typeof cloudSavePost === 'function') cloudSavePost(p);
+          saveState(); renderApp();
+        }, 700);
+      }
       saveState(); renderApp(); showToast('Comment added!', 'success');
     };
 
@@ -3404,6 +3440,7 @@
     // ---- Messages & Voice/Video Calls ----
     window.openMessagesDrawer = function() { renderMessagesModal(); openModal('messages-modal'); };
     window.openChatWith = function(userId) {
+      if (isOfficialBotUser(userId)) { showToast('Your Socially App অফিসিয়াল বটে মেসেজ পাঠানো যাবে না।', 'info'); return; }
       activeChatUserId = userId;
       if (!state.messages[userId]) state.messages[userId] = [];
       renderMessagesModal(); openModal('messages-modal');
@@ -3451,7 +3488,7 @@
     };
 
     function renderMessagesModal() {
-      const allOthers = state.users.filter(u => u.id !== loggedInUserId && !u.banned && !isBlockedByMe(u.id));
+      const allOthers = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.banned && !isBlockedByMe(u.id));
       const others = chatSearchQuery ? allOthers.filter(u => (u.name + ' ' + (u.idCode || '')).toLowerCase().includes(chatSearchQuery)) : allOthers;
       if (!allOthers.some(u => u.id === activeChatUserId) && allOthers[0]) activeChatUserId = allOthers[0].id;
 
@@ -4041,7 +4078,7 @@
               ${[...state.users].reverse().map(u => `
                 <div class="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1E1F20] border border-gray-200 dark:border-[#3E4042] flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="text-xs font-bold flex items-center gap-1 truncate">${escapeHtml(u.name)} ${verifiedBadgeHtml(u.verified)}${window.ysProBadgeHtml(u)} ${window.ysProBadgeHtml(u)}</div>
+                    <div class="text-xs font-bold flex items-center gap-1 truncate">${escapeHtml(u.name)} ${verifiedBadgeHtml(u.verified)}${window.ysProBadgeHtml(u)}</div>
                     <div class="text-[11px] font-mono text-gray-500">${escapeHtml(u.idCode)} · ${u.banned ? '<span class="text-red-500 font-bold">Suspended</span>' : '<span class="text-emerald-600">Active</span>'}</div>
                   </div>
                   <button onclick="copyText('${escapeHtml(u.idCode)}', 'ID Code copied!')" class="p-1.5 rounded-lg bg-white dark:bg-[#3A3B3C] border border-gray-200 dark:border-[#4E4F50]" title="Copy ID"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
@@ -4367,7 +4404,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v25.4';
+    const APP_BUILD_VERSION = 'v25.5';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5325,7 +5362,7 @@
 
     // ---- Upgraded Messenger Renderer (AMOLED Inbox + Last Seen Green Badges + Seen Avatar Receipts + Call Log Cards) ----
     window.renderMessagesModal = function() {
-      const allOthers = state.users.filter(u => u.id !== loggedInUserId && !u.banned && !isBlockedByMe(u.id));
+      const allOthers = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.banned && !isBlockedByMe(u.id));
       // Sort by most recent conversation, then online status
       allOthers.sort((a, b) => {
         const la = (state.messages[a.id] || []).slice(-1)[0]?.ts || 0;
@@ -5411,7 +5448,7 @@
         }
 
         return `<button onclick="openChatWith('${u.id}')" class="w-full flex items-center gap-3 px-2 py-2.5 rounded-2xl text-left transition ${active ? 'sm:bg-gray-100 sm:dark:bg-[#1C1C1E]' : 'hover:bg-gray-100 dark:hover:bg-[#1C1C1E]'}">
-          <div class="relative shrink-0">
+          <div class="relative shrink-0 cursor-pointer" onclick="event.stopPropagation(); viewProfileFromChat('${u.id}');" title="View ${escapeHtml(u.name)}'s profile">
             ${avatarHtml(u, 'w-14 h-14 text-sm')}
             ${online
               ? '<span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#24B44C] ring-[2.5px] ring-white dark:ring-black"></span>'
@@ -5932,7 +5969,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25.4').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.5').catch(() => {});
       });
     }
 
@@ -6084,9 +6121,13 @@
     window.viewProfileFromChat = function(uid) {
       closeChatInfoModal();
       closeMessengerModal();
-      viewingUserId = uid;
-      if (typeof switchTab === 'function') switchTab('profile');
-      if (typeof renderApp === 'function') renderApp();
+      if (typeof viewUserProfile === 'function') {
+        viewUserProfile(uid);
+      } else {
+        viewingUserId = uid;
+        activeTab = (uid === loggedInUserId) ? 'profile' : 'userprofile';
+        if (typeof renderApp === 'function') renderApp();
+      }
     };
 
     window.toggleBlockFromChatInfo = function(uid) {
@@ -6224,6 +6265,7 @@
     };
 
     window.openReportModal = function(ctx) {
+      if (isOfficialBotUser(ctx && ctx.targetUserId)) { showToast('অফিসিয়াল বটকে রিপোর্ট করা যাবে না।', 'info'); return; }
       const targetUser = getUser(ctx.targetUserId) || {};
       pendingReportCtx = {
         targetUserId: ctx.targetUserId || targetUser.id || '',
@@ -6312,6 +6354,7 @@
     window.reportPost = function(postId) {
       const p = state.posts.find(x => x.id === postId);
       if (!p) return;
+      if (isOfficialBotUser(p.userId)) { showToast('অফিসিয়াল বটের পোস্ট রিপোর্ট করা যাবে না।', 'info'); return; }
       const author = getUser(p.userId) || {};
       const cat = p.mediaType === 'video' ? 'Video' : (p.mediaType === 'image' ? 'Photo' : 'ID / Profile');
       openReportModal({
@@ -6886,10 +6929,10 @@
           const ru = getUser(r.userId) || { name: r.userName || 'User', initials: (r.userName || 'U').slice(0, 2).toUpperCase() };
           return `
             <div class="flex items-start gap-2 ml-9 mt-2">
-              <div class="shrink-0">${avatarHtml(ru, 'w-7 h-7 text-[10px]')}</div>
+              <button type="button" onclick="closeModal('comments-page-modal'); viewUserProfile('${ru.id || r.userId || ''}');" class="shrink-0 rounded-full" title="View profile">${avatarHtml(ru, 'w-7 h-7 text-[10px]')}</button>
               <div class="min-w-0 flex-1">
                 <div class="inline-block rounded-2xl bg-[#F0F2F5] dark:bg-[#2C2C2E] px-3 py-2 max-w-full">
-                  <div class="text-xs font-extrabold text-gray-900 dark:text-white flex items-center gap-1">${escapeHtml(ru.name)} ${verifiedBadgeHtml(ru.verified)}${window.ysProBadgeHtml(ru)}</div>
+                  <button type="button" onclick="closeModal('comments-page-modal'); viewUserProfile('${ru.id || r.userId || ''}');" class="text-xs font-extrabold text-gray-900 dark:text-white flex items-center gap-1 hover:underline text-left">${escapeHtml(ru.name)} ${verifiedBadgeHtml(ru.verified)}${window.ysProBadgeHtml(ru)}</button>
                   <div class="text-xs text-gray-800 dark:text-gray-100 leading-snug mt-0.5 break-words">${formatMentionsHtml(r.text)}</div>
                 </div>
                 <div class="flex items-center gap-3 text-[10px] text-gray-500 mt-0.5 px-2">
@@ -6904,10 +6947,10 @@
         return `
           <div class="flex flex-col">
             <div class="flex items-start gap-2.5">
-              <div class="shrink-0">${avatarHtml(cu, 'w-9 h-9 text-xs')}</div>
+              <button type="button" onclick="closeModal('comments-page-modal'); viewUserProfile('${cu.id || c.userId || ''}');" class="shrink-0 rounded-full" title="View profile">${avatarHtml(cu, 'w-9 h-9 text-xs')}</button>
               <div class="min-w-0 flex-1">
                 <div class="inline-block rounded-2xl bg-[#F0F2F5] dark:bg-[#2C2C2E] px-3.5 py-2 max-w-full">
-                  <div class="text-xs font-extrabold text-gray-900 dark:text-white flex items-center gap-1">${escapeHtml(cu.name)} ${verifiedBadgeHtml(cu.verified)}${window.ysProBadgeHtml(cu)}</div>
+                  <button type="button" onclick="closeModal('comments-page-modal'); viewUserProfile('${cu.id || c.userId || ''}');" class="text-xs font-extrabold text-gray-900 dark:text-white flex items-center gap-1 hover:underline text-left">${escapeHtml(cu.name)} ${verifiedBadgeHtml(cu.verified)}${window.ysProBadgeHtml(cu)}</button>
                   <div class="text-sm text-gray-800 dark:text-gray-100 leading-snug mt-0.5 break-words">${formatMentionsHtml(c.text)}</div>
                 </div>
                 <div class="flex items-center gap-3 text-[11px] text-gray-500 mt-0.5 px-2">
@@ -7216,7 +7259,7 @@
       `;
 
       // Build Facebook-style "People you may know" horizontal carousel (Screenshot 1000110094.jpg)
-      const pymk = state.users.filter(u => u.id !== loggedInUserId && !u.isFriend && !u.requestIncoming && !u.requestSent && !u.banned && !isBlockedByMe(u.id)).slice(0, 8);
+      const pymk = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.isFriend && !u.requestIncoming && !u.requestSent && !u.banned && !isBlockedByMe(u.id)).slice(0, 8);
       const pymkHtml = pymk.length > 0 ? `
         <div class="bg-white dark:bg-[#242526] rounded-2xl p-3.5 border border-gray-200 dark:border-[#3E4042] shadow-sm">
           <div class="flex items-center justify-between mb-2.5">
@@ -7254,7 +7297,7 @@
     renderFriendsHtml = function() {
       const incoming = state.users.filter(u => u.id !== loggedInUserId && u.requestIncoming && !isBlockedByMe(u.id));
       const friends = state.users.filter(u => u.id !== loggedInUserId && u.isFriend && !isBlockedByMe(u.id));
-      const suggestions = state.users.filter(u => u.id !== loggedInUserId && !u.isFriend && !u.requestIncoming && !u.requestSent && !u.banned && !isBlockedByMe(u.id));
+      const suggestions = state.users.filter(u => u.id !== loggedInUserId && !isOfficialBotUser(u) && !u.isFriend && !u.requestIncoming && !u.requestSent && !u.banned && !isBlockedByMe(u.id));
 
       const pills = `
         <div class="flex items-center gap-2 pb-2">
@@ -13049,7 +13092,7 @@
   </script>
 
 
-  <!-- ===================== Your Socially V25.4: Official Auto Update Bot ("Your Socially App") ===================== -->
+  <!-- ===================== Your Socially V25.5: Official Auto Update Bot ("Your Socially App") ===================== -->
   <script>
     (function() {
       const BOT_ID = 'ys_official_bot';
@@ -13064,6 +13107,7 @@
             name: 'Your Socially App',
             email: 'bot@yoursocially.app',
             idCode: 'YS-00001',
+            isBot: true,
             initials: 'YS',
             color: 'linear-gradient(135deg,#1877F2,#6366F1)',
             photo: './cover.jpg',
@@ -13083,6 +13127,8 @@
           if (typeof cloudSaveUser === 'function') cloudSaveUser(bot);
         } else {
           bot.name = 'Your Socially App';
+          bot.isBot = true;
+          bot.idCode = 'YS-00001';
           bot.verified = true;
           bot.isPro = true;
           bot.proLifetime = true;
@@ -13112,12 +13158,13 @@
         const botPost = {
           id: postId,
           userId: BOT_ID,
+          isBotPost: true,
           text: '🚀 Your Socially নতুন আপডেট (' + ver + ') লাইভ হয়েছে!\n\nকী কী পরিবর্তন করা হয়েছে:\n' + cleanNotes + '\n\n— Your Socially App Team',
           image: imageUrl || './cover.jpg',
           privacy: 'Public',
           time: 'Just now',
           createdAt: Date.now(),
-          pinned: true,
+          pinned: false,
           likes: [],
           reactions: { like: 1 },
           comments: [],

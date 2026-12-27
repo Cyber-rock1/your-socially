@@ -1,9 +1,9 @@
 {
-  "version": "v25.4",
-  "title": "Your Socially V.25.4",
-  "notes": "Replaced bottom nav video icon with Pages flag icon, fixed Menu Settings button crash, and fixed the Verified + Lifetime PRO 'Your Socially App' auto-update bot.",
-  "sizeBytes": 785898,
-  "sizeKB": 767,
-  "sizeLabel": "767 KB",
+  "version": "v25.5",
+  "title": "Your Socially V.25.5",
+  "notes": "Protected official Bot YS-00001 (no Friend Request, Message, Call, Block or Report), organic News Feed (removed Pinned by Admin on bot posts), fixed Chat List & Comment profile navigation, upgraded Facebook-style reactions with sound & spring animation, and added Bot auto-reply comments.",
+  "sizeBytes": 790070,
+  "sizeKB": 772,
+  "sizeLabel": "772 KB",
   "forceUpdate": true
 }
