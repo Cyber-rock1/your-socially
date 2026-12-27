@@ -1,9 +1,9 @@
 {
   "version": "v25.0",
   "title": "Your Socially V.25",
-  "notes": "Removed slow network (2G/3G) banner, fixed two-way voice/video calling audio, and added background call OS notifications with caller name.",
-  "sizeBytes": 768780,
-  "sizeKB": 751,
-  "sizeLabel": "751 KB",
+  "notes": "Removed slow network (2G/3G) banner, fixed two-way calling audio, added background call notifications, enabled Lifetime PRO for cyberdiba@gmail.com, and added Admin Panel Pro Subscription by ID Code.",
+  "sizeBytes": 774511,
+  "sizeKB": 756,
+  "sizeLabel": "756 KB",
   "forceUpdate": true
 }

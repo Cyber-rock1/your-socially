@@ -3883,7 +3883,7 @@
             <div class="bg-white dark:bg-[#242526] p-4 rounded-2xl border border-gray-200 dark:border-[#3E4042] flex flex-col justify-between gap-2">
               <div class="flex flex-col gap-2 text-xs">
                 <h4 class="font-bold text-sm mb-1">Quick Actions</h4>
-                <button onclick="switchAdminTab('verify')" class="w-full py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 font-bold">Verify / Suspend by ID Code</button>
+                <button onclick="switchAdminTab('verify')" class="w-full py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 font-bold">Verify / PRO / Suspend by ID Code</button>
                 <button onclick="switchAdminTab('code')" class="w-full py-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 font-bold">Open Full Code Editor</button>
                 <button onclick="downloadAppHtml()" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Download App HTML</button>
               </div>
@@ -3928,6 +3928,27 @@
             </div>
           </div>
 
+          <!-- Pro Subscription Grant / Revoke by ID Code -->
+          <div class="mt-4 bg-white dark:bg-[#242526] p-5 rounded-2xl border border-amber-300/70 dark:border-amber-500/40">
+            <div class="flex items-center gap-2 mb-1 text-amber-500">
+              <span class="text-lg">👑</span>
+              <h4 class="font-bold text-base text-gray-900 dark:text-white">Pro Subscription by ID Code</h4>
+            </div>
+            <p class="text-xs text-gray-500 mb-4">যেকোনো ইউজারের <b>ID Code</b> দিয়ে লাইফটাইম বা ৩০ দিনের <b>Pro Subscription</b> চালু অথবা বন্ধ করুন। (Admin <code>cyberdiba@gmail.com</code> সবসময় Lifetime PRO থাকবে।)</p>
+            <input id="adm-pro-code" type="text" placeholder="Enter ID Code (e.g. YS-10003)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm font-mono mb-3 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="proByIdCode('lifetime')" class="py-2.5 rounded-xl text-black text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm" style="background: linear-gradient(135deg,#FBBF24,#F59E0B);">
+                👑 Grant Lifetime PRO
+              </button>
+              <button onclick="proByIdCode('30d')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                ⏱ Grant 30 Days PRO
+              </button>
+              <button onclick="proByIdCode('remove')" class="py-2.5 rounded-xl bg-gray-200 dark:bg-[#3A3B3C] hover:bg-red-100 dark:hover:bg-red-900/40 text-xs font-bold flex items-center justify-center gap-1.5">
+                ✕ Remove PRO
+              </button>
+            </div>
+          </div>
+
           <div class="mt-4 bg-white dark:bg-[#242526] p-5 rounded-2xl border border-gray-200 dark:border-[#3E4042]">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h4 class="font-bold text-sm">Quick ID Code Directory (${state.users.length})</h4>
@@ -3937,7 +3958,7 @@
               ${[...state.users].reverse().map(u => `
                 <div class="p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1E1F20] border border-gray-200 dark:border-[#3E4042] flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="text-xs font-bold flex items-center gap-1 truncate">${escapeHtml(u.name)} ${verifiedBadgeHtml(u.verified)}</div>
+                    <div class="text-xs font-bold flex items-center gap-1 truncate">${escapeHtml(u.name)} ${verifiedBadgeHtml(u.verified)} ${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(u)) ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black text-black shrink-0" style="background:linear-gradient(135deg,#FBBF24,#F59E0B);">${(u.proLifetime || String(u.email || u.googleEmail || '').trim().toLowerCase() === 'cyberdiba@gmail.com' || !u.proExpiresAt) ? '👑 PRO Lifetime' : '👑 PRO'}</span>` : ''}</div>
                     <div class="text-[11px] font-mono text-gray-500">${escapeHtml(u.idCode)} · ${u.banned ? '<span class="text-red-500 font-bold">Suspended</span>' : '<span class="text-emerald-600">Active</span>'}</div>
                   </div>
                   <button onclick="copyText('${escapeHtml(u.idCode)}', 'ID Code copied!')" class="p-1.5 rounded-lg bg-white dark:bg-[#3A3B3C] border border-gray-200 dark:border-[#4E4F50]" title="Copy ID"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
@@ -12515,16 +12536,89 @@
           : ((state.users || []).find(u => u.id === loggedInUserId) || null);
       }
 
+      function isOwnerUserEmail(u) {
+        const em = String((u && (u.email || u.googleEmail)) || '').trim().toLowerCase();
+        return em === 'cyberdiba@gmail.com';
+      }
+
       function isOwnerEmail() {
         const u = getCurrentUserObj();
-        const em = String((u && (u.email || u.googleEmail)) || '').trim().toLowerCase();
-        return em === 'cyberdiba@gmail.com' || (u && u.isAdmin === true);
+        return isOwnerUserEmail(u) || (u && u.isAdmin === true);
       }
 
       window.ysIsUserPro = function(u) {
         if (!u) return false;
+        if (isOwnerUserEmail(u) || u.proLifetime === true) return true;
         const exp = Number(u.proExpiresAt || 0);
         return !!u.isPro && (!exp || exp > Date.now());
+      };
+
+      window.ysIsUserLifetimePro = function(u) {
+        if (!u) return false;
+        if (isOwnerUserEmail(u) || u.proLifetime === true) return true;
+        return !!u.isPro && !Number(u.proExpiresAt || 0);
+      };
+
+      function ensureOwnerLifetimePro() {
+        const list = state.users || [];
+        let changed = false;
+        list.forEach(u => {
+          if (isOwnerUserEmail(u)) {
+            if (!u.isPro || !u.proLifetime || Number(u.proExpiresAt || 0) !== 0 || u.proPlan !== 'Lifetime PRO (Owner)') {
+              u.isPro = true;
+              u.proLifetime = true;
+              u.proExpiresAt = 0;
+              u.proPlan = 'Lifetime PRO (Owner)';
+              syncUserPro(u);
+              changed = true;
+            }
+          }
+        });
+        if (changed && typeof saveState === 'function') saveState();
+      }
+
+      // Admin Panel: Grant Lifetime / 30-Day PRO or Remove PRO by ID Code
+      window.proByIdCode = function(action) {
+        const input = document.getElementById('adm-pro-code');
+        const code = (input ? input.value : '').trim().toUpperCase();
+        if (!code) {
+          if (typeof showToast === 'function') showToast('Please enter a user ID Code (e.g. YS-10003).', 'error');
+          return;
+        }
+        const u = (state.users || []).find(x => String(x.idCode || '').trim().toUpperCase() === code);
+        if (!u) {
+          if (typeof showToast === 'function') showToast(`No user found with ID Code: ${code}`, 'error');
+          return;
+        }
+        if (action === 'remove') {
+          if (isOwnerUserEmail(u)) {
+            if (typeof showToast === 'function') showToast('Admin owner (cyberdiba@gmail.com) has permanent Lifetime PRO.', 'info');
+            return;
+          }
+          u.isPro = false;
+          u.proLifetime = false;
+          u.proExpiresAt = 0;
+          u.proPlan = '';
+          if (typeof showToast === 'function') showToast(`PRO removed from ${u.name} (${u.idCode}).`, 'info');
+        } else if (action === '30d') {
+          u.isPro = true;
+          u.proLifetime = false;
+          u.proExpiresAt = Date.now() + (30 * 86400000);
+          u.proPlan = '30 Days PRO (Admin)';
+          if (typeof showToast === 'function') showToast(`👑 30 Days PRO activated for ${u.name} (${u.idCode})!`, 'success');
+        } else {
+          u.isPro = true;
+          u.proLifetime = true;
+          u.proExpiresAt = 0;
+          u.proPlan = 'Lifetime PRO (Admin)';
+          if (typeof showToast === 'function') showToast(`👑 Lifetime PRO activated for ${u.name} (${u.idCode})!`, 'success');
+        }
+        syncUserPro(u);
+        if (typeof cloudSaveUser === 'function') cloudSaveUser(u);
+        if (typeof saveState === 'function') saveState();
+        if (input) input.value = '';
+        if (typeof renderApp === 'function') renderApp();
+        if (typeof renderAdminDashboard === 'function') renderAdminDashboard();
       };
 
       function getProRequests() {
@@ -12541,6 +12635,7 @@
         if (typeof fbDb !== 'undefined' && fbDb && u && u.id) {
           try { fbDb.collection('users').doc(u.id).set({
             isPro: !!u.isPro,
+            proLifetime: !!u.proLifetime,
             proExpiresAt: Number(u.proExpiresAt || 0),
             proPlan: u.proPlan || '',
             proTheme: u.proTheme || ''
@@ -12690,7 +12785,10 @@
           : '';
 
         if (isPro) {
-          const daysLeft = u.proExpiresAt ? Math.max(1, Math.ceil((u.proExpiresAt - Date.now()) / 86400000)) : 30;
+          const isLifetime = window.ysIsUserLifetimePro(u);
+          const badgeTxt = isLifetime
+            ? '∞ Lifetime'
+            : (Math.max(1, Math.ceil((Number(u.proExpiresAt) - Date.now()) / 86400000)) + ' days left');
           const myPosts = (state.posts || []).filter(p => p.userId === u.id);
           const totalLV = myPosts.reduce((s, p) => s + Math.max(Number(p.lifetimeViews || 0), Number(p.views || 0), 1), 0);
           const totalLikes = myPosts.reduce((s, p) => s + (p.likes || []).length, 0);
@@ -12698,8 +12796,8 @@
           body.innerHTML = `
             <div class="p-4 rounded-2xl ys-pro-gold text-black shadow-lg">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-black uppercase">👑 PRO Active</span>
-                <span class="text-xs font-extrabold bg-black/15 px-2.5 py-0.5 rounded-full">${daysLeft} days left</span>
+                <span class="text-xs font-black uppercase">👑 ${isLifetime ? 'PRO Lifetime' : 'PRO Active'}</span>
+                <span class="text-xs font-extrabold bg-black/15 px-2.5 py-0.5 rounded-full">${badgeTxt}</span>
               </div>
               <div class="text-xl font-black mt-1">${escapeHtml(u.name || 'Member')} ★</div>
               <div class="text-xs font-bold opacity-85 mt-0.5">All exclusive Pro features are unlocked!</div>
@@ -12837,9 +12935,14 @@
 
       // Update floating Pro pill label + inject Pro badge & lifetime views periodically
       function refreshV24Ui() {
+        ensureOwnerLifetimePro();
         const u = getCurrentUserObj();
         const fabTxt = document.getElementById('ys-pro-fab-txt');
-        if (fabTxt && u) fabTxt.textContent = window.ysIsUserPro(u) ? 'PRO Active' : 'Go Pro';
+        if (fabTxt && u) {
+          fabTxt.textContent = window.ysIsUserPro(u)
+            ? (window.ysIsUserLifetimePro(u) ? 'PRO Lifetime' : 'PRO Active')
+            : 'Go Pro';
+        }
         injectLifetimeViewsOnCards();
       }
 
