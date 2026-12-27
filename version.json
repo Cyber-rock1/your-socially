@@ -1,9 +1,9 @@
 {
-  "version": "v14.1",
+  "version": "v14.4",
   "forceUpdate": true,
-  "sizeBytes": 515155,
-  "sizeKB": 503,
-  "sizeLabel": "503 KB",
-  "title": "Live Camera Flip + Timer + Post to Profile & Edit Privacy!",
-  "notes": "Live now opens front camera with Back/Front switch & live timer, prompts to Post recorded Live video to Profile on End, and lets you Edit post caption/privacy (Public/Friends/Only me) or Delete from Profile."
+  "sizeBytes": 529650,
+  "sizeKB": 517,
+  "sizeLabel": "517 KB",
+  "title": "Large Video Upload (100 MB – 50 GB Support)!",
+  "notes": "Removed 15 MB video upload cap; large videos (100 MB – 50 GB) now save cleanly via IndexedDB Blob without crashing phone memory, while videos up to ~22 MB sync across all phones."
 }
