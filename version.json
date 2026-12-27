@@ -1,9 +1,9 @@
 {
-  "version": "v10.0",
+  "version": "v11.0",
   "forceUpdate": true,
-  "sizeBytes": 346391,
-  "sizeKB": 338,
-  "sizeLabel": "338 KB",
-  "title": "Cross-Platform Share Sheet, Unique Views & Clean Reels!",
-  "notes": "Fixed duplicate Share & View counting, added Facebook-style Share sheet (WhatsApp, Facebook, Telegram, More Apps, Copy Link), and fixed Reels overlay spacing above video controls."
+  "sizeBytes": 394677,
+  "sizeKB": 385,
+  "sizeLabel": "385 KB",
+  "title": "Messenger AMOLED, Real-Time WebRTC Call & Seen Avatar!",
+  "notes": "Real-time online/offline last seen badges, Messenger Seen profile avatar under messages, Call Log cards with Call back, real-time WebRTC audio/video calling, and automatic GitHub update detection."
 }
