@@ -1,8 +1,8 @@
 {
-  "version": "v25.3",
-  "title": "Your Socially V.25.3",
-  "notes": "Renamed Chat Inbox to Your Socially, removed Professional Mode, fixed Bio cloud clear/save, added Facebook-style Story rings on News Feed, fixed truncated post labels, and added the Verified + Lifetime PRO auto-update bot 'Your Socially App'.",
-  "sizeBytes": 785201,
+  "version": "v25.4",
+  "title": "Your Socially V.25.4",
+  "notes": "Replaced bottom nav video icon with Pages flag icon, fixed Menu Settings button crash, and fixed the Verified + Lifetime PRO 'Your Socially App' auto-update bot.",
+  "sizeBytes": 785898,
   "sizeKB": 767,
   "sizeLabel": "767 KB",
   "forceUpdate": true

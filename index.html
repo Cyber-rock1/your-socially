@@ -630,7 +630,7 @@
     <!-- Mobile Bottom Navigation (Authentic Facebook 6-Icon Bar) -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-[#1C1D1E]/95 backdrop-blur border-t border-gray-200 dark:border-[#3E4042] flex items-center justify-around px-1">
       <button data-mtab="feed" onclick="switchTab('feed')" class="mnav-tab flex items-center justify-center flex-1 h-full" title="Home"><i data-lucide="home" class="w-6 h-6"></i></button>
-      <button data-mtab="watch" onclick="switchTab('watch')" class="mnav-tab flex items-center justify-center flex-1 h-full" title="Pages"><i data-lucide="clapperboard" class="w-6 h-6"></i></button>
+      <button data-mtab="watch" onclick="switchTab('watch')" class="mnav-tab flex items-center justify-center flex-1 h-full" title="Pages"><i data-lucide="flag" class="w-6 h-6"></i></button>
       <button data-mtab="friends" onclick="switchTab('friends')" class="mnav-tab flex items-center justify-center flex-1 h-full relative" title="Friends">
         <i data-lucide="users" class="w-6 h-6"></i>
         <span id="mbadge-friends" class="hidden absolute top-1.5 right-3 min-w-[16px] h-[16px] px-1 text-[9px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center ring-2 ring-white dark:ring-[#1C1D1E]">0</span>
@@ -2844,7 +2844,8 @@
             ${getMyBlockedList().length ? `<div class="flex flex-col gap-2">
               ${getMyBlockedList().map(bid => {
                 const bu = getUser(bid);
-                return `<div data-search="${escapeHtml((u.name + ' ' + (u.email || '') + ' ' + (u.idCode || '')).toLowerCase())}" class="adm-dir-card p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1E1F20] border border-gray-200 dark:border-[#3E4042] flex items-center justify-between gap-2">
+                if (!bu) return '';
+                return `<div data-search="${escapeHtml((String(bu.name || '') + ' ' + String(bu.email || '') + ' ' + String(bu.idCode || '')).toLowerCase())}" class="adm-dir-card p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#1E1F20] border border-gray-200 dark:border-[#3E4042] flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">${avatarHtml(bu, 'w-8 h-8 text-xs')}<div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(bu.name)}</div><div class="text-[10px] font-mono text-gray-500">${escapeHtml(bu.idCode)}</div></div></div>
                   <button onclick="unblockUser('${bu.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">${t('unblock')}</button>
                 </div>`;
@@ -4366,7 +4367,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v25.3';
+    const APP_BUILD_VERSION = 'v25.4';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5931,7 +5932,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25.3').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.4').catch(() => {});
       });
     }
 
@@ -13048,15 +13049,15 @@
   </script>
 
 
-  <!-- ===================== Your Socially V25.3: Official Auto Update Bot ("Your Socially App") ===================== -->
+  <!-- ===================== Your Socially V25.4: Official Auto Update Bot ("Your Socially App") ===================== -->
   <script>
     (function() {
       const BOT_ID = 'ys_official_bot';
       const BOT_KEY = 'ys_bot_last_posted_ver';
 
       function ensureOfficialBotUser() {
-        if (!state || !Array.isArray(state.users)) return null;
-        let bot = state.users.find(u => u.id === BOT_ID);
+        if (typeof state === 'undefined' || !state || !Array.isArray(state.users)) return null;
+        let bot = state.users.find(u => u && u.id === BOT_ID);
         if (!bot) {
           bot = {
             id: BOT_ID,
@@ -13071,7 +13072,7 @@
             proLifetime: true,
             proExpiresAt: 0,
             proPlan: 'Official App Bot',
-            bio: '🤖 Official Your Socially App Update Bot — Automatically shares new app updates, features & patch notes.',
+            bio: 'Official Your Socially App Update Bot — Automatically shares new app updates, features & patch notes.',
             online: true,
             friends: [],
             followers: [],
@@ -13081,7 +13082,6 @@
           if (typeof saveState === 'function') saveState();
           if (typeof cloudSaveUser === 'function') cloudSaveUser(bot);
         } else {
-          // Ensure bot always retains Verified + Lifetime PRO badges
           bot.name = 'Your Socially App';
           bot.verified = true;
           bot.isPro = true;
@@ -13094,31 +13094,25 @@
 
       window.publishBotUpdatePost = function(versionLabel, notesText, imageUrl) {
         const bot = ensureOfficialBotUser();
-        if (!bot || !state || !Array.isArray(state.posts)) return false;
-        const ver = String(versionLabel || (typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'v25.3')).trim();
+        if (!bot || typeof state === 'undefined' || !state || !Array.isArray(state.posts)) return false;
+        const ver = String(versionLabel || (typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'v25.4')).trim();
         const postId = 'bot_upd_' + ver.replace(/[^a-zA-Z0-9_]/g, '_');
-        if (state.posts.some(p => p.id === postId)) return false;
+        if (state.posts.some(p => p && p.id === postId)) return false;
 
-        const cleanNotes = String(notesText || '').trim() ||
-          '• Chat Inbox নাম পরিবর্তন করে "Your Socially" করা হয়েছে
-' +
-          '• Professional Mode সরিয়ে দেওয়া হয়েছে
-' +
-          '• Bio সিস্টেম আপডেট (ডিলিট/সেভ স্থায়ীভাবে ক্লাউডে সিঙ্ক হবে)
-' +
-          '• News Feed-এ নামের পাশের ছবিতে Facebook-স্টাইল Story Ring যোগ হয়েছে
-' +
-          '• নতুন Verified + Lifetime PRO অটো-আপডেট বট "Your Socially App" যুক্ত হয়েছে!';
+        const defaultNotes = [
+          '• Bottom navigation-এ video লোগোর বদলে Pages (flag) লোগো যুক্ত হয়েছে',
+          '• Menu-এর Settings আইকন ক্র্যাশ ফিক্স করা হয়েছে',
+          '• Your Socially App অটো-আপডেট বট (Verified + Lifetime PRO) লাইভ হয়েছে',
+          '• Chat Inbox নাম পরিবর্তন করে "Your Socially" করা হয়েছে',
+          '• Bio ডিলিট/সেভ স্থায়ীভাবে Cloud-এ সিঙ্ক হচ্ছে ও Story Ring যুক্ত হয়েছে'
+        ].join('\n');
+
+        const cleanNotes = String(notesText || '').trim() || defaultNotes;
 
         const botPost = {
           id: postId,
           userId: BOT_ID,
-          text: `🚀 Your Socially নতুন আপডেট (${ver}) লাইভ হয়েছে!
-
-কী কী পরিবর্তন করা হয়েছে:
-${cleanNotes}
-
-— ধন্যবাদ, Your Socially App Team`,
+          text: '🚀 Your Socially নতুন আপডেট (' + ver + ') লাইভ হয়েছে!\n\nকী কী পরিবর্তন করা হয়েছে:\n' + cleanNotes + '\n\n— Your Socially App Team',
           image: imageUrl || './cover.jpg',
           privacy: 'Public',
           time: 'Just now',
@@ -13138,26 +13132,38 @@ ${cleanNotes}
         if (typeof fbDb !== 'undefined' && fbDb) {
           try { fbDb.collection('posts').doc(postId).set(botPost, { merge: true }).catch(() => {}); } catch (_) {}
         }
-        if (typeof renderApp === 'function') renderApp();
         return true;
       };
 
       function autoCheckBotAnnouncement() {
-        ensureOfficialBotUser();
-        const curVer = (typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'v25.3');
+        const bot = ensureOfficialBotUser();
+        if (!bot) return;
+        const curVer = (typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'v25.4');
         let lastVer = '';
         try { lastVer = localStorage.getItem(BOT_KEY) || ''; } catch (_) {}
-        if (lastVer !== curVer) {
+        const postId = 'bot_upd_' + curVer.replace(/[^a-zA-Z0-9_]/g, '_');
+        const hasPost = (state.posts || []).some(p => p && p.id === postId);
+        if (lastVer !== curVer || !hasPost) {
           const posted = window.publishBotUpdatePost(curVer, '', './cover.jpg');
-          if (posted) {
-            try { localStorage.setItem(BOT_KEY, curVer); } catch (_) {}
+          if (posted && typeof renderApp === 'function') {
+            renderApp();
           }
         }
       }
 
-      window.addEventListener('load', () => setTimeout(autoCheckBotAnnouncement, 1800));
+      // Run immediately and also after renderApp/load so the bot always exists even after cloud sync
+      setTimeout(autoCheckBotAnnouncement, 300);
+      setTimeout(autoCheckBotAnnouncement, 2200);
+      window.addEventListener('load', () => setTimeout(autoCheckBotAnnouncement, 1200));
+
+      const _ysBotOrigRender = window.renderApp;
+      if (typeof _ysBotOrigRender === 'function') {
+        window.renderApp = function() {
+          ensureOfficialBotUser();
+          return _ysBotOrigRender.apply(this, arguments);
+        };
+      }
     })();
   </script>
-
 </body>
 </html>
