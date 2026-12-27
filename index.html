@@ -1359,7 +1359,7 @@
     // Gold PRO / Lifetime PRO badge shown beside user names everywhere
     window.ysProBadgeHtml = function(user) {
       if (!user) return '';
-      const em = String(user.email || user.googleEmail || '').trim().toLowerCase();
+      const em = String(user.email || user.googleEmail || ((typeof loggedInUserId !== 'undefined' && user.id === loggedInUserId && typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || '')).trim().toLowerCase();
       const isOwner = em === 'cyberdiba@gmail.com';
       const exp = Number(user.proExpiresAt || 0);
       const isPro = isOwner || user.proLifetime === true || (!!user.isPro && (!exp || exp > Date.now()));
@@ -1367,7 +1367,7 @@
       const isLifetime = isOwner || user.proLifetime === true || !exp;
       const label = isLifetime ? 'PRO ∞' : 'PRO';
       const title = isLifetime ? 'Lifetime PRO Subscription' : 'PRO Subscription Active';
-      return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black text-black leading-none shrink-0 shadow-sm" style="background:linear-gradient(135deg,#FBBF24,#F59E0B);" title="${title}">👑 ${label}</span>`;
+      return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black text-black leading-none shrink-0 shadow-md border border-amber-200/70 align-middle" style="background:linear-gradient(135deg,#FDE047,#F59E0B);" title="${title}">👑 ${label}</span>`;
     };
 
     function avatarHtml(user, sizeClass = 'w-10 h-10 text-sm') {
@@ -2514,7 +2514,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+              <div class="flex items-center justify-center flex-wrap gap-1.5 mb-0.5">
                 <h2 class="text-2xl font-extrabold tracking-tight">${escapeHtml(me.name)}</h2>
                 ${verifiedBadgeHtml(me.verified)}${window.ysProBadgeHtml(me)}
               </div>
@@ -4298,7 +4298,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v25.0';
+    const APP_BUILD_VERSION = 'v25.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5863,7 +5863,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25.0').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.1').catch(() => {});
       });
     }
 

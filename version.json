@@ -1,9 +1,9 @@
 {
-  "version": "v25.0",
-  "title": "Your Socially V.25",
-  "notes": "Fixed PRO ∞ badge display next to all user names, restored bKash Personal payment flow access/preview, automatic Lifetime PRO exclusively for cyberdiba@gmail.com, and Admin Panel Pro by ID Code.",
-  "sizeBytes": 776549,
-  "sizeKB": 758,
-  "sizeLabel": "758 KB",
+  "version": "v25.1",
+  "title": "Your Socially V.25.1",
+  "notes": "PRO ∞ badge now shows directly beside Blue Verified checkmark across Profile, Posts, Comments & Chats. Includes call audio & background notification fixes.",
+  "sizeBytes": 776766,
+  "sizeKB": 759,
+  "sizeLabel": "759 KB",
   "forceUpdate": true
 }
