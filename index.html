@@ -14,6 +14,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -504,7 +506,7 @@
           <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-[#3E4042] shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Latest Upgrade</span>
-              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v6.0</span>
+              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v7.0</span>
             </div>
             <h4 id="right-upgrade-title" class="font-bold text-sm mb-1">Auth, Calls, ID Codes &amp; Editor</h4>
             <p id="right-upgrade-note" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
@@ -828,7 +830,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background: var(--brand);"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
           <div class="min-w-0">
-            <h3 class="font-bold text-sm sm:text-base truncate"><span id="adm-title-brand">Your Socially</span> — Admin Panel</h3>
+            <h3 class="font-bold text-sm sm:text-base truncate flex items-center gap-2"><span id="adm-title-brand">Your Socially</span> — Admin Panel <span id="cloud-status-pill" class="px-2 py-0.5 rounded-full bg-gray-200 dark:bg-[#3A3B3C] text-[10px] font-bold text-gray-600 dark:text-gray-300">Cloud: Connecting...</span></h3>
             <p class="text-[11px] text-gray-500 dark:text-gray-400">Admin: <span id="adm-signed-user" class="font-semibold">Admin1234</span> · Version <span id="adm-signed-ver" class="font-semibold">v5.0</span></p>
           </div>
         </div>
@@ -1246,16 +1248,38 @@
     window.addEventListener('offline', () => { checkConnection(); showToast('No internet connection.', 'error'); });
 
     // ---- Auth Handlers ----
-    window.handleUserLogin = function(e) {
+    window.handleUserLogin = async function(e) {
       e.preventDefault();
       const ident = document.getElementById('login-email').value.trim().toLowerCase();
+      const normIdent = normalizeEmail(ident);
       const pass = document.getElementById('login-pass').value.trim();
       const err = document.getElementById('login-error');
 
       mergeSavedAccounts(state);
-      const user = state.users.find(u =>
-        (normalizeEmail(u.email) === normalizeEmail(ident) || (u.idCode || '').trim().toLowerCase() === ident) && String(u.pass || '').trim() === pass
+      let user = state.users.find(u =>
+        (normalizeEmail(u.email) === normIdent || (u.idCode || '').trim().toLowerCase() === ident) && String(u.pass || '').trim() === pass
       );
+
+      // Cross-device cloud login via Firestore (Bangladesh <-> Saudi <-> Worldwide)
+      if (!user && fbDb) {
+        try {
+          let snap = await fbDb.collection('users').where('normEmail', '==', normIdent).limit(1).get();
+          if (snap.empty) {
+            snap = await fbDb.collection('users').where('idCode', '==', ident.toUpperCase()).limit(1).get();
+          }
+          if (!snap.empty) {
+            const cu = snap.docs[0].data();
+            if (cu && String(cu.pass || '').trim() === pass) {
+              user = cu;
+              const idx = state.users.findIndex(x => x.id === cu.id);
+              if (idx >= 0) state.users[idx] = { ...state.users[idx], ...cu };
+              else state.users.push(cu);
+              saveState();
+            }
+          }
+        } catch (_) {}
+      }
+
       if (!user) {
         err.textContent = 'Invalid email/ID Code or password.';
         err.classList.remove('hidden');
@@ -1318,7 +1342,7 @@
       if (changed) saveState();
     }
 
-    window.handleUserSignup = function(e) {
+    window.handleUserSignup = async function(e) {
       e.preventDefault();
       const name = document.getElementById('su-name').value.trim();
       const rawEmail = document.getElementById('su-email').value.trim().toLowerCase();
@@ -1335,9 +1359,17 @@
         if (Array.isArray(parsedAcc)) storedAccounts = parsedAcc;
         else if (parsedAcc && Array.isArray(parsedAcc.users)) storedAccounts = parsedAcc.users;
       } catch (_) {}
-      const emailExists =
+      let emailExists =
         (state.users || []).some(u => u && normalizeEmail(u.email) === normEmail) ||
         storedAccounts.some(u => u && normalizeEmail(u.email) === normEmail);
+
+      // Check Firestore globally so 1 Gmail = 1 ID across ALL countries/phones
+      if (!emailExists && fbDb) {
+        try {
+          const snap = await fbDb.collection('users').where('normEmail', '==', normEmail).limit(1).get();
+          if (!snap.empty) emailExists = true;
+        } catch (_) {}
+      }
 
       if (emailExists) {
         err.textContent = 'This Gmail is already registered! You can only create 1 account per Gmail.';
@@ -1351,8 +1383,8 @@
       const colors = ['#1877F2', '#059669', '#7C3AED', '#E11D48', '#D97706', '#0EA5E9'];
 
       const newUser = {
-        id: 'u' + Date.now(),
-        idCode, email, pass, dob, name,
+        id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6),
+        idCode, email, normEmail, pass, dob, name, createdAt: Date.now(),
         handle: '@' + name.toLowerCase().replace(/[^a-z0-9]/g, ''),
         initials,
         color: colors[state.users.length % colors.length],
@@ -1362,6 +1394,7 @@
         twoFactor: false, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Everyone',
       };
       state.users.push(newUser);
+      cloudSaveUser(newUser);
       state.notifications.unshift({
         id: 'n' + Date.now(),
         userId: newUser.id,
@@ -2500,6 +2533,7 @@
         time: 'Just now', createdAt: Date.now(), pinned: false, reported: false, saved: false, shares: 0,
         reactions: { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 }, userReaction: null, comments: [],
       });
+      if (state.posts[0]) cloudSavePost(state.posts[0]);
       pendingPostImage = ''; pendingPostVideo = '';
       saveState(); renderApp(); showToast('Post published!', 'success');
     };
@@ -2804,6 +2838,7 @@
         id: 's' + Date.now(), userId: loggedInUserId, text: txt, gradient: storyGradient,
         mediaType: pendingStoryMediaType, mediaUrl: pendingStoryMediaUrl, time: 'Just now', createdAt: Date.now()
       });
+      if (state.stories[0]) cloudSaveStory(state.stories[0]);
       pendingStoryMediaType = ''; pendingStoryMediaUrl = '';
       saveState(); closeModal('story-modal'); renderApp(); showToast('Story shared!', 'success');
     };
@@ -3478,12 +3513,15 @@
       const u = getUserByIdCode(code);
       if (!u) { showToast(`No user found with ID Code "${code}"`, 'error'); return; }
       u.verified = status;
-      state.notifications.unshift({
+      cloudSaveUser(u);
+      const nObj = {
         id: 'n' + Date.now(),
         userId: u.id,
         text: status ? `Congratulations! You received the Verified Blue Badge (${u.idCode})!` : `Blue Badge removed from your account (${u.idCode}).`,
         time: 'Just now', read: false, icon: 'badge-check',
-      });
+      };
+      state.notifications.unshift(nObj);
+      cloudSaveNotif(nObj);
       saveState(); renderApp(); renderAdminDashboard();
       showToast(`${u.name} ${status ? 'Verified with Blue Badge!' : 'Blue Badge removed.'}`, 'success');
     };
@@ -3493,6 +3531,7 @@
       const u = getUserByIdCode(code);
       if (!u) { showToast(`No user found with ID Code "${code}"`, 'error'); return; }
       u.banned = status;
+      cloudSaveUser(u);
       saveState(); renderApp(); renderAdminDashboard();
       showToast(`${u.name} (${u.idCode}) ${status ? 'SUSPENDED!' : 'RESTORED!'}`, status ? 'error' : 'success');
     };
@@ -3549,13 +3588,13 @@
     window.setThemePreset = function(idx) { state.config.themeIndex = idx; saveState(); renderApp(); renderAdminDashboard(); showToast('Theme updated!', 'success'); };
     window.toggleFeatureFlag = function(key) { state.config.features[key] = !state.config.features[key]; saveState(); renderApp(); renderAdminDashboard(); };
     window.toggleMaintenance = function() { state.config.maintenanceMode = !state.config.maintenanceMode; saveState(); renderApp(); renderAdminDashboard(); };
-    window.adminToggleVerify = function(id) { const u = getUser(id); u.verified = !u.verified; saveState(); renderApp(); renderAdminDashboard(); };
-    window.adminToggleBan = function(id) { const u = getUser(id); u.banned = !u.banned; saveState(); renderApp(); renderAdminDashboard(); };
-    window.adminDeleteUser = function(id) { state.users = state.users.filter(u => u.id !== id); state.posts = state.posts.filter(p => p.userId !== id); saveState(); renderApp(); renderAdminDashboard(); };
+    window.adminToggleVerify = function(id) { const u = getUser(id); u.verified = !u.verified; cloudSaveUser(u); saveState(); renderApp(); renderAdminDashboard(); };
+    window.adminToggleBan = function(id) { const u = getUser(id); u.banned = !u.banned; cloudSaveUser(u); saveState(); renderApp(); renderAdminDashboard(); };
+    window.adminDeleteUser = function(id) { cloudDeleteDoc('users', id); state.users = state.users.filter(u => u.id !== id); state.posts = state.posts.filter(p => p.userId !== id); saveState(); renderApp(); renderAdminDashboard(); };
     window.setModFilter = function(f) { modFilter = f; renderAdminDashboard(); };
     window.adminTogglePin = function(id) { const p = state.posts.find(x => x.id === id); if (p) { p.pinned = !p.pinned; saveState(); renderApp(); renderAdminDashboard(); } };
     window.adminDismissReport = function(id) { const p = state.posts.find(x => x.id === id); if (p) { p.reported = false; saveState(); renderApp(); renderAdminDashboard(); } };
-    window.adminDeletePost = function(id) { state.posts = state.posts.filter(p => p.id !== id); saveState(); renderApp(); renderAdminDashboard(); };
+    window.adminDeletePost = function(id) { cloudDeleteDoc('posts', id); state.posts = state.posts.filter(p => p.id !== id); saveState(); renderApp(); renderAdminDashboard(); };
     window.updateAdminCreds = function(e) {
       e.preventDefault();
       state.config.adminUser = document.getElementById('sec-user').value.trim();
@@ -3600,7 +3639,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v6.0';
+    const APP_BUILD_VERSION = 'v7.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -3753,6 +3792,235 @@
         }
       } catch (_) {}
     });
+
+
+    // ---- Firebase Cloud Firestore Real-Time Sync (your-socially) ----
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB7m5OCkPSkA7fkleFhG_5mi1O31NHeW90",
+      authDomain: "your-socially.firebaseapp.com",
+      projectId: "your-socially",
+      storageBucket: "your-socially.firebasestorage.app",
+      messagingSenderId: "881300710189",
+      appId: "1:881300710189:web:3a388b59e9c4af9061e9a4",
+      measurementId: "G-XE6LW6SFLR"
+    };
+
+    let fbDb = null;
+    let cloudOnline = false;
+
+    function setCloudPill(text, ok) {
+      const el = document.getElementById('cloud-status-pill');
+      if (!el) return;
+      el.textContent = text;
+      el.className = ok
+        ? 'px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-bold';
+    }
+
+    function safeCloudMedia(val) {
+      if (!val || typeof val !== 'string') return '';
+      if (val.startsWith('data:') && val.length > 220000) return '';
+      return val;
+    }
+
+    function cloudSaveUser(u) {
+      if (!fbDb || !u || !u.id) return;
+      try {
+        const clean = {
+          id: u.id,
+          idCode: u.idCode || '',
+          email: u.email || '',
+          normEmail: normalizeEmail(u.email || ''),
+          pass: u.pass || '',
+          dob: u.dob || '',
+          name: u.name || 'User',
+          handle: u.handle || '',
+          initials: u.initials || 'U',
+          color: u.color || '#1877F2',
+          bio: u.bio || '',
+          work: u.work || '',
+          edu: u.edu || '',
+          city: u.city || '',
+          home: u.home || '',
+          address: u.address || '',
+          relationship: u.relationship || '',
+          website: u.website || '',
+          profilePhoto: safeCloudMedia(u.profilePhoto),
+          coverPhoto: safeCloudMedia(u.coverPhoto),
+          verified: !!u.verified,
+          banned: !!u.banned,
+          role: u.role || 'Member',
+          location: u.location || '',
+          createdAt: u.createdAt || Date.now(),
+          updatedAt: Date.now()
+        };
+        fbDb.collection('users').doc(String(u.id)).set(clean, { merge: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function cloudSavePost(p) {
+      if (!fbDb || !p || !p.id) return;
+      try {
+        const clean = {
+          id: p.id,
+          userId: p.userId || '',
+          text: p.text || '',
+          image: safeCloudMedia(p.image),
+          privacy: p.privacy || 'Public',
+          feeling: p.feeling || '',
+          time: p.time || 'Just now',
+          createdAt: p.createdAt || Date.now(),
+          pinned: !!p.pinned,
+          reported: !!p.reported,
+          shares: p.shares || 0,
+          reactions: p.reactions || { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 },
+          comments: Array.isArray(p.comments) ? p.comments.slice(0, 50) : []
+        };
+        fbDb.collection('posts').doc(String(p.id)).set(clean, { merge: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function cloudSaveStory(s) {
+      if (!fbDb || !s || !s.id) return;
+      try {
+        const clean = {
+          id: s.id,
+          userId: s.userId || '',
+          text: s.text || '',
+          gradient: s.gradient || 'linear-gradient(135deg, #1877F2, #6366F1)',
+          mediaType: s.mediaType === 'image' ? 'image' : '',
+          mediaUrl: s.mediaType === 'image' ? safeCloudMedia(s.mediaUrl) : '',
+          time: s.time || 'Just now',
+          createdAt: s.createdAt || Date.now()
+        };
+        fbDb.collection('stories').doc(String(s.id)).set(clean, { merge: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function cloudSaveNotif(n) {
+      if (!fbDb || !n || !n.id) return;
+      try {
+        fbDb.collection('notifications').doc(String(n.id)).set({
+          id: n.id,
+          userId: n.userId || '',
+          global: !!n.global,
+          text: n.text || '',
+          time: n.time || 'Just now',
+          icon: n.icon || 'bell',
+          read: !!n.read,
+          createdAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function cloudDeleteDoc(col, id) {
+      if (!fbDb || !col || !id) return;
+      try { fbDb.collection(col).doc(String(id)).delete().catch(() => {}); } catch (_) {}
+    }
+
+    function initFirebaseCloud() {
+      try {
+        if (!window.firebase || !firebase.initializeApp || !firebase.firestore) {
+          setCloudPill('Cloud: Offline', false);
+          return;
+        }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.firestore();
+
+        // Live sync: ALL users worldwide (Bangladesh, Saudi, etc.)
+        fbDb.collection('users').onSnapshot(snap => {
+          cloudOnline = true;
+          setCloudPill('Cloud: Live', true);
+          let changed = false;
+          snap.forEach(doc => {
+            const cu = doc.data();
+            if (!cu || !cu.id) return;
+            const idx = state.users.findIndex(x => x.id === cu.id);
+            if (idx >= 0) {
+              const prev = state.users[idx];
+              state.users[idx] = { ...prev, ...cu, profilePhoto: cu.profilePhoto || prev.profilePhoto || '', coverPhoto: cu.coverPhoto || prev.coverPhoto || '' };
+              changed = true;
+            } else {
+              state.users.push(cu);
+              changed = true;
+            }
+          });
+          if (changed) {
+            saveState();
+            if (typeof renderAdminDashboard === 'function' && !document.getElementById('admin-modal')?.classList.contains('hidden')) {
+              renderAdminDashboard();
+            }
+            if (loggedInUserId && activeTab === 'friends') renderApp();
+          }
+        }, () => setCloudPill('Cloud: Local', false));
+
+        // Live sync: Posts worldwide
+        fbDb.collection('posts').orderBy('createdAt', 'desc').limit(60).onSnapshot(snap => {
+          let changed = false;
+          snap.forEach(doc => {
+            const cp = doc.data();
+            if (!cp || !cp.id) return;
+            const idx = state.posts.findIndex(x => x.id === cp.id);
+            if (idx >= 0) {
+              state.posts[idx] = { ...state.posts[idx], ...cp };
+            } else {
+              state.posts.unshift(cp);
+              changed = true;
+            }
+          });
+          if (changed) {
+            state.posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+            saveState();
+            if (loggedInUserId && activeTab === 'feed') renderApp();
+          }
+        }, () => {});
+
+        // Live sync: 24h Stories worldwide
+        fbDb.collection('stories').orderBy('createdAt', 'desc').limit(30).onSnapshot(snap => {
+          const now = Date.now();
+          let changed = false;
+          snap.forEach(doc => {
+            const cs = doc.data();
+            if (!cs || !cs.id || (now - (cs.createdAt || 0)) >= STORY_TTL_MS) return;
+            if (!state.stories.some(x => x.id === cs.id)) {
+              state.stories.unshift(cs);
+              changed = true;
+            }
+          });
+          if (changed) {
+            saveState();
+            if (loggedInUserId && activeTab === 'feed') renderApp();
+          }
+        }, () => {});
+
+        // Live sync: Private per-user notifications
+        fbDb.collection('notifications').orderBy('createdAt', 'desc').limit(40).onSnapshot(snap => {
+          let changed = false;
+          snap.forEach(doc => {
+            const cn = doc.data();
+            if (!cn || !cn.id) return;
+            if (!state.notifications.some(x => x.id === cn.id)) {
+              state.notifications.unshift(cn);
+              changed = true;
+            }
+          });
+          if (changed) {
+            saveState();
+            if (loggedInUserId) updateBadges();
+          }
+        }, () => {});
+
+        // Sync currently logged-in local user up to cloud once on connect
+        if (loggedInUserId) {
+          const me = state.users.find(x => x.id === loggedInUserId);
+          if (me && !['u1','u2','u3','u4','u5'].includes(me.id)) cloudSaveUser(me);
+        }
+      } catch (e) {
+        setCloudPill('Cloud: Local', false);
+      }
+    }
+
+    initFirebaseCloud();
 
     renderApp();
   </script>

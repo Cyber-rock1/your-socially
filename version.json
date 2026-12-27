@@ -1,8 +1,8 @@
 {
-  "version": "v6.0",
-  "sizeBytes": 297637,
-  "sizeKB": 291,
-  "sizeLabel": "291 KB",
-  "title": "Play Store Live Update, Splash Screen & Private Notifications!",
-  "notes": "Private per-user notifications, Facebook-style loading splash screen, real-time Play Store-style update progress with KB/MB size, and searchable newest-first Admin Panel directory."
+  "version": "v7.0",
+  "sizeBytes": 307952,
+  "sizeKB": 301,
+  "sizeLabel": "301 KB",
+  "title": "Live Online Firebase Cloud Sync (Worldwide)!",
+  "notes": "Connected to Firebase Firestore (your-socially). Accounts, posts, 24h stories, blue badge verification, and Admin Panel now sync live across Bangladesh, Saudi Arabia, and worldwide!"
 }
