@@ -1,9 +1,9 @@
 {
-  "version": "v12.0",
+  "version": "v13.0",
   "forceUpdate": true,
-  "sizeBytes": 430223,
-  "sizeKB": 420,
-  "sizeLabel": "420 KB",
-  "title": "Offline Mode, Back-Button Fix, Chat Info & Admin Reports Inbox!",
-  "notes": "Browse saved posts/photos offline, fixed Android Back button in Messenger, added Chat Info (Profile/Block/Report/Call), and added Messenger-style Admin Panel Reports Inbox (ID/Profile, Messenger, Photo, Video)."
+  "sizeBytes": 474145,
+  "sizeKB": 463,
+  "sizeLabel": "463 KB",
+  "title": "Go Live, Comment Replies @Mention, Calling/Ringing & Facebook UI!",
+  "notes": "Added Go Live streaming (Like/Comment/Share), dedicated Comment Page with Reply & @Mention notifications, Calling vs Ringing tones with timer starting on Answer, upgraded Friends/Requests, People you may know, and Facebook-style Notifications."
 }
