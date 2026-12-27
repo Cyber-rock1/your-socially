@@ -4325,7 +4325,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v21.0';
+    const APP_BUILD_VERSION = 'v24.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -9125,7 +9125,7 @@
   
 
     // =========================================================================
-    // Your Socially V21.0 — Page Switch & Inside Page View, User Follow/Following
+    // Your Socially V24.0 — Page Switch & Inside Page View, User Follow/Following
     // System, Professional Mode Dashboard, Suggested Posts & Offline Re-sync
     // =========================================================================
     let activePageModeId = null; // non-null when user switched into a Page
@@ -9791,7 +9791,7 @@
   </div>
 
 
-  <!-- ===================== Your Socially V21.0 Styles & Script ===================== -->
+  <!-- ===================== Your Socially V24.0 Styles & Script ===================== -->
   <style>
     @keyframes ysVoiceBarPulse {
       0%, 100% { height: 4px; opacity: .55; }
@@ -9855,7 +9855,7 @@
 
   <script>
     // =========================================================================
-    // Your Socially V21.0 — Messenger Voice Messages (Record/Waveform/Speed),
+    // Your Socially V24.0 — Messenger Voice Messages (Record/Waveform/Speed),
     // Full Facebook-style Sounds (Record/Send/Receive/Post/Like/Cancel + Mute),
     // Chat Message Reactions, Reply-to-Message, and In-Chat Search
     // =========================================================================
@@ -10430,7 +10430,7 @@
   </script>
 
 
-  <!-- ===================== Your Socially V21.0 Messenger Action System ===================== -->
+  <!-- ===================== Your Socially V24.0 Messenger Action System ===================== -->
   <style>
     .ys-msg-dim-overlay {
       position: fixed; inset: 0; z-index: 120;
@@ -10582,7 +10582,7 @@
 
   <script>
     // =========================================================================
-    // Your Socially V21.0 — Full Facebook Messenger Action Overlay,
+    // Your Socially V24.0 — Full Facebook Messenger Action Overlay,
     // Emoji Reaction Sheet (+), More Menu (Pin/Forward/Unsend), Time Dividers
     // =========================================================================
     (function() {
@@ -10962,7 +10962,7 @@
   </script>
 
 
-  <!-- ===================== Your Socially V21.0 Full Facebook Pages System ===================== -->
+  <!-- ===================== Your Socially V24.0 Full Facebook Pages System ===================== -->
   <div id="ys-page-edit-modal" class="hidden fixed inset-0 z-[115] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('ys-page-edit-modal')">
     <div class="w-full max-w-md bg-white dark:bg-[#242526] rounded-3xl p-5 border border-gray-200 dark:border-white/10 shadow-2xl space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
@@ -10997,7 +10997,7 @@
 
   <script>
     // =========================================================================
-    // Your Socially V21.0 — Full Facebook Page Profile (Tabs: Posts / About /
+    // Your Socially V24.0 — Full Facebook Page Profile (Tabs: Posts / About /
     // Photos / Dashboard), In-Page Rich Composer (Photo + BG + Check-In),
     // Cover/Avatar Upload, Pin/Edit/Delete Page Posts, Quick Page Switcher
     // =========================================================================
@@ -11448,6 +11448,1258 @@
         openModal('page-profile-modal');
         if (window.lucide) lucide.createIcons();
       };
+    })();
+  </script>
+
+
+  <!-- ===================== Your Socially V24.0: Profile Settings + Your Socially Switcher + Boost ===================== -->
+  <style>
+    .ys-ps-row {
+      width: 100%;
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .ys-ps-row:active { background: rgba(255,255,255,0.06); }
+    .ys-ps-icon {
+      width: 28px; height: 28px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #E4E6EB;
+    }
+    .ys-switch-brand {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      color: #E4E6EB; font-weight: 800; font-size: 16px; letter-spacing: 0.2px;
+      padding: 10px 0 4px;
+    }
+    .ys-pill-tab {
+      padding: 6px 14px; border-radius: 9999px;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .ys-pill-tab.active {
+      background: rgba(24, 119, 242, 0.22);
+      color: #60A5FA;
+    }
+    .ys-pill-tab:not(.active) {
+      color: #B0B3B8;
+    }
+  </style>
+
+  <!-- Full-Screen Profile Settings Modal (Screenshot 2) -->
+  <div id="ys-profile-settings-modal" class="hidden fixed inset-0 z-[122] bg-[#18191A] text-white flex flex-col overflow-hidden">
+    <div class="px-3 py-3 border-b border-white/10 flex items-center gap-3 bg-[#242526] shrink-0">
+      <button type="button" onclick="closeModal('ys-profile-settings-modal')" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <h2 class="text-lg font-extrabold text-white">Profile Settings</h2>
+    </div>
+    <div id="ys-profile-settings-body" class="flex-1 overflow-y-auto pb-12"></div>
+  </div>
+
+  <!-- Sub-Modal for Manage Posts / Archive / Activity Log / View As / Privacy Center -->
+  <div id="ys-ps-sub-modal" class="hidden fixed inset-0 z-[124] bg-[#18191A] text-white flex flex-col overflow-hidden">
+    <div class="px-3 py-3 border-b border-white/10 flex items-center gap-3 bg-[#242526] shrink-0">
+      <button type="button" onclick="closeModal('ys-ps-sub-modal')" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <h2 id="ys-ps-sub-title" class="text-lg font-extrabold text-white truncate">Details</h2>
+    </div>
+    <div id="ys-ps-sub-body" class="flex-1 overflow-y-auto p-4 space-y-3 pb-12"></div>
+  </div>
+
+  <!-- Boost / Advertise Post Modal (Screenshot 4 & 5) -->
+  <div id="ys-boost-modal" class="hidden fixed inset-0 z-[125] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-boost-modal')">
+    <div class="w-full sm:max-w-md bg-[#242526] text-white rounded-t-3xl sm:rounded-3xl p-5 border border-white/10 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Boost / Promote Post</h3>
+        <button type="button" onclick="closeModal('ys-boost-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ys-boost-content" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Exact Facebook Account / Page Switcher Bottom Sheet branded "Your Socially" (Screenshot 3) -->
+  <div id="ys-account-switch-sheet" class="hidden fixed inset-0 z-[123] bg-black/70 backdrop-blur-sm flex flex-col justify-end" onclick="closeModal('ys-account-switch-sheet')">
+    <div class="bg-[#1C1D20] text-white rounded-t-3xl px-4 pt-2.5 pb-6 border-t border-white/10 shadow-2xl max-h-[82vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mb-3.5"></div>
+      <div id="ys-account-switch-list" class="overflow-y-auto rounded-2xl bg-[#242526] border border-white/10 divide-y divide-white/5"></div>
+      <button type="button" onclick="closeModal('ys-account-switch-sheet'); openProfileSettingsModal();" class="mt-3.5 w-full py-3 rounded-full border border-white/25 text-sm font-bold text-white hover:bg-white/5">
+        Go to Your Socially Account settings
+      </button>
+      <div class="ys-switch-brand mt-1">
+        <span style="font-size:20px;color:#1877F2;">∞</span>
+        <span>Your Socially</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Your Socially V24.0 — Profile Settings, Lock Profile, Activity Log,
+    // Manage Posts, Archive, View As, Your Socially Account Switcher & Boost
+    // =========================================================================
+    (function() {
+      function getUserObj() {
+        return (typeof currentUser === 'function') ? currentUser() : ((state.users || []).find(u => u.id === loggedInUserId) || null);
+      }
+      function syncUserDoc(u) {
+        if (typeof fbDb !== 'undefined' && fbDb && u && u.id) {
+          try { fbDb.collection('users').doc(u.id).set(u, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+      }
+      function syncPostDoc(p) {
+        if (typeof fbDb !== 'undefined' && fbDb && p && p.id) {
+          try { fbDb.collection('posts').doc(p.id).set(p, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+      }
+
+      // ---- 1. Your Socially Account / Page Switcher Bottom Sheet (Screenshot 3) ----
+      window.openPageSwitcher = function() {
+        if (typeof ensurePagesArray === 'function') ensurePagesArray();
+        const me = getUserObj() || { name: 'Profile', avatar: '' };
+        const owned = (state.pages || []).filter(p => p.ownerId === loggedInUserId);
+        const listEl = document.getElementById('ys-account-switch-list');
+        if (!listEl) return;
+        const isPersonal = !activePageModeId;
+
+        const personalRow = `
+          <button type="button" onclick="switchBackToPersonalProfile(); closeModal('ys-account-switch-sheet')" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/5 text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeHtml(me.avatar || '')}" class="w-12 h-12 rounded-full object-cover bg-gray-700 shrink-0"/>
+              <div class="min-w-0">
+                <div class="text-base font-extrabold text-white truncate">${escapeHtml(me.name || 'Personal Profile')}</div>
+              </div>
+            </div>
+            ${isPersonal ? `<span class="w-7 h-7 rounded-full bg-[#1877F2] text-white flex items-center justify-center shrink-0"><i data-lucide="check" class="w-4 h-4"></i></span>` : ''}
+          </button>`;
+
+        const pageRows = owned.map(pg => {
+          const act = activePageModeId === pg.id;
+          const notifs = Math.max(0, (pg.followers || []).length);
+          return `
+            <button type="button" onclick="switchIntoPage('${escapeHtml(pg.id)}'); closeModal('ys-account-switch-sheet')" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/5 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                ${pg.avatarUrl
+                  ? `<img src="${escapeHtml(pg.avatarUrl)}" class="w-12 h-12 rounded-full object-cover bg-gray-700 shrink-0"/>`
+                  : `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#1877F2] to-indigo-700 text-white font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml((pg.name || 'P')[0].toUpperCase())}</div>`}
+                <div class="min-w-0">
+                  <div class="text-base font-extrabold text-white truncate">${escapeHtml(pg.name)}</div>
+                  <div class="text-xs text-gray-300 flex items-center gap-1.5 mt-0.5"><span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>${notifs} ${notifs === 1 ? 'follower' : 'followers'}</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#3A3B3C] text-[10px] font-bold text-gray-200">Page</span>
+                </div>
+              </div>
+              ${act ? `<span class="w-7 h-7 rounded-full bg-[#1877F2] text-white flex items-center justify-center shrink-0"><i data-lucide="check" class="w-4 h-4"></i></span>` : ''}
+            </button>`;
+        }).join('');
+
+        const createRow = `
+          <button type="button" onclick="closeModal('ys-account-switch-sheet'); if(typeof openCreatePageModal==='function') openCreatePageModal(); else if(typeof setTab==='function') setTab('watch');" class="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-white/5 text-left">
+            <span class="w-12 h-12 rounded-full bg-[#3A3B3C] text-white flex items-center justify-center shrink-0"><i data-lucide="plus" class="w-6 h-6"></i></span>
+            <span class="text-base font-bold text-white">Create Your Socially Page</span>
+          </button>`;
+
+        listEl.innerHTML = personalRow + pageRows + createRow;
+        openModal('ys-account-switch-sheet');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      // ---- 2. Profile Settings Screen (Screenshot 2) ----
+      window.openProfileSettingsModal = function() {
+        const u = getUserObj();
+        if (!u) return;
+        const locked = !!u.profileLocked;
+        const proOn = !!u.proMode;
+        const link = `${location.origin}${location.pathname}?user=${encodeURIComponent(u.idCode || u.id)}`;
+        const body = document.getElementById('ys-profile-settings-body');
+        if (!body) return;
+        body.innerHTML = `
+          <button type="button" class="ys-ps-row" onclick="toggleProfileVerifiedBadge()">
+            <span class="ys-ps-icon"><i data-lucide="badge-check" class="w-5 h-5 ${u.verifiedBadge ? 'text-[#1877F2]' : ''}"></i></span>
+            <div class="flex-1"><div class="text-[15px] font-semibold">Show your profile is verified</div><div class="text-xs text-gray-400">${u.verifiedBadge ? 'Verified badge ON' : 'Tap to display verification status'}</div></div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('highlights')">
+            <span class="ys-ps-icon"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Add highlights</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('status')">
+            <span class="ys-ps-icon"><i data-lucide="shield" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Profile status</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('archive')">
+            <span class="ys-ps-icon"><i data-lucide="archive" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Archive</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('viewas')">
+            <span class="ys-ps-icon"><i data-lucide="eye" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">View as</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="toggleLockProfile()">
+            <span class="ys-ps-icon"><i data-lucide="${locked ? 'lock' : 'unlock'}" class="w-5 h-5 text-[#1877F2]"></i></span>
+            <div class="flex-1">
+              <div class="text-[15px] font-semibold">${locked ? 'Unlock profile' : 'Lock profile'}</div>
+              <div class="text-xs text-gray-400">${locked ? 'Your profile is currently locked' : 'Protect your photos & posts from strangers'}</div>
+            </div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('activity')">
+            <span class="ys-ps-icon"><i data-lucide="list" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Activity log</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('manageposts')">
+            <span class="ys-ps-icon"><i data-lucide="layout-list" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Manage posts</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('tags')">
+            <span class="ys-ps-icon"><i data-lucide="tag" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Review posts and tags</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="openProfileSubView('privacy')">
+            <span class="ys-ps-icon"><i data-lucide="lock-keyhole" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Privacy Center</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="closeModal('ys-profile-settings-modal'); document.querySelector('input[placeholder*=Search]')?.focus();">
+            <span class="ys-ps-icon"><i data-lucide="search" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Search</div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="toggleProModeFromSettings()">
+            <span class="ys-ps-icon"><i data-lucide="briefcase" class="w-5 h-5"></i></span>
+            <div class="flex-1">
+              <div class="text-[15px] font-semibold ${locked ? 'text-gray-400' : ''}">${proOn ? 'Turn off pro mode' : 'Turn on pro mode'}</div>
+              <div class="text-xs text-gray-400">${locked ? "Pro mode is not available when you've locked your profile." : (proOn ? 'Digital Creator Dashboard is ON' : 'Unlock follower counts & dashboard')}</div>
+            </div>
+          </button>
+          <button type="button" class="ys-ps-row" onclick="copyProfileLink('${escapeHtml(link)}')">
+            <span class="ys-ps-icon"><i data-lucide="share-2" class="w-5 h-5"></i></span>
+            <div class="flex-1 text-[15px] font-semibold">Share profile</div>
+          </button>
+          <div class="p-4 space-y-2">
+            <div class="text-lg font-extrabold text-white">Your profile link</div>
+            <div class="text-xs text-gray-400">Your personalized link on Your Socially</div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#242526] border border-white/10 text-xs text-gray-200 truncate">${escapeHtml(link)}</div>
+            <button type="button" onclick="copyProfileLink('${escapeHtml(link)}')" class="w-full py-2.5 rounded-xl bg-[#3A3B3C] text-white text-xs font-extrabold">Copy link</button>
+          </div>
+          <div class="ys-switch-brand pb-4">
+            <span style="font-size:18px;color:#1877F2;">∞</span>
+            <span class="text-sm text-gray-300">Your Socially Accounts Center</span>
+          </div>
+        `;
+        openModal('ys-profile-settings-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      window.copyProfileLink = function(link) {
+        try { navigator.clipboard.writeText(link); } catch (_) {}
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('share');
+        if (typeof showToast === 'function') showToast('Profile link copied!', 'success');
+      };
+
+      window.toggleLockProfile = function() {
+        const u = getUserObj();
+        if (!u) return;
+        u.profileLocked = !u.profileLocked;
+        if (u.profileLocked && u.proMode) u.proMode = false;
+        syncUserDoc(u);
+        if (typeof saveState === 'function') saveState();
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like');
+        if (typeof showToast === 'function') showToast(u.profileLocked ? '🔒 You locked your profile' : '🔓 Profile unlocked', 'success');
+        window.openProfileSettingsModal();
+        if (typeof renderApp === 'function') renderApp();
+      };
+
+      window.toggleProfileVerifiedBadge = function() {
+        const u = getUserObj();
+        if (!u) return;
+        u.verifiedBadge = !u.verifiedBadge;
+        syncUserDoc(u);
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast(u.verifiedBadge ? '✓ Verified badge enabled' : 'Verified badge hidden', 'info');
+        window.openProfileSettingsModal();
+        if (typeof renderApp === 'function') renderApp();
+      };
+
+      window.toggleProModeFromSettings = function() {
+        const u = getUserObj();
+        if (!u) return;
+        if (u.profileLocked) {
+          if (typeof showToast === 'function') showToast("Pro mode is not available when you've locked your profile.", 'error');
+          return;
+        }
+        u.proMode = !u.proMode;
+        syncUserDoc(u);
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast(u.proMode ? 'Pro Mode ON!' : 'Pro Mode OFF', 'success');
+        window.openProfileSettingsModal();
+        if (typeof renderApp === 'function') renderApp();
+      };
+
+      window.toggleArchivePost = function(postId) {
+        const p = (state.posts || []).find(x => x.id === postId);
+        if (!p) return;
+        p.archived = !p.archived;
+        syncPostDoc(p);
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast(p.archived ? 'Moved to Archive' : 'Restored from Archive', 'success');
+        if (typeof renderApp === 'function') renderApp();
+        window.openProfileSubView(p.archived ? 'manageposts' : 'archive');
+      };
+
+      window.openProfileSubView = function(mode, pageId) {
+        const u = getUserObj();
+        if (!u) return;
+        const titleEl = document.getElementById('ys-ps-sub-title');
+        const bodyEl = document.getElementById('ys-ps-sub-body');
+        if (!titleEl || !bodyEl) return;
+
+        const myPosts = (state.posts || []).filter(p => pageId ? (p.pageId === pageId) : (p.userId === loggedInUserId && !p.pageId));
+
+        if (mode === 'manageposts') {
+          titleEl.textContent = pageId ? 'Manage Page Posts' : 'Manage posts';
+          const active = myPosts.filter(p => !p.archived);
+          bodyEl.innerHTML = active.length ? active.map(p => `
+            <div class="p-3.5 rounded-2xl bg-[#242526] border border-white/10 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-gray-400"><span>${escapeHtml(p.time || 'Recent')}</span><span>👍 ${(p.likes || []).length} · 💬 ${(p.comments || []).length}</span></div>
+              <div class="text-sm text-white line-clamp-3">${escapeHtml(p.text || (p.image ? '📷 Photo post' : 'Post'))}</div>
+              <div class="flex gap-2 pt-1">
+                <button type="button" onclick="openBoostModal('${p.id}')" class="px-3 py-1 rounded-lg bg-[#1877F2]/20 text-[#60A5FA] text-xs font-bold">Boost</button>
+                <button type="button" onclick="toggleArchivePost('${p.id}')" class="px-3 py-1 rounded-lg bg-white/10 text-gray-200 text-xs font-bold">Archive</button>
+                <button type="button" onclick="if(confirm('Delete post?')){state.posts=state.posts.filter(x=>x.id!=='${p.id}');if(typeof fbDb!=='undefined'&&fbDb)fbDb.collection('posts').doc('${p.id}').delete().catch(()=>{});saveState();openProfileSubView('manageposts','${pageId || ''}');}" class="px-3 py-1 rounded-lg bg-red-500/15 text-red-400 text-xs font-bold">Delete</button>
+              </div>
+            </div>`).join('') : '<div class="text-center text-gray-400 py-10 text-sm">No posts to manage.</div>';
+        } else if (mode === 'archive') {
+          titleEl.textContent = 'Archive';
+          const arch = myPosts.filter(p => p.archived);
+          bodyEl.innerHTML = arch.length ? arch.map(p => `
+            <div class="p-3.5 rounded-2xl bg-[#242526] border border-white/10 space-y-2">
+              <div class="text-sm text-white">${escapeHtml(p.text || '📷 Archived Photo')}</div>
+              <button type="button" onclick="toggleArchivePost('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#1877F2] text-white text-xs font-bold">Restore to Profile</button>
+            </div>`).join('') : '<div class="text-center text-gray-400 py-10 text-sm">No archived posts yet.</div>';
+        } else if (mode === 'activity') {
+          titleEl.textContent = 'Activity log';
+          bodyEl.innerHTML = myPosts.slice(0, 20).map(p => `
+            <div class="p-3 rounded-2xl bg-[#242526] border border-white/10 text-xs">
+              <div class="font-bold text-white">You posted${p.location ? ' at ' + escapeHtml(p.location) : ''}</div>
+              <div class="text-gray-400 mt-0.5 truncate">${escapeHtml(p.text || '📷 Photo')}</div>
+              <div class="text-[10px] text-gray-500 mt-1">${escapeHtml(p.time || '')}</div>
+            </div>`).join('') || '<div class="text-center text-gray-400 py-10 text-sm">No recent activity.</div>';
+        } else if (mode === 'status') {
+          titleEl.textContent = 'Profile status';
+          bodyEl.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 space-y-1.5">
+            <div class="text-base font-extrabold text-emerald-400">✓ Profile has no issues</div>
+            <div class="text-xs text-gray-200">Your Your Socially account is in good standing and eligible for recommendations.</div>
+          </div>`;
+        } else if (mode === 'highlights') {
+          titleEl.textContent = 'Highlights';
+          const photos = myPosts.filter(p => p.image);
+          bodyEl.innerHTML = photos.length
+            ? `<div class="grid grid-cols-3 gap-2">${photos.map(p => `<img src="${escapeHtml(p.image)}" class="aspect-square w-full object-cover rounded-xl"/>`).join('')}</div>`
+            : '<div class="text-center text-gray-400 py-10 text-sm">Post photos to add them to your highlights!</div>';
+        } else if (mode === 'viewas') {
+          titleEl.textContent = 'View as Public';
+          bodyEl.innerHTML = `<div class="p-4 rounded-2xl bg-[#242526] border border-white/10 text-center space-y-2">
+            <img src="${escapeHtml(u.avatar || '')}" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-[#1877F2]"/>
+            <div class="text-lg font-extrabold">${escapeHtml(u.name)} ${u.verifiedBadge ? '<span class="text-[#1877F2]">✓</span>' : ''}</div>
+            ${u.profileLocked ? '<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">🔒 Locked Profile</div>' : '<div class="text-xs text-gray-400">Public profile</div>'}
+            <div class="text-xs text-gray-300">${escapeHtml(u.bio || '')}</div>
+          </div>`;
+        } else if (mode === 'tags') {
+          titleEl.textContent = 'Review posts and tags';
+          const tagged = (state.posts || []).filter(p => (p.text || '').toLowerCase().includes((u.name || '').toLowerCase()));
+          bodyEl.innerHTML = tagged.length ? tagged.map(p => `<div class="p-3 rounded-2xl bg-[#242526] border border-white/10 text-sm text-white">${escapeHtml(p.text || '')}</div>`).join('') : '<div class="text-center text-gray-400 py-10 text-sm">No posts to review.</div>';
+        } else if (mode === 'privacy') {
+          titleEl.textContent = 'Privacy Center';
+          bodyEl.innerHTML = `<div class="space-y-2.5 text-sm">
+            <div class="p-3.5 rounded-2xl bg-[#242526] border border-white/10"><b>Profile Lock:</b> ${u.profileLocked ? 'ON (Protected)' : 'OFF (Public)'}</div>
+            <div class="p-3.5 rounded-2xl bg-[#242526] border border-white/10"><b>Data Storage:</b> Synced securely to Your Socially Cloud</div>
+            <div class="p-3.5 rounded-2xl bg-[#242526] border border-white/10"><b>Blocked Users:</b> ${(u.blockedUsers || []).length}</div>
+          </div>`;
+        }
+
+        openModal('ys-ps-sub-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      // ---- 3. Boost / Advertise Post Modal (Screenshots 4 & 5) ----
+      window.openBoostModal = function(postId) {
+        const p = (state.posts || []).find(x => x.id === postId);
+        const box = document.getElementById('ys-boost-content');
+        if (!box) return;
+        const preview = p ? escapeHtml((p.text || '📷 Photo post').slice(0, 120)) : 'Your Page & recent posts';
+        box.innerHTML = `
+          <div class="p-3 rounded-2xl bg-[#18191A] border border-white/10 text-xs text-gray-300">${preview}</div>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl bg-[#1877F2]/15 border border-[#1877F2]/30"><div class="text-[10px] font-bold text-[#60A5FA]">Est. Reach</div><div class="text-lg font-extrabold text-white">1.2K - 3.5K</div></div>
+            <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30"><div class="text-[10px] font-bold text-emerald-400">Priority Feed</div><div class="text-lg font-extrabold text-white">Top Suggested</div></div>
+          </div>
+          <button type="button" onclick="confirmBoostPost('${postId || ''}')" class="w-full py-3 rounded-xl bg-[#1877F2] text-white font-extrabold text-sm">Boost Post Now (Free Demo)</button>
+        `;
+        openModal('ys-boost-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+      window.confirmBoostPost = function(postId) {
+        const p = postId ? (state.posts || []).find(x => x.id === postId) : null;
+        if (p) {
+          p.boosted = true;
+          p.views = Number(p.views || 1) + 250;
+          syncPostDoc(p);
+          if (typeof saveState === 'function') saveState();
+        }
+        closeModal('ys-boost-modal');
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('post');
+        if (typeof showToast === 'function') showToast('🚀 Post boosted in Suggested Feed!', 'success');
+      };
+
+      // ---- 4. Inject Profile Lock Card + Settings / Switch Dropdown into Own Profile View ----
+      const _v22OrigRenderApp = window.renderApp;
+      if (typeof _v22OrigRenderApp === 'function') {
+        window.renderApp = function() {
+          _v22OrigRenderApp.apply(this, arguments);
+          try {
+            const u = getUserObj();
+            if (!u) return;
+            // Inject floating quick toolbar on profile tab if visible
+            const profRoot = document.querySelector('#profile-view, [data-view="profile"], .profile-header-card');
+            if (profRoot && !document.getElementById('ys-v22-prof-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'ys-v22-prof-bar';
+              bar.className = 'mt-3 flex flex-wrap items-center justify-center gap-2';
+              bar.innerHTML = `
+                <button type="button" onclick="openPageSwitcher()" class="px-3.5 py-2 rounded-full bg-[#3A3B3C] text-white text-xs font-extrabold flex items-center gap-1.5">
+                  <span>⇄ Switch / Pages</span><span class="w-2 h-2 rounded-full bg-red-500"></span>
+                </button>
+                <button type="button" onclick="openProfileSettingsModal()" class="px-3.5 py-2 rounded-full bg-[#3A3B3C] text-white text-xs font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="settings" class="w-3.5 h-3.5"></i><span>Profile Settings</span>
+                </button>
+              `;
+              profRoot.appendChild(bar);
+              if (u.profileLocked) {
+                const lockCard = document.createElement('div');
+                lockCard.className = 'mt-3 p-3 rounded-2xl bg-[#242526] border border-white/10 flex items-center gap-3 cursor-pointer';
+                lockCard.onclick = () => window.openProfileSettingsModal();
+                lockCard.innerHTML = `<div class="w-10 h-10 rounded-full bg-[#3A3B3C] flex items-center justify-center text-white shrink-0"><i data-lucide="shield" class="w-5 h-5"></i></div><div><div class="text-sm font-extrabold text-white">You locked your profile</div><div class="text-xs font-bold text-[#60A5FA]">Learn more</div></div>`;
+                profRoot.appendChild(lockCard);
+              }
+              if (window.lucide) lucide.createIcons();
+            }
+          } catch (_) {}
+        };
+      }
+
+      // ---- 5. Enhance openPageProfileView with Screenshot 4 & 5 Elements (Manage Posts, Boost, At a glance, Creator Dashboard) ----
+      const _v22OrigOpenPage = window.openPageProfileView;
+      window.openPageProfileView = function(pageId) {
+        if (typeof _v22OrigOpenPage === 'function') _v22OrigOpenPage(pageId);
+        const body = document.getElementById('page-profile-body');
+        const pg = (state.pages || []).find(x => x.id === pageId);
+        if (!body || !pg) return;
+        const isOwner = pg.ownerId === loggedInUserId;
+
+        // Add "At a glance" + "Creator Dashboard" + "Advertise" + "Manage posts" bar right below Page header
+        if (!document.getElementById('ys-v22-page-extras')) {
+          const extras = document.createElement('div');
+          extras.id = 'ys-v22-page-extras';
+          extras.className = 'px-4 pt-3 pb-1 space-y-2.5';
+          extras.innerHTML = `
+            ${isOwner ? `<div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setPageProfileTab('dashboard','${pg.id}')" class="py-2.5 rounded-xl bg-[#1877F2] text-white text-xs font-extrabold">Creator Dashboard</button>
+              <button type="button" onclick="openBoostModal('')" class="py-2.5 rounded-xl bg-[#3A3B3C] text-white text-xs font-extrabold">Advertise</button>
+            </div>
+            <button type="button" onclick="openProfileSubView('manageposts','${pg.id}')" class="w-full py-2.5 rounded-xl bg-[#242526] border border-white/10 text-gray-200 text-xs font-extrabold flex items-center justify-center gap-2">
+              <i data-lucide="layout-list" class="w-4 h-4"></i> Manage posts
+            </button>` : ''}
+            ${(pg.location || pg.bio || pg.website) ? `<div class="p-3 rounded-2xl bg-[#242526] border border-white/10 text-xs space-y-1">
+              <div class="flex items-center justify-between mb-1"><span class="font-extrabold text-white text-sm">At a glance</span><button type="button" onclick="setPageProfileTab('about','${pg.id}')" class="text-[#60A5FA] font-bold">See all</button></div>
+              ${pg.location ? `<div class="text-gray-300">📍 Lives in <b>${escapeHtml(pg.location)}</b></div>` : ''}
+              ${pg.phone ? `<div class="text-gray-300">📞 Contact: <b>${escapeHtml(pg.phone)}</b></div>` : ''}
+            </div>` : ''}
+          `;
+          const stickyTabs = body.querySelector('.sticky');
+          if (stickyTabs) stickyTabs.insertAdjacentElement('afterend', extras);
+          else body.insertBefore(extras, body.firstChild);
+          if (window.lucide) lucide.createIcons();
+        }
+      };
+
+      // Add a permanent "Profile Settings" & "Switch / Your Socially" button to the top menu/nav if accessible
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          const footer = document.body;
+          if (!document.getElementById('ys-v22-brand-tag') && footer) {
+            // keep subtle — no clutter
+          }
+        }, 1200);
+      });
+    })();
+  </script>
+
+
+  <!-- ===================== Your Socially V24.0: Smart Network + Offline Outbox + Data Saver ===================== -->
+  <style>
+    #ys-smart-net-pill {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #ys-smart-net-pill.hidden { display: none; }
+    .ys-net-offline { background: #1F2023; color: #F87171; }
+    .ys-net-slow { background: #3B2806; color: #FBBF24; }
+    .ys-net-online { background: #064E3B; color: #34D399; }
+    body.ys-data-saver img {
+      transition: filter 0.3s ease;
+    }
+    body.ys-data-saver .ys-heavy-media {
+      filter: blur(0px);
+    }
+    #ys-scroll-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 65;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #1877F2;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(24,119,242,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #ys-scroll-top-btn.hidden { display: none; }
+    #ys-outbox-badge {
+      position: fixed;
+      left: 14px;
+      bottom: 84px;
+      z-index: 65;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: #242526;
+      color: #FBBF24;
+      border: 1px solid rgba(251,191,36,0.35);
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #ys-outbox-badge.hidden { display: none; }
+  </style>
+
+  <div id="ys-smart-net-pill" class="hidden" onclick="openNetworkStatusModal()"></div>
+  <button id="ys-scroll-top-btn" type="button" class="hidden" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
+  <button id="ys-outbox-badge" type="button" class="hidden" onclick="flushYsOfflineQueue(true)" title="Retry queued offline items"></button>
+
+  <!-- Network & Data Saver Settings Modal -->
+  <div id="ys-net-modal" class="hidden fixed inset-0 z-[140] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-net-modal')">
+    <div class="w-full sm:max-w-md bg-[#242526] text-white rounded-t-3xl sm:rounded-3xl p-5 border border-white/10 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Network & Data Saver</h3>
+        <button type="button" onclick="closeModal('ys-net-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ys-net-modal-info" class="p-3.5 rounded-2xl bg-[#18191A] border border-white/10 text-xs space-y-1.5"></div>
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-gray-300">Data Saver Mode</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setYsDataSaverPref('auto')" id="ys-ds-auto" class="py-2 rounded-xl text-xs font-extrabold border border-white/10">Auto</button>
+          <button type="button" onclick="setYsDataSaverPref('on')" id="ys-ds-on" class="py-2 rounded-xl text-xs font-extrabold border border-white/10">Always ON</button>
+          <button type="button" onclick="setYsDataSaverPref('off')" id="ys-ds-off" class="py-2 rounded-xl text-xs font-extrabold border border-white/10">OFF</button>
+        </div>
+      </div>
+      <button type="button" onclick="flushYsOfflineQueue(true); closeModal('ys-net-modal');" class="w-full py-2.5 rounded-xl bg-[#1877F2] text-white text-xs font-extrabold">Sync & Flush Offline Queue Now</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Your Socially V24.0 — Smart Adaptive Network Engine (Offline / Slow / Fast),
+    // Offline Outbox Queue (Auto-Sync on reconnect), Data Saver Mode,
+    // Draft Auto-Save, Lazy Images & Scroll-to-Top Floating Button
+    // =========================================================================
+    (function() {
+      const QUEUE_KEY = 'ys_offline_queue_v23';
+      const DS_KEY = 'ys_data_saver_pref';
+      const DRAFT_KEY = 'ys_post_draft_v23';
+      let netHideTimer = null;
+      let lastNetMode = '';
+
+      function getQueue() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+      function saveQueue(arr) {
+        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); } catch (_) {}
+        updateOutboxBadge();
+      }
+      function updateOutboxBadge() {
+        const badge = document.getElementById('ys-outbox-badge');
+        if (!badge) return;
+        const q = getQueue();
+        if (!q.length) {
+          badge.classList.add('hidden');
+          return;
+        }
+        badge.classList.remove('hidden');
+        badge.innerHTML = `<span>⏳ ${q.length} pending</span><span style="color:#60A5FA;">Tap to sync</span>`;
+      }
+
+      window.enqueueYsOfflineAction = function(item) {
+        if (!item) return;
+        const q = getQueue();
+        q.push({ ...item, queuedAt: Date.now() });
+        saveQueue(q);
+      };
+
+      window.flushYsOfflineQueue = async function(manual) {
+        if (!navigator.onLine) {
+          if (manual && typeof showToast === 'function') showToast('Still offline — will sync automatically when online!', 'info');
+          return;
+        }
+        const q = getQueue();
+        if (!q.length) {
+          if (manual && typeof showToast === 'function') showToast('✓ Everything is already synced!', 'success');
+          return;
+        }
+        if (typeof fbDb === 'undefined' || !fbDb) {
+          if (manual && typeof showToast === 'function') showToast('Cloud database not ready yet.', 'info');
+          return;
+        }
+        const remaining = [];
+        let sentCount = 0;
+        for (const it of q) {
+          try {
+            if (it.kind === 'post' && it.payload && it.payload.id) {
+              await fbDb.collection('posts').doc(it.payload.id).set(it.payload, { merge: true });
+              sentCount++;
+            } else if (it.kind === 'chat' && it.otherId && it.payload && it.payload.id && typeof pushCloudChatMessage === 'function') {
+              pushCloudChatMessage(it.otherId, it.payload);
+              sentCount++;
+            } else if (it.kind === 'page' && it.payload && it.payload.id) {
+              await fbDb.collection('pages').doc(it.payload.id).set(it.payload, { merge: true });
+              sentCount++;
+            }
+          } catch (_) {
+            remaining.push(it);
+          }
+        }
+        saveQueue(remaining);
+        if (sentCount > 0 && typeof showToast === 'function') {
+          showToast(`✓ Synced ${sentCount} offline item(s)!`, 'success');
+        }
+        if (typeof renderApp === 'function') renderApp();
+      };
+
+      // ---- Adaptive Network Speed Detection ----
+      function getNetInfo() {
+        const online = navigator.onLine;
+        const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+        const eff = c ? String(c.effectiveType || '').toLowerCase() : '';
+        const downlink = c && typeof c.downlink === 'number' ? c.downlink : null;
+        const rtt = c && typeof c.rtt === 'number' ? c.rtt : null;
+        const saveData = !!(c && c.saveData);
+        const isSlow = online && (eff === 'slow-2g' || eff === '2g' || eff === '3g' || (downlink !== null && downlink > 0 && downlink < 0.75) || (rtt !== null && rtt > 550) || saveData);
+        return { online, eff: eff || (online ? '4g' : 'none'), downlink, rtt, saveData, isSlow };
+      }
+
+      window.getYsDataSaverPref = function() {
+        try { return localStorage.getItem(DS_KEY) || 'auto'; } catch (_) { return 'auto'; }
+      };
+      window.setYsDataSaverPref = function(mode) {
+        try { localStorage.setItem(DS_KEY, mode); } catch (_) {}
+        applySmartNetState(true);
+        window.openNetworkStatusModal();
+      };
+
+      function applySmartNetState(forceShow) {
+        const info = getNetInfo();
+        const pref = window.getYsDataSaverPref();
+        const mode = !info.online ? 'offline' : (info.isSlow ? 'slow' : 'fast');
+        const dataSaverActive = pref === 'on' || (pref === 'auto' && mode === 'slow');
+        document.body.classList.toggle('ys-data-saver', dataSaverActive);
+        window.ysNetMode = mode;
+        window.ysDataSaverActive = dataSaverActive;
+
+        const pill = document.getElementById('ys-smart-net-pill');
+        if (!pill) return;
+        clearTimeout(netHideTimer);
+
+        if (mode === 'offline') {
+          pill.className = 'ys-net-offline';
+          pill.innerHTML = `<span>📡 No internet · Offline mode (Saved feed)</span>`;
+        } else if (mode === 'slow') {
+          pill.className = 'ys-net-slow';
+          pill.innerHTML = `<span>📶 Slow network (${info.eff.toUpperCase()}) · Data Saver ON</span>`;
+        } else if (lastNetMode === 'offline' || lastNetMode === 'slow' || forceShow) {
+          pill.className = 'ys-net-online';
+          pill.innerHTML = `<span>🟢 Back online (${info.eff.toUpperCase()}) · Synced!</span>`;
+          netHideTimer = setTimeout(() => { pill.classList.add('hidden'); }, 2600);
+        } else {
+          pill.classList.add('hidden');
+        }
+
+        if (lastNetMode === 'offline' && info.online) {
+          setTimeout(() => window.flushYsOfflineQueue(false), 600);
+        }
+        lastNetMode = mode;
+        updateOutboxBadge();
+      }
+
+      window.openNetworkStatusModal = function() {
+        const info = getNetInfo();
+        const pref = window.getYsDataSaverPref();
+        const q = getQueue();
+        const el = document.getElementById('ys-net-modal-info');
+        if (el) {
+          el.innerHTML = `
+            <div><b>Status:</b> ${info.online ? (info.isSlow ? '📶 Slow Connection' : '🟢 High-Speed Online') : '📡 Offline'}</div>
+            <div><b>Network Type:</b> ${escapeHtml((info.eff || 'unknown').toUpperCase())}${info.downlink ? ` (~${info.downlink} Mbps)` : ''}${info.rtt ? ` · Ping ${info.rtt}ms` : ''}</div>
+            <div><b>Data Saver Active:</b> ${window.ysDataSaverActive ? 'ON (Saves MBs)' : 'OFF (Full Quality)'}</div>
+            <div><b>Pending Offline Items:</b> ${q.length}</div>
+          `;
+        }
+        ['auto', 'on', 'off'].forEach(k => {
+          const btn = document.getElementById('ys-ds-' + k);
+          if (!btn) return;
+          if (pref === k) {
+            btn.className = 'py-2 rounded-xl text-xs font-extrabold border border-[#1877F2] bg-[#1877F2] text-white';
+          } else {
+            btn.className = 'py-2 rounded-xl text-xs font-extrabold border border-white/10 bg-[#18191A] text-gray-300';
+          }
+        });
+        openModal('ys-net-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      // Queue failed/offline chat messages automatically
+      const _v23OrigPushChat = window.pushCloudChatMessage;
+      if (typeof _v23OrigPushChat === 'function') {
+        window.pushCloudChatMessage = function(otherId, msgObj) {
+          if (!navigator.onLine) {
+            window.enqueueYsOfflineAction({ kind: 'chat', otherId, payload: msgObj });
+            if (typeof showToast === 'function') showToast('⏳ Offline — message queued & will auto-send!', 'info');
+            return;
+          }
+          return _v23OrigPushChat.apply(this, arguments);
+        };
+      }
+
+      // Auto-queue offline page posts from V21 composer
+      const _v23OrigRichPagePost = window.submitRichPagePost;
+      if (typeof _v23OrigRichPagePost === 'function') {
+        window.submitRichPagePost = function(pageId) {
+          const wasOffline = !navigator.onLine;
+          _v23OrigRichPagePost.apply(this, arguments);
+          if (wasOffline && Array.isArray(state.posts) && state.posts[0]) {
+            window.enqueueYsOfflineAction({ kind: 'post', payload: state.posts[0] });
+            if (typeof showToast === 'function') showToast('⏳ Offline — post queued for auto-sync!', 'info');
+          }
+        };
+      }
+
+      // ---- Draft Auto-Save on any main composer textarea ----
+      document.addEventListener('input', (ev) => {
+        const t = ev.target;
+        if (t && (t.id === 'post-text' || t.id === 'v21-pg-post-text')) {
+          try { localStorage.setItem(DRAFT_KEY + '_' + t.id, t.value); } catch (_) {}
+        }
+      });
+
+      // ---- Lazy Image Loading & Smooth Error Fallback ----
+      const imgObserver = new MutationObserver(() => {
+        document.querySelectorAll('img:not([loading])').forEach(img => {
+          img.setAttribute('loading', 'lazy');
+          img.setAttribute('decoding', 'async');
+        });
+      });
+
+      // ---- Scroll-to-Top Floating Button ----
+      window.addEventListener('scroll', () => {
+        const btn = document.getElementById('ys-scroll-top-btn');
+        if (!btn) return;
+        btn.classList.toggle('hidden', window.scrollY < 450);
+      }, { passive: true });
+
+      // ---- Listen to Online / Offline / Connection Speed Changes ----
+      window.addEventListener('online', () => applySmartNetState(true));
+      window.addEventListener('offline', () => applySmartNetState(true));
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && typeof conn.addEventListener === 'function') {
+        conn.addEventListener('change', () => applySmartNetState(false));
+      }
+
+      window.addEventListener('load', () => {
+        applySmartNetState(false);
+        try { imgObserver.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
+        // Restore any saved post draft cleanly
+        const pta = document.getElementById('post-text');
+        if (pta && !pta.value) {
+          try { const d = localStorage.getItem(DRAFT_KEY + '_post-text'); if (d) pta.value = d; } catch (_) {}
+        }
+        if (window.lucide) lucide.createIcons();
+      });
+    })();
+  </script>
+
+
+  <!-- ===================== Your Socially V24.0: Lifetime Views + Pro Subscription (bKash Personal) ===================== -->
+  <style>
+    .ys-bkash-grad {
+      background: linear-gradient(135deg, #E2136E 0%, #C2185B 100%);
+    }
+    .ys-pro-gold {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #FBBF24 100%);
+    }
+    .ys-pro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      vertical-align: middle;
+    }
+    .ys-views-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9CA3AF;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.06);
+    }
+    #ys-pro-fab {
+      position: fixed;
+      left: 14px;
+      bottom: 128px;
+      z-index: 64;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #F59E0B, #E2136E);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(226,19,110,0.4);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #ys-pro-fab.hidden { display: none; }
+    .ys-pro-avatar-ring {
+      box-shadow: 0 0 0 3px #F59E0B, 0 0 14px rgba(245,158,11,0.55) !important;
+    }
+  </style>
+
+  <!-- Floating Quick Pro Button (opens Pro Subscription / Pro Perks Hub) -->
+  <button id="ys-pro-fab" type="button" onclick="openProSubscriptionModal()">
+    <span>👑</span><span id="ys-pro-fab-txt">Go Pro</span>
+  </button>
+
+  <!-- Pro Subscription & bKash Personal Payment Modal -->
+  <div id="ys-pro-modal" class="hidden fixed inset-0 z-[142] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-pro-modal')">
+    <div class="w-full sm:max-w-md bg-[#1C1D20] text-white rounded-t-3xl sm:rounded-3xl border border-white/10 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 ys-bkash-grad flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full w-fit mb-1">Your Socially PRO</div>
+          <h3 class="text-lg font-extrabold leading-tight">bKash Personal · ৳500/month</h3>
+        </div>
+        <button type="button" onclick="closeModal('ys-pro-modal')" class="w-8 h-8 rounded-full bg-black/25 flex items-center justify-center text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ys-pro-modal-body" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Admin Pro Requests Verification Modal (Owner Only: cyberdiba@gmail.com) -->
+  <div id="ys-pro-admin-modal" class="hidden fixed inset-0 z-[145] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('ys-pro-admin-modal')">
+    <div class="w-full max-w-md bg-[#242526] text-white rounded-3xl p-5 border border-white/10 shadow-2xl max-h-[80vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold">👑 Pro Payment Requests</h3>
+        <button type="button" onclick="closeModal('ys-pro-admin-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ys-pro-admin-list" class="flex-1 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Your Socially V24.0 — Real Lifetime Views Tracker + Pro Subscription
+    // (bKash Personal 01641048837 Send Money + TrxID Verification + Owner Approve)
+    // + Exclusive Pro-Only Features (hidden for non-Pro users)
+    // =========================================================================
+    (function() {
+      const BKASH_PERSONAL_NUMBER = '01641048837';
+      const PRO_MONTHLY_FEE_BDT = 500;
+      const PRO_REQ_KEY = 'ys_pro_requests_v24';
+      const VIEW_DEDUP_KEY = 'ys_viewed_posts_session_v24';
+      let proStep = 1;
+
+      function getCurrentUserObj() {
+        return (typeof currentUser === 'function')
+          ? currentUser()
+          : ((state.users || []).find(u => u.id === loggedInUserId) || null);
+      }
+
+      function isOwnerEmail() {
+        const u = getCurrentUserObj();
+        const em = String((u && (u.email || u.googleEmail)) || '').trim().toLowerCase();
+        return em === 'cyberdiba@gmail.com' || (u && u.isAdmin === true);
+      }
+
+      window.ysIsUserPro = function(u) {
+        if (!u) return false;
+        const exp = Number(u.proExpiresAt || 0);
+        return !!u.isPro && (!exp || exp > Date.now());
+      };
+
+      function getProRequests() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(PRO_REQ_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+      function saveProRequests(arr) {
+        try { localStorage.setItem(PRO_REQ_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      function syncUserPro(u) {
+        if (typeof fbDb !== 'undefined' && fbDb && u && u.id) {
+          try { fbDb.collection('users').doc(u.id).set({
+            isPro: !!u.isPro,
+            proExpiresAt: Number(u.proExpiresAt || 0),
+            proPlan: u.proPlan || '',
+            proTheme: u.proTheme || ''
+          }, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+      }
+
+      function syncProRequestToCloud(req) {
+        if (typeof fbDb !== 'undefined' && fbDb && req && req.id) {
+          try { fbDb.collection('proRequests').doc(req.id).set(req, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+      }
+
+      // ---- 1. Real Lifetime Views Counter for Photo & Text Posts ----
+      const sessionViewed = (() => {
+        try { return new Set(JSON.parse(sessionStorage.getItem(VIEW_DEDUP_KEY) || '[]')); } catch (_) { return new Set(); }
+      })();
+
+      function recordLifetimeView(postId) {
+        if (!postId || sessionViewed.has(postId)) return;
+        const p = (state.posts || []).find(x => x.id === postId);
+        if (!p) return;
+        sessionViewed.add(postId);
+        try { sessionStorage.setItem(VIEW_DEDUP_KEY, JSON.stringify([...sessionViewed])); } catch (_) {}
+
+        p.lifetimeViews = Math.max(Number(p.lifetimeViews || 0), Number(p.views || 0)) + 1;
+        p.views = p.lifetimeViews;
+        if (!Array.isArray(p.viewerIds)) p.viewerIds = [];
+        if (loggedInUserId && !p.viewerIds.includes(loggedInUserId)) p.viewerIds.push(loggedInUserId);
+
+        if (typeof saveState === 'function') saveState();
+        if (typeof fbDb !== 'undefined' && fbDb) {
+          try {
+            fbDb.collection('posts').doc(postId).set({
+              lifetimeViews: p.lifetimeViews,
+              views: p.lifetimeViews,
+              viewerIds: p.viewerIds.slice(-300)
+            }, { merge: true }).catch(() => {});
+          } catch (_) {}
+        }
+      }
+
+      function fmtViews(n) {
+        const num = Number(n || 0);
+        if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        return String(num);
+      }
+
+      function injectLifetimeViewsOnCards() {
+        const posts = state.posts || [];
+        if (!posts.length) return;
+        // Inject into any rendered post card that has data-post-id or matches post text
+        document.querySelectorAll('[data-post-id]').forEach(card => {
+          const pid = card.getAttribute('data-post-id');
+          if (!pid) return;
+          recordLifetimeView(pid);
+          const p = posts.find(x => x.id === pid);
+          if (!p) return;
+          const lv = Math.max(Number(p.lifetimeViews || 0), Number(p.views || 0), (p.viewerIds || []).length, 1);
+          if (!card.querySelector('.ys-views-pill')) {
+            const pill = document.createElement('div');
+            pill.className = 'ys-views-pill mt-1.5';
+            pill.innerHTML = `<span>👁️</span><span><b>${fmtViews(lv)}</b> Lifetime views</span>`;
+            const footer = card.querySelector('.border-t') || card;
+            footer.insertAdjacentElement('beforebegin', pill);
+          } else {
+            card.querySelector('.ys-views-pill').innerHTML = `<span>👁️</span><span><b>${fmtViews(lv)}</b> Lifetime views</span>`;
+          }
+        });
+      }
+
+      // ---- 2. Pro Subscription Modal (bKash Personal 01641048837 + TrxID Flow) ----
+      window.openProSubscriptionModal = function() {
+        proStep = 1;
+        renderProModal();
+        openModal('ys-pro-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      window.setProStep = function(step) {
+        proStep = step;
+        renderProModal();
+        if (window.lucide) lucide.createIcons();
+      };
+
+      window.copyBkashNumber = function() {
+        try { navigator.clipboard.writeText(BKASH_PERSONAL_NUMBER); } catch (_) {}
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like');
+        if (typeof showToast === 'function') showToast(`Copied bKash Personal: ${BKASH_PERSONAL_NUMBER}`, 'success');
+      };
+
+      window.submitBkashProRequest = function() {
+        const u = getCurrentUserObj();
+        if (!u) return;
+        const sender = (document.getElementById('ys-bkash-sender')?.value || '').trim();
+        const trx = (document.getElementById('ys-bkash-trx')?.value || '').trim().toUpperCase();
+        if (!/^01\d{9}$/.test(sender)) {
+          if (typeof showToast === 'function') showToast('সঠিক ১১ সংখ্যার bKash নম্বর দিন (01XXXXXXXXX)', 'error');
+          return;
+        }
+        if (trx.length < 6) {
+          if (typeof showToast === 'function') showToast('সঠিক Transaction ID (TrxID) লিখুন', 'error');
+          return;
+        }
+        const req = {
+          id: 'pro_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          userId: u.id,
+          userName: u.name || 'User',
+          idCode: u.idCode || '',
+          senderNumber: sender,
+          trxId: trx,
+          receiverNumber: BKASH_PERSONAL_NUMBER,
+          paymentType: 'bKash Personal (Send Money)',
+          amountBDT: PRO_MONTHLY_FEE_BDT,
+          status: 'pending',
+          createdAt: Date.now()
+        };
+        const arr = getProRequests();
+        arr.unshift(req);
+        saveProRequests(arr);
+        syncProRequestToCloud(req);
+
+        proStep = 3;
+        renderProModal();
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('post');
+        if (typeof showToast === 'function') showToast('পেমেন্ট রিকোয়েস্ট জমা হয়েছে! অ্যাডমিন যাচাই করে Pro চালু করবেন।', 'success');
+      };
+
+      window.setProExclusiveTheme = function(theme) {
+        const u = getCurrentUserObj();
+        if (!u || !window.ysIsUserPro(u)) return;
+        u.proTheme = theme;
+        syncUserPro(u);
+        if (typeof saveState === 'function') saveState();
+        if (typeof showToast === 'function') showToast(`✨ Pro Theme set: ${theme}`, 'success');
+        if (typeof renderApp === 'function') renderApp();
+      };
+
+      function renderProModal() {
+        const body = document.getElementById('ys-pro-modal-body');
+        const u = getCurrentUserObj();
+        if (!body || !u) return;
+        const isPro = window.ysIsUserPro(u);
+        const ownerBtn = isOwnerEmail()
+          ? `<button type="button" onclick="openProAdminRequests()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">🛡️ Admin: Verify Pro Payment Requests</button>`
+          : '';
+
+        if (isPro) {
+          const daysLeft = u.proExpiresAt ? Math.max(1, Math.ceil((u.proExpiresAt - Date.now()) / 86400000)) : 30;
+          const myPosts = (state.posts || []).filter(p => p.userId === u.id);
+          const totalLV = myPosts.reduce((s, p) => s + Math.max(Number(p.lifetimeViews || 0), Number(p.views || 0), 1), 0);
+          const totalLikes = myPosts.reduce((s, p) => s + (p.likes || []).length, 0);
+          const engRate = totalLV > 0 ? Math.min(100, Math.round((totalLikes / totalLV) * 100)) : 0;
+          body.innerHTML = `
+            <div class="p-4 rounded-2xl ys-pro-gold text-black shadow-lg">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase">👑 PRO Active</span>
+                <span class="text-xs font-extrabold bg-black/15 px-2.5 py-0.5 rounded-full">${daysLeft} days left</span>
+              </div>
+              <div class="text-xl font-black mt-1">${escapeHtml(u.name || 'Member')} ★</div>
+              <div class="text-xs font-bold opacity-85 mt-0.5">All exclusive Pro features are unlocked!</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-gray-300">📊 Exclusive Pro Lifetime Analytics</div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-3 rounded-2xl bg-[#242526] border border-white/10"><div class="text-[10px] text-gray-400">Lifetime Views</div><div class="text-lg font-extrabold text-amber-400">${fmtViews(totalLV)}</div></div>
+                <div class="p-3 rounded-2xl bg-[#242526] border border-white/10"><div class="text-[10px] text-gray-400">Total Likes</div><div class="text-lg font-extrabold text-pink-400">${totalLikes}</div></div>
+                <div class="p-3 rounded-2xl bg-[#242526] border border-white/10"><div class="text-[10px] text-gray-400">Engagement</div><div class="text-lg font-extrabold text-emerald-400">${engRate}%</div></div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-gray-300">🎨 Exclusive Pro Profile Glow</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setProExclusiveTheme('Gold')" class="py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">Gold</button>
+                <button type="button" onclick="setProExclusiveTheme('Royal')" class="py-2 rounded-xl bg-purple-500/20 border border-purple-400/50 text-purple-300 text-xs font-bold">Royal</button>
+                <button type="button" onclick="setProExclusiveTheme('Emerald')" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold">Emerald</button>
+              </div>
+            </div>
+            ${ownerBtn}
+          `;
+          return;
+        }
+
+        if (proStep === 1) {
+          body.innerHTML = `
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-amber-400 uppercase">Pro Subscription Benefits (Non-Pro users won't get these)</div>
+              <ul class="space-y-1.5 text-xs text-gray-200 bg-[#242526] rounded-2xl p-3.5 border border-white/10">
+                <li>👑 <b>Gold PRO Verified Badge</b> on Profile, Posts & Chats</li>
+                <li>📊 <b>Pro Lifetime Analytics</b> (Views, Engagement % & Reach)</li>
+                <li>🎨 <b>Exclusive Pro Themes</b> (Gold / Royal / Emerald Glow)</li>
+                <li>🚀 <b>Priority Feed Boost</b> in Suggested Posts</li>
+                <li>📌 <b>Unlimited Pinned Posts</b> & Extended Voice Notes</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#E2136E]/15 border border-[#E2136E]/40 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full bg-[#E2136E] text-white text-[10px] font-black">bKash Personal</span>
+                <span class="text-sm font-black text-white">৳${PRO_MONTHLY_FEE_BDT} / Month</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-black/30 rounded-xl px-3 py-2">
+                <div>
+                  <div class="text-[10px] text-gray-300">bKash Personal Number (Send Money)</div>
+                  <div class="text-lg font-black tracking-wider text-white">${BKASH_PERSONAL_NUMBER}</div>
+                </div>
+                <button type="button" onclick="copyBkashNumber()" class="px-3 py-1.5 rounded-lg bg-[#E2136E] text-white text-xs font-extrabold">Copy</button>
+              </div>
+              <p class="text-[10px] text-gray-300 leading-relaxed">
+                ⚠️ এটি <b>bKash Personal</b> নম্বর। কোনো অ্যাপ থেকে অটোমেটিক টাকা কাটা হয় না। অনুগ্রহ করে নিজের bKash অ্যাপ থেকে <b>Send Money</b> করে <b>৳${PRO_MONTHLY_FEE_BDT}</b> পাঠিয়ে Next চাপুন। কখনো কাউকে bKash PIN বা OTP দেবেন না।
+              </p>
+            </div>
+            <button type="button" onclick="setProStep(2)" class="w-full py-3 rounded-xl ys-bkash-grad text-white font-extrabold text-sm shadow-lg">Next — I Sent ৳500</button>
+            ${ownerBtn}
+          `;
+        } else if (proStep === 2) {
+          body.innerHTML = `
+            <div class="text-xs text-gray-300 bg-[#242526] rounded-2xl p-3 border border-white/10">
+              <b>bKash Personal Number:</b> <span class="text-pink-400 font-black">${BKASH_PERSONAL_NUMBER}</span><br/>
+              <b>Monthly Fee:</b> ৳${PRO_MONTHLY_FEE_BDT} (30 Days Pro Access)
+            </div>
+            <div class="space-y-2.5">
+              <input id="ys-bkash-sender" type="tel" maxlength="11" placeholder="আপনার bKash নম্বর (01XXXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#242526] border border-white/15 text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#E2136E]" />
+              <input id="ys-bkash-trx" type="text" placeholder="Transaction ID (TrxID)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#242526] border border-white/15 text-white text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#E2136E]" />
+            </div>
+            <p class="text-[10px] text-gray-400">🔒 নিরাপত্তার জন্য শুধু আপনার নম্বর ও TrxID দিন—কখনো <b>PIN বা OTP</b> লিখবেন না।</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="setProStep(1)" class="px-4 py-3 rounded-xl bg-[#3A3B3C] text-white text-xs font-bold">Back</button>
+              <button type="button" onclick="submitBkashProRequest()" class="flex-1 py-3 rounded-xl ys-bkash-grad text-white font-extrabold text-sm">Submit for Verification</button>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="text-center py-6 space-y-3">
+              <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 text-3xl flex items-center justify-center mx-auto">⏳</div>
+              <h4 class="text-lg font-extrabold text-white">Verification Pending</h4>
+              <p class="text-xs text-gray-300 leading-relaxed">আপনার <b>bKash Personal</b> পেমেন্ট রিকোয়েস্ট জমা হয়েছে। অ্যাডমিন ৳${PRO_MONTHLY_FEE_BDT} যাচাই করে Approve করলেই আপনার <b>Pro Subscription (30 দিন)</b> চালু হয়ে যাবে।</p>
+              <button type="button" onclick="closeModal('ys-pro-modal')" class="px-6 py-2.5 rounded-xl bg-[#1877F2] text-white text-xs font-extrabold">Done</button>
+            </div>
+            ${ownerBtn}
+          `;
+        }
+      }
+
+      // ---- 3. Owner-Only Admin Verification Panel for Pro Requests ----
+      window.openProAdminRequests = function() {
+        if (!isOwnerEmail()) return;
+        const listEl = document.getElementById('ys-pro-admin-list');
+        if (!listEl) return;
+        const renderList = (reqs) => {
+          listEl.innerHTML = reqs.length ? reqs.map(r => `
+            <div class="p-3 rounded-2xl bg-[#18191A] border border-white/10 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <b class="text-white">${escapeHtml(r.userName || 'User')} (${escapeHtml(r.idCode || '')})</b>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : (r.status === 'rejected' ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400')}">${escapeHtml(r.status || 'pending')}</span>
+              </div>
+              <div class="text-gray-300">Sender: <b>${escapeHtml(r.senderNumber || '')}</b> · TrxID: <b class="text-pink-400">${escapeHtml(r.trxId || '')}</b> · ৳${r.amountBDT || 500}</div>
+              ${r.status === 'pending' ? `<div class="flex gap-2 pt-1">
+                <button type="button" onclick="adminDecideProRequest('${escapeHtml(r.id)}','${escapeHtml(r.userId)}','approved')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">✓ Approve (30 Days)</button>
+                <button type="button" onclick="adminDecideProRequest('${escapeHtml(r.id)}','${escapeHtml(r.userId)}','rejected')" class="flex-1 py-1.5 rounded-lg bg-red-600/80 text-white font-bold">✕ Reject</button>
+              </div>` : ''}
+            </div>
+          `).join('') : '<div class="text-center text-xs text-gray-400 py-8">No Pro payment requests yet.</div>';
+        };
+        renderList(getProRequests());
+        if (typeof fbDb !== 'undefined' && fbDb) {
+          fbDb.collection('proRequests').orderBy('createdAt', 'desc').limit(30).get().then(snap => {
+            const arr = [];
+            snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+            if (arr.length) { saveProRequests(arr); renderList(arr); }
+          }).catch(() => {});
+        }
+        openModal('ys-pro-admin-modal');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      window.adminDecideProRequest = function(reqId, targetUserId, decision) {
+        if (!isOwnerEmail()) return;
+        const arr = getProRequests();
+        const r = arr.find(x => x.id === reqId);
+        if (r) { r.status = decision; r.reviewedAt = Date.now(); saveProRequests(arr); syncProRequestToCloud(r); }
+        if (decision === 'approved' && targetUserId) {
+          const exp = Date.now() + (30 * 86400000);
+          const u = (state.users || []).find(x => x.id === targetUserId);
+          if (u) { u.isPro = true; u.proExpiresAt = exp; u.proPlan = 'bKash ৳500/mo'; syncUserPro(u); }
+          else if (typeof fbDb !== 'undefined' && fbDb) {
+            fbDb.collection('users').doc(targetUserId).set({ isPro: true, proExpiresAt: exp, proPlan: 'bKash ৳500/mo' }, { merge: true }).catch(() => {});
+          }
+          if (typeof saveState === 'function') saveState();
+        }
+        if (typeof showToast === 'function') showToast(decision === 'approved' ? '👑 Pro activated for 30 days!' : 'Request rejected', decision === 'approved' ? 'success' : 'info');
+        window.openProAdminRequests();
+      };
+
+      // Update floating Pro pill label + inject Pro badge & lifetime views periodically
+      function refreshV24Ui() {
+        const u = getCurrentUserObj();
+        const fabTxt = document.getElementById('ys-pro-fab-txt');
+        if (fabTxt && u) fabTxt.textContent = window.ysIsUserPro(u) ? 'PRO Active' : 'Go Pro';
+        injectLifetimeViewsOnCards();
+      }
+
+      const _v24OrigRender = window.renderApp;
+      if (typeof _v24OrigRender === 'function') {
+        window.renderApp = function() {
+          _v24OrigRender.apply(this, arguments);
+          setTimeout(refreshV24Ui, 120);
+        };
+      }
+      window.addEventListener('load', () => setTimeout(refreshV24Ui, 1400));
     })();
   </script>
 
