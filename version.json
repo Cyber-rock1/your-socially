@@ -1,9 +1,9 @@
 {
-  "version": "v13.1",
+  "version": "v14.1",
   "forceUpdate": true,
-  "sizeBytes": 485408,
-  "sizeKB": 474,
-  "sizeLabel": "474 KB",
-  "title": "Video Upload Fix + Live % Progress Bar!",
-  "notes": "Videos now stay permanently in the app (IndexedDB + free Firestore chunk sync) with a real-time % and MB/MB upload progress bar."
+  "sizeBytes": 515155,
+  "sizeKB": 503,
+  "sizeLabel": "503 KB",
+  "title": "Live Camera Flip + Timer + Post to Profile & Edit Privacy!",
+  "notes": "Live now opens front camera with Back/Front switch & live timer, prompts to Post recorded Live video to Profile on End, and lets you Edit post caption/privacy (Public/Friends/Only me) or Delete from Profile."
 }
