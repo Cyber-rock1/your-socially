@@ -1,8 +1,8 @@
 {
-  "version": "v7.0",
-  "sizeBytes": 307952,
-  "sizeKB": 301,
-  "sizeLabel": "301 KB",
-  "title": "Live Online Firebase Cloud Sync (Worldwide)!",
-  "notes": "Connected to Firebase Firestore (your-socially). Accounts, posts, 24h stories, blue badge verification, and Admin Panel now sync live across Bangladesh, Saudi Arabia, and worldwide!"
+  "version": "v7.1",
+  "sizeBytes": 314362,
+  "sizeKB": 307,
+  "sizeLabel": "307 KB",
+  "title": "Continue with Google (Gmail Sign-In)!",
+  "notes": "Official Google/Gmail logo login button added with Firebase Authentication, automatic profile photo & name import, global 1-Gmail-1-ID sync, and owner-only Admin unlock for Cyberdiba@gmail.com."
 }

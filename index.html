@@ -15,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -294,6 +295,22 @@
           </button>
         </form>
 
+        <div class="flex items-center gap-3 my-4">
+          <div class="flex-1 h-px bg-gray-200 dark:bg-[#3E4042]"></div>
+          <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">or</span>
+          <div class="flex-1 h-px bg-gray-200 dark:bg-[#3E4042]"></div>
+        </div>
+
+        <button type="button" id="google-login-btn" onclick="handleGoogleLogin()" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-[#3A3B3C] border border-gray-300 dark:border-[#4E4F50] hover:bg-gray-50 dark:hover:bg-[#4E4F50] text-gray-800 dark:text-gray-100 font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm transition">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google (Gmail)</span>
+        </button>
+
         <div class="my-4 border-t border-gray-200 dark:border-[#3E4042]"></div>
 
         <!-- Bottom Create Account Button -->
@@ -506,7 +523,7 @@
           <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-[#3E4042] shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Latest Upgrade</span>
-              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v7.0</span>
+              <span id="right-version-chip" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background: var(--brand);">v7.1</span>
             </div>
             <h4 id="right-upgrade-title" class="font-bold text-sm mb-1">Auth, Calls, ID Codes &amp; Editor</h4>
             <p id="right-upgrade-note" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
@@ -3639,7 +3656,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v7.0';
+    const APP_BUILD_VERSION = 'v7.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -4019,6 +4036,117 @@
         setCloudPill('Cloud: Local', false);
       }
     }
+
+
+    // ---- Google / Gmail Sign-In via Firebase Auth ----
+    async function finishGoogleSignIn(gUser) {
+      if (!gUser || !gUser.email) return;
+      const email = String(gUser.email).trim().toLowerCase();
+      const normEmail = normalizeEmail(email);
+      const name = (gUser.displayName || email.split('@')[0] || 'User').trim();
+      const photo = gUser.photoURL || '';
+
+      let user = (state.users || []).find(u => u && normalizeEmail(u.email) === normEmail);
+
+      // Check Firestore globally first so 1 Gmail = 1 ID across all countries
+      if (!user && fbDb) {
+        try {
+          const snap = await fbDb.collection('users').where('normEmail', '==', normEmail).limit(1).get();
+          if (!snap.empty) {
+            user = snap.docs[0].data();
+            if (user && !state.users.some(x => x.id === user.id)) state.users.push(user);
+          }
+        } catch (_) {}
+      }
+
+      if (user) {
+        if (photo && !user.profilePhoto) { user.profilePhoto = photo; cloudSaveUser(user); }
+      } else {
+        const idCode = generateUniqueIdCode();
+        const parts = name.split(/\s+/).filter(Boolean);
+        const initials = (((parts[0] && parts[0][0]) || 'U') + ((parts[1] && parts[1][0]) || '')).toUpperCase();
+        const colors = ['#1877F2', '#059669', '#7C3AED', '#E11D48', '#D97706', '#0EA5E9'];
+        user = {
+          id: 'u' + (gUser.uid || (Date.now() + Math.random().toString(36).slice(2, 6))),
+          idCode, email, normEmail, pass: 'google_auth_' + Math.random().toString(36).slice(2, 10),
+          dob: '', name,
+          handle: '@' + name.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          initials,
+          color: colors[state.users.length % colors.length],
+          profilePhoto: photo,
+          bio: `New on ${state.config.appName}!`,
+          verified: false, online: true, banned: false, isFriend: false,
+          role: 'Member', location: 'Bangladesh',
+          createdAt: Date.now(), authProvider: 'google',
+          twoFactor: false, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Everyone',
+        };
+        state.users.push(user);
+        cloudSaveUser(user);
+        const welcomeNotif = {
+          id: 'n' + Date.now(),
+          userId: user.id,
+          text: `Welcome ${name}! Signed in with Google. Your unique ID Code is ${idCode}.`,
+          time: 'Just now', read: false, icon: 'user-check',
+        };
+        state.notifications.unshift(welcomeNotif);
+        cloudSaveNotif(welcomeNotif);
+      }
+
+      saveState();
+      saveSession(user.id);
+      activeTab = 'feed';
+      renderApp();
+      if (!user.banned) showToast(`Signed in with Google as ${user.name}!`, 'success');
+    }
+
+    window.handleGoogleLogin = async function() {
+      const btn = document.getElementById('google-login-btn');
+      if (!window.firebase || !firebase.auth) {
+        showToast('Google Sign-In is still loading. Try again in a moment.', 'info');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+        try {
+          const result = await auth.signInWithPopup(provider);
+          if (result && result.user) await finishGoogleSignIn(result.user);
+        } catch (popErr) {
+          if (popErr && (popErr.code === 'auth/popup-blocked' || popErr.code === 'auth/operation-not-supported-in-this-environment')) {
+            await auth.signInWithRedirect(provider);
+            return;
+          }
+          if (popErr && popErr.code === 'auth/operation-not-allowed') {
+            showToast('Enable Google Sign-In in Firebase Console → Authentication.', 'error');
+            return;
+          }
+          if (popErr && popErr.code === 'auth/unauthorized-domain') {
+            showToast('Add cyber-rock1.github.io to Firebase Authorized Domains.', 'error');
+            return;
+          }
+          if (popErr && popErr.code !== 'auth/popup-closed-by-user') {
+            showToast('Google Sign-In failed: ' + (popErr.message || 'Try again'), 'error');
+          }
+        }
+      } catch (e) {
+        showToast('Could not start Google Sign-In.', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+      }
+    };
+
+    // Complete redirect-based Google Sign-In on mobile browsers
+    try {
+      if (window.firebase && firebase.auth) {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        firebase.auth().getRedirectResult().then(res => {
+          if (res && res.user) finishGoogleSignIn(res.user);
+        }).catch(() => {});
+      }
+    } catch (_) {}
 
     initFirebaseCloud();
 
