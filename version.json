@@ -1,9 +1,9 @@
 {
-  "version": "v25.1",
-  "title": "Your Socially V.25.1",
-  "notes": "PRO ∞ badge now shows directly beside Blue Verified checkmark across Profile, Posts, Comments & Chats. Includes call audio & background notification fixes.",
-  "sizeBytes": 776766,
-  "sizeKB": 759,
-  "sizeLabel": "759 KB",
+  "version": "v25.2",
+  "title": "Your Socially V.25.2",
+  "notes": "Fixed Android back button exiting the app from Messenger & modals, updated Report icon to shield-alert, and cleaned up post header spacing.",
+  "sizeBytes": 778927,
+  "sizeKB": 761,
+  "sizeLabel": "761 KB",
   "forceUpdate": true
 }

@@ -1007,7 +1007,7 @@
           <button data-atab="verify" onclick="switchAdminTab('verify')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="badge-check" class="w-4 h-4"></i>Verify &amp; Suspend</button>
           <button data-atab="users" onclick="switchAdminTab('users')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="users" class="w-4 h-4"></i>All Users</button>
           <button data-atab="reports" onclick="switchAdminTab('reports')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="shield-alert" class="w-4 h-4"></i>Reports Inbox <span id="admin-reports-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none">0</span></button>
-          <button data-atab="moderation" onclick="switchAdminTab('moderation')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="flag" class="w-4 h-4"></i>Posts &amp; Reports</button>
+          <button data-atab="moderation" onclick="switchAdminTab('moderation')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="shield-alert" class="w-4 h-4"></i>Posts &amp; Reports</button>
           <button data-atab="upgrade" onclick="switchAdminTab('upgrade')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="rocket" class="w-4 h-4"></i>Upgrade App</button>
           <button data-atab="features" onclick="switchAdminTab('features')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="sliders" class="w-4 h-4"></i>Features &amp; Theme</button>
           <button data-atab="code" onclick="switchAdminTab('code')" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i data-lucide="code-2" class="w-4 h-4"></i>Full Code Editor</button>
@@ -2024,7 +2024,7 @@
                   ${verifiedBadgeHtml(author.verified)}${window.ysProBadgeHtml(author)}
                   ${p.feeling ? `<span class="text-xs text-gray-500 dark:text-gray-400">is feeling ${escapeHtml(p.feeling)}</span>` : ''}
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+                <div class="flex items-center gap-1 text-[10.5px] text-gray-500 dark:text-gray-400 whitespace-nowrap overflow-hidden">
                   <span class="font-mono">${escapeHtml(author.idCode)}</span><span>·</span>
                   <span>${escapeHtml(formatRelativeTime(p.createdAt, p.time))}</span><span>·</span><span>${escapeHtml(p.privacy || 'Public')}</span>
                 </div>
@@ -2032,7 +2032,7 @@
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="toggleSavePost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] ${p.saved ? 'text-amber-500' : 'text-gray-400'}" title="Save"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
-              <button onclick="reportPost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-red-500" title="Report"><i data-lucide="flag" class="w-4 h-4"></i></button>
+              <button onclick="reportPost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-red-500" title="Report"><i data-lucide="shield-alert" class="w-4 h-4"></i></button>
               ${(p.userId === loggedInUserId || adminLoggedIn) ? `<button onclick="openEditPostModal('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-[#1877F2]" title="Edit Post &amp; Privacy"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deletePost('${p.id}')" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] text-gray-400 hover:text-red-500" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
             </div>
           </div>
@@ -3815,8 +3815,61 @@
     };
 
     // ---- Modal Helpers ----
-    window.openModal = function(id) { document.getElementById(id)?.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); };
-    window.closeModal = function(id) { document.getElementById(id)?.classList.add('hidden'); };
+    // ---- Android Back Button / Browser History Stack (prevents exiting app from Messenger & modals) ----
+    const _ysModalStack = [];
+    try {
+      if (!history.state || !history.state.ysRoot) {
+        history.replaceState({ ysRoot: true }, '');
+      }
+    } catch (_) {}
+
+    window.openModal = function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const wasHidden = el.classList.contains('hidden');
+      el.classList.remove('hidden');
+      if (wasHidden && id !== 'update-available-modal') {
+        _ysModalStack.push(id);
+        try { history.pushState({ ysModal: id, depth: _ysModalStack.length }, ''); } catch (_) {}
+      }
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      const idx = _ysModalStack.lastIndexOf(id);
+      if (idx !== -1) _ysModalStack.splice(idx, 1);
+    };
+
+    window.addEventListener('popstate', function() {
+      // 1) Close top-most tracked modal (e.g. Messenger, Pro, Admin, Comments, etc.)
+      if (_ysModalStack.length > 0) {
+        const topId = _ysModalStack.pop();
+        const el = document.getElementById(topId);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          try { history.pushState({ ysRoot: true }, ''); } catch (_) {}
+          return;
+        }
+      }
+      // 2) Fallback: check known overlays that might be visible
+      const fallbackIds = ['messages-modal', 'page-profile-modal', 'ys-pro-modal', 'ys-pro-admin-modal', 'admin-modal', 'create-page-modal', 'report-modal', 'comments-page-modal'];
+      for (const fid of fallbackIds) {
+        const fel = document.getElementById(fid);
+        if (fel && !fel.classList.contains('hidden')) {
+          fel.classList.add('hidden');
+          try { history.pushState({ ysRoot: true }, ''); } catch (_) {}
+          return;
+        }
+      }
+      // 3) If on a secondary tab (Profile/Friends/Marketplace/Pages), go back to Home feed
+      if (typeof currentTab !== 'undefined' && currentTab !== 'feed' && typeof switchTab === 'function') {
+        switchTab('feed');
+        try { history.pushState({ ysRoot: true }, ''); } catch (_) {}
+        return;
+      }
+    });
 
     // ---- Download Full App HTML ----
     window.downloadAppHtml = function() {
@@ -4298,7 +4351,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v25.1';
+    const APP_BUILD_VERSION = 'v25.2';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5863,7 +5916,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=25.1').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=25.2').catch(() => {});
       });
     }
 
@@ -5994,7 +6047,7 @@
           </button>
 
           <button onclick="reportUserFromChat('${u.id}')" class="w-full flex items-center gap-3.5 px-3 py-3 rounded-2xl hover:bg-red-50 dark:hover:bg-red-950/30 text-left transition">
-            <div class="w-9 h-9 rounded-full bg-red-500/15 text-red-500 flex items-center justify-center shrink-0"><i data-lucide="flag" class="w-5 h-5"></i></div>
+            <div class="w-9 h-9 rounded-full bg-red-500/15 text-red-500 flex items-center justify-center shrink-0"><i data-lucide="shield-alert" class="w-5 h-5"></i></div>
             <div>
               <div class="text-sm font-bold text-red-600 dark:text-red-400">Report ${escapeHtml(u.name)}</div>
               <div class="text-[11px] text-gray-500 dark:text-gray-400">অ্যাডমিন প্যানেলে রিপোর্ট পাঠান</div>
@@ -8792,7 +8845,7 @@
                   <div class="text-[11px] text-gray-500">${escapeHtml(pg.category)} · ${(pg.followers || []).length} followers</div>
                 </div>
               </div>
-              <button onclick="reportPageToAdmin('${pg.id}')" class="p-1.5 rounded-full hover:bg-red-500/10 text-gray-400 hover:text-red-500" title="Report Page"><i data-lucide="flag" class="w-4 h-4"></i></button>
+              <button onclick="reportPageToAdmin('${pg.id}')" class="p-1.5 rounded-full hover:bg-red-500/10 text-gray-400 hover:text-red-500" title="Report Page"><i data-lucide="shield-alert" class="w-4 h-4"></i></button>
             </div>
             ${pg.bio ? `<p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">${escapeHtml(pg.bio)}</p>` : ''}
             <div class="flex items-center gap-2 pt-1">
@@ -9435,7 +9488,7 @@
                   <div class="text-[11px] text-gray-500">${escapeHtml(pg.category)} · ${(pg.followers || []).length} followers</div>
                 </div>
               </div>
-              <button onclick="event.stopPropagation(); reportPageToAdmin('${pg.id}')" class="p-1.5 rounded-full hover:bg-red-500/10 text-gray-400 hover:text-red-500" title="Report Page"><i data-lucide="flag" class="w-4 h-4"></i></button>
+              <button onclick="event.stopPropagation(); reportPageToAdmin('${pg.id}')" class="p-1.5 rounded-full hover:bg-red-500/10 text-gray-400 hover:text-red-500" title="Report Page"><i data-lucide="shield-alert" class="w-4 h-4"></i></button>
             </div>
             ${pg.bio ? `<p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">${escapeHtml(pg.bio)}</p>` : ''}
             <div class="grid ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
@@ -9624,7 +9677,7 @@
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-full bg-red-500/15 text-red-500 flex items-center justify-center">
-            <i data-lucide="flag" class="w-4 h-4"></i>
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
           </div>
           <div>
             <h3 class="font-bold text-base leading-tight text-gray-900 dark:text-white">Submit Report to Admin</h3>
@@ -9970,7 +10023,7 @@
         <span id="pp-topbar-title" class="font-extrabold text-base text-gray-900 dark:text-white truncate">Page</span>
       </div>
       <button id="pp-report-btn" class="w-9 h-9 rounded-full hover:bg-red-500/10 flex items-center justify-center text-gray-400 hover:text-red-500" title="Report Page">
-        <i data-lucide="flag" class="w-4 h-4"></i>
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
       </button>
     </div>
     <div id="page-profile-body" class="flex-1 overflow-y-auto pb-16"></div>
