@@ -1,9 +1,6 @@
 {
-  "version": "v17.0",
-  "forceUpdate": true,
-  "sizeBytes": 579054,
-  "sizeKB": 565,
-  "sizeLabel": "565 KB",
-  "title": "Events, Marketplace, Check-In & Profile ID Share!",
-  "notes": "Added Facebook-style Check-In location tags, Events Hub (Create/Going/Interested), functional Marketplace Buy & Sell with Message Seller, and Shareable Profile ID Card."
+  "version": "19.0",
+  "versionCode": 19,
+  "title": "Your Socially V19.0",
+  "notes": "Messenger Voice Messages (Record, Waveform, 1x/1.5x/2x), Record/Send/Receive/Post Sound Effects + Mute toggle, Chat Reactions, Reply-to-Message, In-Chat Search."
 }
