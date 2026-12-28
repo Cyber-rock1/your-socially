@@ -1,9 +1,9 @@
 {
-  "version": "v27.4",
-  "title": "Your Socially V.27.4",
-  "notes": "Removed Download App buttons from Menu, stopped any .html file download (all Download buttons now trigger real Mobile App/PWA install), placed prominent Download App button directly below Create New Account on the Sign In screen, hid floating Go Pro pill on Sign In, and added manifest fallback.",
-  "sizeBytes": 920390,
-  "sizeKB": 899,
-  "sizeLabel": "899 KB",
+  "version": "v27.5",
+  "title": "Your Socially V.27.5",
+  "notes": "Added real W3C manifest.json, icon-192.png, and icon-512.png for true Android Chrome one-tap PWA install and PWABuilder APK generation. Removed blob manifest fallback.",
+  "sizeBytes": 918495,
+  "sizeKB": 897,
+  "sizeLabel": "897 KB",
   "forceUpdate": true
 }

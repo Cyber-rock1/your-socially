@@ -4600,7 +4600,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.4';
+    const APP_BUILD_VERSION = 'v27.5';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6204,7 +6204,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.4').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.5').catch(() => {});
       });
     }
 
@@ -14166,7 +14166,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-4';
+        const ACTIVE_CACHE = 'your-socially-v27-5';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14710,11 +14710,11 @@
   })();
 </script>
 
-<!-- ===================== v27.4: Sign In Download App & No HTML Download / PWA Installer ===================== -->
+<!-- ===================== v27.5: Real PWA Manifest & PNG Icons & No HTML Download / PWA Installer ===================== -->
 <div id="ys-install-guide-modal" class="hidden fixed inset-0 z-[100001] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
   <div class="w-full max-w-sm bg-[#1F242D] text-white rounded-3xl border border-white/10 shadow-2xl overflow-hidden animate-fade-up">
     <div class="p-5 pb-4 flex items-center gap-3 border-b border-white/10">
-      <img src="./cover.jpg" alt="Your Socially" class="w-12 h-12 rounded-2xl object-cover shadow-md ring-1 ring-white/20" />
+      <img src="./icon-192.png" alt="Your Socially" class="w-12 h-12 rounded-2xl object-cover shadow-md ring-1 ring-white/20" />
       <div class="min-w-0 flex-1">
         <div class="font-extrabold text-base leading-tight">Install Your Socially</div>
         <div class="text-xs text-gray-400 mt-0.5">মোবাইল অ্যাপ হিসেবে ইনস্টল করুন</div>
@@ -14809,50 +14809,7 @@
         } catch (_) {}
       }
     };
-
-
-    // v27.4: Ensure valid Web App Manifest exists for native Android App install (never downloads .html)
-    (function ensureManifest() {
-      const existing = document.querySelector('link[rel="manifest"]');
-      const href = existing ? existing.getAttribute('href') : 'manifest.json';
-      if (!href) return;
-      fetch(href, { method: 'GET', cache: 'no-store' }).then(r => {
-        if (r.ok) return;
-        throw new Error('manifest missing');
-      }).catch(() => {
-        try {
-          const iconImg = document.querySelector('#auth-screen img');
-          const iconSrc = iconImg && iconImg.src && iconImg.src.startsWith('data:')
-            ? iconImg.src
-            : (location.origin + location.pathname.replace(/[^/]*$/, '') + 'cover.jpg');
-          const manifestObj = {
-            name: 'Your Socially',
-            short_name: 'Your Socially',
-            description: 'Connect, share moments, message, voice & video call.',
-            start_url: location.origin + location.pathname,
-            scope: location.origin + location.pathname.replace(/[^/]*$/, ''),
-            display: 'standalone',
-            background_color: '#18191A',
-            theme_color: '#1877F2',
-            icons: [
-              { src: iconSrc, sizes: '192x192', type: 'image/jpeg', purpose: 'any maskable' },
-              { src: iconSrc, sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          const blobUrl = URL.createObjectURL(blob);
-          let link = document.querySelector('link[rel="manifest"]');
-          if (!link) {
-            link = document.createElement('link');
-            link.rel = 'manifest';
-            document.head.appendChild(link);
-          }
-          link.href = blobUrl;
-        } catch (_) {}
-      });
-    })();
-
-    setTimeout(updateInstallButtonsVisibility, 300);
+setTimeout(updateInstallButtonsVisibility, 300);
     window.addEventListener('load', () => setTimeout(updateInstallButtonsVisibility, 500));
   })();
 </script>
