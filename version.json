@@ -1,9 +1,9 @@
 {
-  "version": "v27.2",
-  "title": "Your Socially V.27.2",
-  "notes": "Fixed live Seen (sky-blue double check + mini avatar), Delivered (gray double check), and Sent (single check) ticks directly inside the active chat message bubbles; added clean Copy button; disabled native Android Select All / Web Search popup on long-press; and fixed 3-dot menu tap reliability & chat themes.",
-  "sizeBytes": 912898,
-  "sizeKB": 892,
-  "sizeLabel": "892 KB",
+  "version": "v27.3",
+  "title": "Your Socially V.27.3",
+  "notes": "Added real Download App (Mobile PWA Installer) button on the Sign In screen and inside Menu: triggers native Android Install popup directly when available, shows a clean Bengali Android/iPhone Install Guide modal otherwise, and auto-hides once installed.",
+  "sizeBytes": 919314,
+  "sizeKB": 898,
+  "sizeLabel": "898 KB",
   "forceUpdate": true
 }

@@ -338,13 +338,19 @@
           Create New Account
         </button>
 
+        <!-- Download / Install Mobile App Button (PWA) -->
+        <button type="button" onclick="ysTriggerInstallApp()" class="ys-install-app-btn mt-3 w-full py-3 px-4 rounded-xl text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 active:scale-[0.98] transition" style="background: linear-gradient(135deg, #1877F2 0%, #6366F1 100%);">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download App</span>
+        </button>
+
 
       </div>
     </div>
 
     <div class="max-w-5xl w-full mx-auto text-center text-xs text-gray-400 flex flex-col items-center gap-1.5 pb-2">
       <div>
-        <button onclick="downloadAppHtml()" class="hover:underline mr-3">Download App (.html)</button>
+        <button onclick="ysTriggerInstallApp()" class="ys-install-app-btn hover:underline mr-3 font-semibold text-blue-400">Download App</button>
         <span>© 2026 Your Socially</span>
       </div>
       <div class="font-semibold text-gray-500 dark:text-gray-300 tracking-wide">
@@ -2811,6 +2817,11 @@
               <div class="font-bold text-sm">Share ID</div>
               <div class="text-[11px] text-gray-500">Share your YS code</div>
             </button>
+            <button onclick="ysTriggerInstallApp()" class="ys-install-app-btn p-4 rounded-2xl bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border border-blue-500/35 text-left digital-card">
+              <i data-lucide="smartphone" class="w-6 h-6 text-blue-400 mb-2"></i>
+              <div class="font-bold text-sm text-blue-300">Download App</div>
+              <div class="text-[11px] text-gray-400">Install on phone</div>
+            </button>
             ${canSeeAdminOption() ? `<button onclick="openAdminModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600 mb-2"></i>
               <div class="font-bold text-sm">Admin Panel</div>
@@ -4600,7 +4611,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.2';
+    const APP_BUILD_VERSION = 'v27.3';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6204,7 +6215,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.2').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.3').catch(() => {});
       });
     }
 
@@ -14166,7 +14177,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-2';
+        const ACTIVE_CACHE = 'your-socially-v27-3';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14707,6 +14718,111 @@
         el.classList.add('ys-chat-theme-' + th);
       });
     };
+  })();
+</script>
+
+<!-- ===================== v27.3: Real Mobile App Download / PWA Installer ===================== -->
+<div id="ys-install-guide-modal" class="hidden fixed inset-0 z-[100001] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-[#1F242D] text-white rounded-3xl border border-white/10 shadow-2xl overflow-hidden animate-fade-up">
+    <div class="p-5 pb-4 flex items-center gap-3 border-b border-white/10">
+      <img src="./cover.jpg" alt="Your Socially" class="w-12 h-12 rounded-2xl object-cover shadow-md ring-1 ring-white/20" />
+      <div class="min-w-0 flex-1">
+        <div class="font-extrabold text-base leading-tight">Install Your Socially</div>
+        <div class="text-xs text-gray-400 mt-0.5">মোবাইল অ্যাপ হিসেবে ইনস্টল করুন</div>
+      </div>
+      <button onclick="document.getElementById('ys-install-guide-modal').classList.add('hidden')" class="p-2 rounded-full hover:bg-white/10 text-gray-300">✕</button>
+    </div>
+    <div class="p-5 flex flex-col gap-3.5 text-sm">
+      <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+        <div class="font-bold text-blue-400 text-xs mb-1">Android (Chrome / Edge)</div>
+        <div class="text-xs text-gray-200 leading-relaxed">ব্রাউজারের ওপরে ডান পাশে <b>⋮ (তিন ডট)</b> মেনুতে ট্যাপ করে <b>"Install app"</b> অথবা <b>"Add to Home screen"</b> সিলেক্ট করুন।</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+        <div class="font-bold text-purple-400 text-xs mb-1">iPhone (Safari)</div>
+        <div class="text-xs text-gray-200 leading-relaxed">নিচের <b>Share (⬆️)</b> বাটনে ট্যাপ করে <b>"Add to Home Screen"</b> সিলেক্ট করুন।</div>
+      </div>
+      <button onclick="ysCopyAppLink()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+        App Link কপি করুন (Chrome-এ খুলতে)
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    window._ysDeferredInstallPrompt = null;
+
+    function isAlreadyInstalled() {
+      try {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function updateInstallButtonsVisibility() {
+      const installed = isAlreadyInstalled();
+      document.querySelectorAll('.ys-install-app-btn').forEach(btn => {
+        if (installed) btn.classList.add('hidden');
+        else btn.classList.remove('hidden');
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window._ysDeferredInstallPrompt = e;
+      updateInstallButtonsVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      window._ysDeferredInstallPrompt = null;
+      updateInstallButtonsVisibility();
+      if (typeof showToast === 'function') showToast('Your Socially অ্যাপ সফলভাবে ইনস্টল হয়েছে! ✓', 'success');
+      const gm = document.getElementById('ys-install-guide-modal');
+      if (gm) gm.classList.add('hidden');
+    });
+
+    window.ysTriggerInstallApp = async function() {
+      if (isAlreadyInstalled()) {
+        if (typeof showToast === 'function') showToast('অ্যাপটি আগেই ইনস্টল করা আছে! ✓', 'info');
+        return;
+      }
+      if (window._ysDeferredInstallPrompt) {
+        try {
+          window._ysDeferredInstallPrompt.prompt();
+          const choice = await window._ysDeferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            window._ysDeferredInstallPrompt = null;
+            if (typeof showToast === 'function') showToast('ইনস্টল হচ্ছে... আপনার হোম স্ক্রিনে চেক করুন ✓', 'success');
+            return;
+          }
+        } catch (_) {}
+      }
+      // Show friendly Bengali Install Guide modal (for iPhone Safari, in-app browsers, or when prompt unavailable)
+      const gm = document.getElementById('ys-install-guide-modal');
+      if (gm) gm.classList.remove('hidden');
+    };
+
+    window.ysCopyAppLink = function() {
+      const url = window.location.origin + window.location.pathname;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          if (typeof showToast === 'function') showToast('App Link কপি হয়েছে! Chrome-এ পেস্ট করে ইনস্টল করুন।', 'success');
+        }).catch(() => {});
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (typeof showToast === 'function') showToast('App Link কপি হয়েছে!', 'success');
+        } catch (_) {}
+      }
+    };
+
+    setTimeout(updateInstallButtonsVisibility, 300);
+    window.addEventListener('load', () => setTimeout(updateInstallButtonsVisibility, 500));
   })();
 </script>
 </body>
