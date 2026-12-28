@@ -1,9 +1,9 @@
 {
-  "version": "v26.0",
-  "title": "Your Socially V.26.0",
-  "notes": "Removed the post composer box from the Home News Feed (kept it inside your Profile only), and unified the crisp refresh chime sound across Pull-to-Refresh, Update popups, incoming Messages, and Notifications/Notices.",
-  "sizeBytes": 867896,
-  "sizeKB": 848,
-  "sizeLabel": "848 KB",
+  "version": "v26.1",
+  "title": "Your Socially V.26.1",
+  "notes": "Added Suggested for you label with inline Add Friend / Requested / Confirm button on non-friend posts in the News Feed (Bot untouched), and filtered both Home Online strip and Your Socially Chat Active Now strip to show only real confirmed Friends or active chat contacts.",
+  "sizeBytes": 870561,
+  "sizeKB": 850,
+  "sizeLabel": "850 KB",
   "forceUpdate": true
 }

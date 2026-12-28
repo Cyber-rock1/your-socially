@@ -1997,6 +1997,22 @@
       return `
         <article class="bg-white dark:bg-[#242526] rounded-3xl mb-4 border border-gray-200/80 dark:border-[#3E4042] digital-card overflow-hidden animate-fade-up">
           ${(p.pinned && !isOfficialBotUser(p.userId)) ? `<div class="px-4 py-1.5 text-[11px] font-bold flex items-center gap-1.5 border-b border-gray-100 dark:border-[#3E4042]" style="background: var(--brand-soft); color: var(--brand);"><i data-lucide="pin" class="w-3.5 h-3.5"></i>Pinned</div>` : ''}
+          ${(() => {
+            if (!author || author.id === loggedInUserId || isOfficialBotUser(author)) return '';
+            const _me = (typeof currentUser === 'function') ? currentUser() : null;
+            const _myFr = Array.isArray(_me && _me.friends) ? _me.friends : [];
+            const _isFr = !!(author.isFriend === true || _myFr.includes(author.id) || (Array.isArray(author.friends) && author.friends.includes(loggedInUserId)));
+            if (_isFr) return '';
+            const btnHtml = author.requestIncoming
+              ? `<button type="button" onclick="event.stopPropagation(); acceptFriend('${escapeHtml(author.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white active:scale-95 transition-all" style="background: var(--brand);"><i data-lucide="check" class="w-3 h-3"></i>Confirm</button>`
+              : (author.requestSent
+                ? `<button type="button" onclick="event.stopPropagation(); cancelFriendRequest('${escapeHtml(author.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-200 dark:bg-[#3A3B3C] text-gray-700 dark:text-gray-200 active:scale-95 transition-all"><i data-lucide="clock" class="w-3 h-3"></i>Requested</button>`
+                : `<button type="button" onclick="event.stopPropagation(); sendFriendRequest('${escapeHtml(author.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-[#1877F2] hover:bg-blue-500/25 border border-blue-500/30 active:scale-95 transition-all"><i data-lucide="user-plus" class="w-3 h-3"></i>Add Friend</button>`);
+            return `<div class="px-4 py-2 text-[11px] flex items-center justify-between gap-2 border-b border-gray-100 dark:border-[#3E4042] bg-gray-50/70 dark:bg-white/[0.03]">
+              <span class="font-bold text-gray-500 dark:text-gray-400 inline-flex items-center gap-1.5">✨ Suggested for you</span>
+              ${btnHtml}
+            </div>`;
+          })()}
           <div class="p-4 pb-3 flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${(() => {
@@ -4540,7 +4556,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.0';
+    const APP_BUILD_VERSION = 'v26.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5525,8 +5541,8 @@
 
       if (!others.some(u => u.id === activeChatUserId) && others[0]) activeChatUserId = others[0].id;
 
-      // Top real-time Online / Active strip (shows currently online users FIRST!)
-      const activeStripUsers = allNonBlocked.slice().sort((a, b) => {
+      // Top real-time Online / Active strip (ONLY confirmed friends OR users with messages!)
+      const activeStripUsers = eligibleChatUsers.slice().sort((a, b) => {
         const oa = isUserTrulyOnline(a) ? 1 : 0;
         const ob = isUserTrulyOnline(b) ? 1 : 0;
         if (oa !== ob) return ob - oa;
@@ -6135,7 +6151,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.0').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.1').catch(() => {});
       });
     }
 
@@ -9275,7 +9291,16 @@
     const _v16OrigRenderFeedHtml = renderFeedHtml;
     renderFeedHtml = function() {
       const html = _v16OrigRenderFeedHtml();
-      const onlineFriends = state.users.filter(u => u.id !== loggedInUserId && !u.banned && !isBlockedByMe(u.id) && typeof isUserTrulyOnline === 'function' && isUserTrulyOnline(u)).slice(0, 12);
+      const _meOnl = (typeof currentUser === 'function') ? currentUser() : null;
+      const _myFrOnl = Array.isArray(_meOnl && _meOnl.friends) ? _meOnl.friends : [];
+      const onlineFriends = state.users.filter(u => {
+        if (!u || u.id === loggedInUserId || u.banned || isBlockedByMe(u.id)) return false;
+        if (isOfficialBotUser(u)) return true; // Keep official Bot in Home Online strip as before
+        const isFr = !!(u.isFriend === true || _myFrOnl.includes(u.id) || (Array.isArray(u.friends) && u.friends.includes(loggedInUserId)));
+        const hasMsg = Array.isArray(state.messages && state.messages[u.id]) && state.messages[u.id].length > 0;
+        if (!isFr && !hasMsg) return false;
+        return (typeof isUserTrulyOnline === 'function' && isUserTrulyOnline(u));
+      }).slice(0, 14);
 
       const activeNowStrip = onlineFriends.length > 0 ? `
         <div class="bg-white dark:bg-[#242526] rounded-2xl p-3 border border-gray-200 dark:border-[#3E4042] shadow-sm flex items-center gap-3 overflow-x-auto no-scrollbar">
