@@ -1997,22 +1997,7 @@
       return `
         <article class="bg-white dark:bg-[#242526] rounded-3xl mb-4 border border-gray-200/80 dark:border-[#3E4042] digital-card overflow-hidden animate-fade-up">
           ${(p.pinned && !isOfficialBotUser(p.userId)) ? `<div class="px-4 py-1.5 text-[11px] font-bold flex items-center gap-1.5 border-b border-gray-100 dark:border-[#3E4042]" style="background: var(--brand-soft); color: var(--brand);"><i data-lucide="pin" class="w-3.5 h-3.5"></i>Pinned</div>` : ''}
-          ${(() => {
-            if (!author || author.id === loggedInUserId || isOfficialBotUser(author)) return '';
-            const _me = (typeof currentUser === 'function') ? currentUser() : null;
-            const _myFr = Array.isArray(_me && _me.friends) ? _me.friends : [];
-            const _isFr = !!(author.isFriend === true || _myFr.includes(author.id) || (Array.isArray(author.friends) && author.friends.includes(loggedInUserId)));
-            if (_isFr) return '';
-            const btnHtml = author.requestIncoming
-              ? `<button type="button" onclick="event.stopPropagation(); acceptFriend('${escapeHtml(author.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white active:scale-95 transition-all" style="background: var(--brand);"><i data-lucide="check" class="w-3 h-3"></i>Confirm</button>`
-              : (author.requestSent
-                ? `<button type="button" onclick="event.stopPropagation(); cancelFriendRequest('${escapeHtml(author.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-200 dark:bg-[#3A3B3C] text-gray-700 dark:text-gray-200 active:scale-95 transition-all"><i data-lucide="clock" class="w-3 h-3"></i>Requested</button>`
-                : `<button type="button" onclick="event.stopPropagation(); sendFriendRequest('${escapeHtml(author.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-[#1877F2] hover:bg-blue-500/25 border border-blue-500/30 active:scale-95 transition-all"><i data-lucide="user-plus" class="w-3 h-3"></i>Add Friend</button>`);
-            return `<div class="px-4 py-2 text-[11px] flex items-center justify-between gap-2 border-b border-gray-100 dark:border-[#3E4042] bg-gray-50/70 dark:bg-white/[0.03]">
-              <span class="font-bold text-gray-500 dark:text-gray-400 inline-flex items-center gap-1.5">✨ Suggested for you</span>
-              ${btnHtml}
-            </div>`;
-          })()}
+
           <div class="p-4 pb-3 flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               ${(() => {
@@ -2026,10 +2011,31 @@
                 <div class="flex items-center gap-1 flex-wrap leading-tight">
                   <button onclick="viewUserProfile('${author.id}')" class="font-bold text-sm hover:underline text-left">${escapeHtml(author.name)}</button>
                   ${verifiedBadgeHtml(author.verified)}${window.ysProBadgeHtml(author)}
+                  ${(() => {
+                    if (!author || author.id === loggedInUserId || isOfficialBotUser(author)) return '';
+                    const _me = (typeof currentUser === 'function') ? currentUser() : null;
+                    const _myFr = Array.isArray(_me && _me.friends) ? _me.friends : [];
+                    const _isFr = !!(author.isFriend === true || _myFr.includes(author.id) || (Array.isArray(author.friends) && author.friends.includes(loggedInUserId)));
+                    if (_isFr) return '';
+                    if (author.requestIncoming) {
+                      return `<button type="button" onclick="event.stopPropagation(); acceptFriend('${escapeHtml(author.id)}')" class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white active:scale-95 transition-all" style="background: var(--brand);">Confirm</button>`;
+                    }
+                    if (author.requestSent) {
+                      return `<button type="button" onclick="event.stopPropagation(); cancelFriendRequest('${escapeHtml(author.id)}')" class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-200 dark:bg-[#3A3B3C] text-gray-600 dark:text-gray-300 active:scale-95 transition-all">Requested</button>`;
+                    }
+                    return `<button type="button" onclick="event.stopPropagation(); sendFriendRequest('${escapeHtml(author.id)}')" class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-[#1877F2] hover:bg-blue-500/15 active:scale-95 transition-all">Add Friend</button>`;
+                  })()}
                   ${((state.stories || []).some(s => s.userId === author.id)) ? `<button type="button" onclick="const st=(state.stories||[]).find(s=>s.userId==='${author.id}'); if(st) viewStory(st.id);" class="text-[9px] font-extrabold text-[#1877F2] bg-blue-500/10 px-1.5 py-0.5 rounded-full">Story</button>` : ''}
                   ${p.feeling ? `<span class="text-xs text-gray-500 dark:text-gray-400">is feeling ${escapeHtml(p.feeling)}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1 flex-wrap text-[10.5px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  ${(() => {
+                    if (!author || author.id === loggedInUserId || isOfficialBotUser(author)) return '';
+                    const _me = (typeof currentUser === 'function') ? currentUser() : null;
+                    const _myFr = Array.isArray(_me && _me.friends) ? _me.friends : [];
+                    const _isFr = !!(author.isFriend === true || _myFr.includes(author.id) || (Array.isArray(author.friends) && author.friends.includes(loggedInUserId)));
+                    return _isFr ? '' : '<span class="text-[10px] font-semibold text-gray-400 dark:text-gray-400">Suggested</span><span>·</span>';
+                  })()}
                   <span class="font-mono">${escapeHtml(author.idCode)}</span><span>·</span>
                   <span class="ys-live-time" data-ys-ts="${window.ysExtractPostTs ? window.ysExtractPostTs(p) : (Number(p.createdAt) || 0)}">${escapeHtml(formatRelativeTime(window.ysExtractPostTs ? window.ysExtractPostTs(p) : p.createdAt, p.time))}</span><span>·</span><span>${escapeHtml(p.privacy || 'Public')}</span>
                 </div>
@@ -4556,7 +4562,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.1';
+    const APP_BUILD_VERSION = 'v26.2';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6151,7 +6157,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.1').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.2').catch(() => {});
       });
     }
 
@@ -13735,6 +13741,150 @@
         };
       }
     }, 800);
+  })();
+</script>
+
+<script>
+  (function() {
+    // Generate crisp circular avatar icon data URI if sender has no profilePhoto
+    function makeInitialsIcon(name, bg) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 192; c.height = 192;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bg && !bg.includes('gradient') ? bg : '#1877F2';
+        ctx.beginPath();
+        ctx.arc(96, 96, 96, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 78px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const parts = String(name || 'U').trim().split(/\s+/);
+        const initials = ((parts[0] || 'U')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        ctx.fillText(initials, 96, 102);
+        return c.toDataURL('image/png');
+      } catch (_) {
+        return './cover.jpg';
+      }
+    }
+
+    // Request Notification permission politely on first user tap
+    function ensureNotifPermission() {
+      if (typeof Notification === 'undefined') return;
+      if (Notification.permission === 'default') {
+        try { Notification.requestPermission().catch(() => {}); } catch (_) {}
+      }
+    }
+    window.addEventListener('pointerdown', ensureNotifPermission, { once: true, passive: true });
+
+    // Show rich Mobile OS Notification when user is in another app / background tab
+    window.ysShowMessageOsNotification = async function(sender, rawText, mediaType) {
+      if (!sender || typeof Notification === 'undefined') return;
+      if (Notification.permission !== 'granted') return;
+      const inBackground = document.hidden || !document.hasFocus();
+      if (!inBackground) return;
+
+      const senderName = String(sender.name || 'Someone');
+      let bodyText = String(rawText || '').trim();
+      if (!bodyText) {
+        if (mediaType === 'image') bodyText = '📷 Sent a photo';
+        else if (mediaType === 'video') bodyText = '🎥 Sent a video';
+        else if (mediaType === 'audio') bodyText = '🎤 Sent a voice message';
+        else bodyText = 'Sent you a message';
+      }
+      const iconUrl = sender.profilePhoto || sender.photo || makeInitialsIcon(senderName, sender.color);
+
+      const options = {
+        body: bodyText,
+        icon: iconUrl,
+        badge: './cover.jpg',
+        tag: 'ys-msg-' + (sender.id || 'chat'),
+        renotify: true,
+        vibrate: [180, 90, 180],
+        data: {
+          type: 'message',
+          fromUserId: sender.id || '',
+          url: './index.html?openChat=' + encodeURIComponent(sender.id || '')
+        }
+      };
+
+      if (typeof window.ysPlayRefreshSound === 'function') window.ysPlayRefreshSound();
+
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(senderName, options);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const n = new Notification(senderName, {
+          body: bodyText,
+          icon: iconUrl,
+          tag: options.tag
+        });
+        n.onclick = () => {
+          try { window.focus(); } catch (_) {}
+          if (sender.id && typeof openChatWith === 'function') openChatWith(sender.id);
+          n.close();
+        };
+      } catch (_) {}
+    };
+
+    // Handle tapping a Message OS Notification (from sw.js postMessage)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        const d = ev && ev.data;
+        if (!d) return;
+        if (d.type === 'ys-msg-notif-open' && d.fromUserId) {
+          if (typeof openChatWith === 'function') openChatWith(d.fromUserId);
+        }
+      });
+    }
+
+    // Handle ?openChat=<uid> query param if app opened fresh from notification tap
+    window.addEventListener('load', () => {
+      try {
+        const qp = new URLSearchParams(window.location.search);
+        const oc = qp.get('openChat');
+        if (oc) {
+          setTimeout(() => {
+            if (typeof openChatWith === 'function') openChatWith(oc);
+            history.replaceState({}, '', window.location.pathname);
+          }, 900);
+        }
+      } catch (_) {}
+    });
+
+    // Real-time watcher: detects ANY newly arrived incoming message across state.messages
+    const _seenMsgKeys = new Set();
+    let _msgWatchInit = false;
+    setInterval(() => {
+      if (typeof state === 'undefined' || !state.messages || typeof loggedInUserId === 'undefined' || !loggedInUserId) return;
+      const myId = loggedInUserId;
+      for (const uid of Object.keys(state.messages)) {
+        const arr = state.messages[uid];
+        if (!Array.isArray(arr) || !arr.length) continue;
+        const last = arr[arr.length - 1];
+        if (!last) continue;
+        const key = String(last.id || (uid + '_' + (last.ts || arr.length)));
+        if (!_msgWatchInit) {
+          _seenMsgKeys.add(key);
+          continue;
+        }
+        if (_seenMsgKeys.has(key)) continue;
+        _seenMsgKeys.add(key);
+        if (last.from && last.from !== myId && last.msgType !== 'call' && !last.unsent) {
+          const sender = (state.users || []).find(u => u && u.id === last.from) || { id: uid, name: 'Friend' };
+          window.ysShowMessageOsNotification(sender, last.text, last.mediaType);
+        }
+      }
+      _msgWatchInit = true;
+    }, 1800);
   })();
 </script>
 </body>

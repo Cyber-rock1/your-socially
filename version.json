@@ -1,9 +1,9 @@
 {
-  "version": "v26.1",
-  "title": "Your Socially V.26.1",
-  "notes": "Added Suggested for you label with inline Add Friend / Requested / Confirm button on non-friend posts in the News Feed (Bot untouched), and filtered both Home Online strip and Your Socially Chat Active Now strip to show only real confirmed Friends or active chat contacts.",
-  "sizeBytes": 870561,
-  "sizeKB": 850,
-  "sizeLabel": "850 KB",
+  "version": "v26.2",
+  "title": "Your Socially V.26.2",
+  "notes": "Redesigned News Feed Suggested layout (compact Suggested label directly under author name + Add Friend button beside author name), and added rich background Mobile OS notifications for incoming messages showing sender name, photo, and message text (tap to open chat directly).",
+  "sizeBytes": 876282,
+  "sizeKB": 856,
+  "sizeLabel": "856 KB",
   "forceUpdate": true
 }

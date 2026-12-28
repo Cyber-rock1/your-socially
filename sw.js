@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-socially-v26-1';
+const CACHE_NAME = 'your-socially-v26-2';
 const PRECACHE_URLS = ['./', './index.html', './cover.jpg', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -72,6 +72,8 @@ self.addEventListener('notificationclick', (e) => {
   const data = (notif && notif.data) || {};
   const action = e.action || 'open';
   const callId = data.callId || '';
+  const fromUserId = data.fromUserId || '';
+  const notifType = data.type || (callId ? 'incoming-call' : 'message');
   if (notif) notif.close();
 
   e.waitUntil(
@@ -79,16 +81,28 @@ self.addEventListener('notificationclick', (e) => {
       for (const client of clientList) {
         if ('focus' in client) {
           client.focus();
-          client.postMessage({
-            type: 'ys-call-notif-action',
-            action: action,
-            callId: callId
-          });
+          if (notifType === 'message' && fromUserId) {
+            client.postMessage({
+              type: 'ys-msg-notif-open',
+              fromUserId: fromUserId
+            });
+          } else {
+            client.postMessage({
+              type: 'ys-call-notif-action',
+              action: action,
+              callId: callId
+            });
+          }
           return;
         }
       }
       if (self.clients.openWindow) {
-        const target = './index.html' + (callId ? ('?incomingCall=' + encodeURIComponent(callId) + '&action=' + encodeURIComponent(action)) : '');
+        let target = './index.html';
+        if (notifType === 'message' && fromUserId) {
+          target = './index.html?openChat=' + encodeURIComponent(fromUserId);
+        } else if (callId) {
+          target = './index.html?incomingCall=' + encodeURIComponent(callId) + '&action=' + encodeURIComponent(action);
+        }
         return self.clients.openWindow(target);
       }
     })
