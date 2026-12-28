@@ -4600,7 +4600,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.1';
+    const APP_BUILD_VERSION = 'v27.2';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6204,7 +6204,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.1').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.2').catch(() => {});
       });
     }
 
@@ -10957,9 +10957,27 @@
           const actions = `<div class="ys-msg-mini-actions opacity-80">
             <span class="text-[10px] text-gray-400">${escapeHtml(m.time || '')}</span>
             <button type="button" onclick="toggleMsgReactPicker('${escapeHtml(m.id)}')" class="text-[11px] leading-none px-1 hover:scale-125 transition" title="React">😊</button>
+            ${(() => {
+              if (!isMe) return '';
+              const _peer = (typeof getUser === 'function') ? getUser(activeChatUserId) : null;
+              const _peerOnline = (_peer && typeof isUserTrulyOnline === 'function') ? isUserTrulyOnline(_peer) : false;
+              const _pairId = (typeof chatPairId === 'function') ? chatPairId(loggedInUserId, activeChatUserId) : '';
+              const _meta = (typeof v11ChatMetaMap !== 'undefined' && _pairId && v11ChatMetaMap[_pairId]) ? v11ChatMetaMap[_pairId] : {};
+              const _friendSeenTs = Number(_meta['lastSeenBy_' + activeChatUserId] || 0);
+              const _msgTs = Number(m.ts || m.createdAt || 0);
+              const _isSeen = !!(m.seenAt || (_friendSeenTs && _msgTs && _msgTs <= _friendSeenTs));
+              if (_isSeen) {
+                return `<span class="inline-flex items-center gap-0.5 text-[11px] font-extrabold ml-0.5" style="color:#34B7F1;" title="Seen"><span class="tracking-[-3px] leading-none">✓✓</span>${_peer ? avatarHtml(_peer, 'w-3.5 h-3.5 text-[6px] ring-1 ring-[#34B7F1]/50 ml-0.5') : ''}</span>`;
+              }
+              if (_peerOnline) {
+                return `<span class="inline-flex items-center text-[11px] font-bold text-gray-300 ml-0.5 tracking-[-3px] leading-none" title="Delivered">✓✓</span>`;
+              }
+              return `<span class="inline-flex items-center text-[11px] font-bold text-gray-500 ml-0.5 leading-none" title="Sent">✓</span>`;
+            })()}
             <button type="button" onclick="startChatReply('${activeChatUserId}','${escapeHtml(m.id)}')" class="text-[10px] font-semibold text-gray-400 hover:text-[#0084FF]" title="Reply">Reply</button>
-            ${isMe ? `<button type="button" onclick="unsendChatMessage('${activeChatUserId}', ${idx})" class="text-[10px] font-semibold text-blue-500 hover:underline">Unsend</button>` : ''}
-            <button type="button" onclick="deleteChatMessage('${activeChatUserId}', ${idx})" class="text-[10px] font-semibold text-red-500 hover:underline">Delete</button>
+            ${m.text ? `<button type="button" onclick="ysCopyMsgText(${JSON.stringify(String('')).replace(/"/g,'&quot;')}, '${escapeHtml(String(m.text || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' '))}')" class="text-[10px] font-semibold text-emerald-400 hover:underline">Copy</button>` : ''}
+            ${isMe ? `<button type="button" onclick="unsendChatMessage('${activeChatUserId}', ${idx})" class="text-[10px] font-semibold text-blue-400 hover:underline">Unsend</button>` : ''}
+            <button type="button" onclick="deleteChatMessage('${activeChatUserId}', ${idx})" class="text-[10px] font-semibold text-red-400 hover:underline">Delete</button>
           </div>`;
 
           const bubbleBg = isMe ? 'background: #0084FF;' : '';
@@ -14148,7 +14166,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-1';
+        const ACTIVE_CACHE = 'your-socially-v27-2';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14591,6 +14609,104 @@
         window.applySavedChatTheme();
       }
     }, 800);
+  })();
+</script>
+
+<style>
+  /* v27.2: Prevent ugly Android text selection popup on chat bubbles/emojis; keep crisp Messenger look */
+  #messages-modal .select-text,
+  #messages-modal button,
+  #messages-modal img,
+  #messages-modal div,
+  #messages-modal span {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  #messages-modal input,
+  #messages-modal textarea {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default !important;
+  }
+  #ys-chat-more-menu {
+    z-index: 99999 !important;
+  }
+  #ys-chat-media-modal {
+    z-index: 100000 !important;
+  }
+</style>
+<script>
+  (function() {
+    // Clean single-tap Copy helper (copies text cleanly with toast, no Android Select all/Web search popup!)
+    window.ysCopyMsgText = function(_unused, txt) {
+      const clean = String(txt || '').trim();
+      if (!clean) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean).then(() => {
+          if (typeof showToast === 'function') showToast('Copied ✓', 'success');
+        }).catch(() => {
+          fallbackCopy(clean);
+        });
+      } else {
+        fallbackCopy(clean);
+      }
+      if (window.ysVibrate) window.ysVibrate(10);
+    };
+    function fallbackCopy(str) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (typeof showToast === 'function') showToast('Copied ✓', 'success');
+      } catch (_) {}
+    }
+
+    // Prevent long-press native Android context menu inside chat pane
+    document.addEventListener('contextmenu', function(e) {
+      const mm = document.getElementById('messages-modal');
+      if (mm && !mm.classList.contains('hidden') && mm.contains(e.target)) {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea') {
+          e.preventDefault();
+        }
+      }
+    }, true);
+
+    // Fix Three-Dot (⋮) outside click so menu option clicks ALWAYS execute smoothly before closing
+    window.ysChatMoreJustOpenedAt = 0;
+    const _origToggle = window.toggleChatMoreMenu;
+    if (typeof _origToggle === 'function') {
+      window.toggleChatMoreMenu = function(uid) {
+        window.ysChatMoreJustOpenedAt = Date.now();
+        return _origToggle.apply(this, arguments);
+      };
+    }
+    document.addEventListener('click', function(e) {
+      if (Date.now() - (window.ysChatMoreJustOpenedAt || 0) < 200) return;
+      const menu = document.getElementById('ys-chat-more-menu');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (menu.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('button[title="More options"]')) return;
+      menu.classList.add('hidden');
+    }, false);
+
+    // Apply Chat Theme cleanly to the actual scrollable message container
+    const _origApplyTheme = window.applySavedChatTheme;
+    window.applySavedChatTheme = function() {
+      const th = localStorage.getItem('ys_chat_theme') || 'doodle';
+      const themes = ['doodle', 'midnight', 'emerald', 'amoled'];
+      const targets = document.querySelectorAll('#chat-history, #chat-messages-box, #messages-modal .overflow-y-auto');
+      targets.forEach(el => {
+        themes.forEach(t => el.classList.remove('ys-chat-theme-' + t));
+        el.classList.add('ys-chat-theme-' + th);
+      });
+    };
   })();
 </script>
 </body>

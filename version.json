@@ -1,9 +1,9 @@
 {
-  "version": "v27.1",
-  "title": "Your Socially V.27.1",
-  "notes": "WhatsApp-style Chat upgrade: replaced header info button with 3-dot menu (View contact, Search, Media/links/docs, Mute notifications, Disappearing messages, Chat theme switcher, Clear chat, Block & Report), added crisp blue double-tick Seen indicator vs gray Delivered/Sent ticks, dark doodle chat wallpaper, and removed Live Mic Active text from Call screen.",
-  "sizeBytes": 907416,
-  "sizeKB": 886,
-  "sizeLabel": "886 KB",
+  "version": "v27.2",
+  "title": "Your Socially V.27.2",
+  "notes": "Fixed live Seen (sky-blue double check + mini avatar), Delivered (gray double check), and Sent (single check) ticks directly inside the active chat message bubbles; added clean Copy button; disabled native Android Select All / Web Search popup on long-press; and fixed 3-dot menu tap reliability & chat themes.",
+  "sizeBytes": 912898,
+  "sizeKB": 892,
+  "sizeLabel": "892 KB",
   "forceUpdate": true
 }
