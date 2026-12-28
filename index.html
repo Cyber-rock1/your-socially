@@ -4563,7 +4563,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.3';
+    const APP_BUILD_VERSION = 'v26.4';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6165,7 +6165,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.3').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.4').catch(() => {});
       });
     }
 
@@ -13980,6 +13980,119 @@
         return;
       }
     }, true);
+  })();
+</script>
+
+<script>
+  (function() {
+    // 1. Clean up temporary ?ys_upd_v=...&t=... cache-buster params after update reload so URL stays clean
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.has('ys_upd_v') || sp.has('t')) {
+        sp.delete('ys_upd_v');
+        sp.delete('t');
+        const cleanQ = sp.toString();
+        history.replaceState(history.state || { ysRoot: true }, '', window.location.pathname + (cleanQ ? '?' + cleanQ : '') + window.location.hash);
+      }
+    } catch (_) {}
+
+    // 2. Numeric semantic version comparison (e.g. "v26.4" vs "v26.3")
+    window.ysParseVerNums = function(v) {
+      return String(v || '0').replace(/^[^0-9]*/, '').split('.').map(n => parseInt(n, 10) || 0);
+    };
+    window.ysIsVerNewer = function(remote, local) {
+      const a = window.ysParseVerNums(remote);
+      const b = window.ysParseVerNums(local);
+      const len = Math.max(a.length, b.length);
+      for (let i = 0; i < len; i++) {
+        const av = a[i] || 0;
+        const bv = b[i] || 0;
+        if (av > bv) return true;
+        if (av < bv) return false;
+      }
+      return false;
+    };
+
+    // 3. When current APP_BUILD_VERSION matches last applied version, never prompt for it again!
+    try {
+      const curVer = (typeof APP_BUILD_VERSION !== 'undefined') ? String(APP_BUILD_VERSION) : '';
+      const lastAppVer = localStorage.getItem('ys_last_applied_ver') || '';
+      if (curVer && lastAppVer === curVer) {
+        const modal = document.getElementById('update-available-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+    } catch (_) {}
+
+    // 4. Replace applyAppUpdateNow so updating:
+    //    - Records ys_last_applied_ver + ys_last_applied_ts (stops infinite loop!)
+    //    - Clears ALL browser CacheStorage caches
+    //    - Unregisters stale Service Workers
+    //    - Fetches fresh index.html with cache:'no-store'
+    //    - Hard-reloads with unique cache-buster URL so browser NEVER loads old cached HTML
+    if (typeof window.applyAppUpdateNow === 'function') {
+      window.applyAppUpdateNow = async function() {
+        const targetVer = String((typeof latestServerVersion !== 'undefined' && latestServerVersion) || '');
+        try {
+          if (targetVer) {
+            localStorage.setItem('ys_last_applied_ver', targetVer);
+            localStorage.setItem('ys_last_applied_ts', String(Date.now()));
+          }
+        } catch (_) {}
+
+        try {
+          const btn = document.getElementById('upd-now-btn');
+          if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+          const later = document.getElementById('upd-later-btn');
+          if (later) later.classList.add('hidden');
+          const wrap = document.getElementById('upd-progress-wrap');
+          if (wrap) wrap.classList.remove('hidden');
+          const sz = (typeof latestUpdateSizeBytes !== 'undefined' && latestUpdateSizeBytes) || 880000;
+          if (typeof setUpdateProgressUI === 'function') {
+            setUpdateProgressUI(25, Math.round(sz * 0.25), sz, 'Clearing old cache...');
+          }
+
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+
+          if (typeof setUpdateProgressUI === 'function') {
+            setUpdateProgressUI(65, Math.round(sz * 0.65), sz, 'Downloading latest version...');
+          }
+          await fetch('./index.html?ys_upd_v=' + encodeURIComponent(targetVer || Date.now()) + '&t=' + Date.now(), { cache: 'no-store' });
+
+          if (typeof setUpdateProgressUI === 'function') {
+            setUpdateProgressUI(100, sz, sz, 'Update complete! Launching...');
+          }
+        } catch (_) {}
+
+        setTimeout(() => {
+          const q = '?ys_upd_v=' + encodeURIComponent(targetVer || 'latest') + '&t=' + Date.now();
+          window.location.replace(window.location.pathname + q + window.location.hash);
+        }, 420);
+      };
+    }
+
+    // 5. Safety guard: never show the update popup for an already-applied or non-newer version
+    setInterval(() => {
+      try {
+        const modal = document.getElementById('update-available-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const remoteVer = String((typeof latestServerVersion !== 'undefined' && latestServerVersion) || '');
+        const localVer = String((typeof APP_BUILD_VERSION !== 'undefined' && APP_BUILD_VERSION) || '');
+        const lastApplied = localStorage.getItem('ys_last_applied_ver') || '';
+        const lastAppliedTs = Number(localStorage.getItem('ys_last_applied_ts') || 0);
+        const recentlyAppliedSame = (remoteVer && lastApplied === remoteVer && (Date.now() - lastAppliedTs) < 24 * 60 * 60 * 1000);
+        const notNewer = (remoteVer && localVer && !window.ysIsVerNewer(remoteVer, localVer));
+        if (recentlyAppliedSame || notNewer) {
+          modal.classList.add('hidden');
+        }
+      } catch (_) {}
+    }, 600);
   })();
 </script>
 </body>

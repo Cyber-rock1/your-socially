@@ -1,9 +1,9 @@
 {
-  "version": "v26.3",
-  "title": "Your Socially V.26.3",
-  "notes": "Major Chat upgrade: isolated messages & calls strictly per account pair (no cross-account leaks), fixed persistent seen/read state (no stuck bold white unread text or blue dot), added Messenger-style Sent / Delivered / Seen ticks with mini profile avatar receipt, removed Bot from Home Online strip, and stabilized Phone Back button step-by-step navigation.",
-  "sizeBytes": 880825,
-  "sizeKB": 860,
-  "sizeLabel": "860 KB",
+  "version": "v26.4",
+  "title": "Your Socially V.26.4",
+  "notes": "Fixed the repeated update popup loop permanently: Service Worker now fetches index.html with cache:no-store, clears all old caches cleanly on update, tracks the applied version in localStorage so the same update is never prompted twice, and uses a cache-busted reload so the new version launches smoothly every time.",
+  "sizeBytes": 886030,
+  "sizeKB": 865,
+  "sizeLabel": "865 KB",
   "forceUpdate": true
 }

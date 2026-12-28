@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-socially-v26-3';
+const CACHE_NAME = 'your-socially-v26-4';
 const PRECACHE_URLS = ['./', './index.html', './cover.jpg', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
   // Network-first for HTML navigations, fallback to cached index.html so app works offline!
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
