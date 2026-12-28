@@ -2777,6 +2777,21 @@
               <div class="font-bold text-sm">Saved Posts</div>
               <div class="text-[11px] text-gray-500">Your bookmarks</div>
             </button>
+            <button onclick="checkInLocation()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
+              <i data-lucide="map-pin" class="w-6 h-6 text-rose-500 mb-2"></i>
+              <div class="font-bold text-sm">Check In</div>
+              <div class="text-[11px] text-gray-500">Share location</div>
+            </button>
+            <button onclick="openEventsModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
+              <i data-lucide="calendar" class="w-6 h-6 text-purple-500 mb-2"></i>
+              <div class="font-bold text-sm">Events</div>
+              <div class="text-[11px] text-gray-500">Upcoming events</div>
+            </button>
+            <button onclick="shareMyProfileIdCard()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
+              <i data-lucide="qr-code" class="w-6 h-6 text-cyan-500 mb-2"></i>
+              <div class="font-bold text-sm">Share ID</div>
+              <div class="text-[11px] text-gray-500">Share your YS code</div>
+            </button>
             ${canSeeAdminOption() ? `<button onclick="openAdminModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600 mb-2"></i>
               <div class="font-bold text-sm">Admin Panel</div>
@@ -4563,7 +4578,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.5';
+    const APP_BUILD_VERSION = 'v26.6';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5549,8 +5564,8 @@
 
       if (!others.some(u => u.id === activeChatUserId) && others[0]) activeChatUserId = others[0].id;
 
-      // Top real-time Online / Active strip (ONLY confirmed friends OR users with messages!)
-      const activeStripUsers = eligibleChatUsers.slice().sort((a, b) => {
+      // Top real-time Online / Active strip (ONLY real confirmed friends OR active chat contacts, NO bots/seed IDs!)
+      const activeStripUsers = eligibleChatUsers.filter(u => u && !isOfficialBotUser(u) && !/^u\d+$/.test(String(u.id || ''))).slice().sort((a, b) => {
         const oa = isUserTrulyOnline(a) ? 1 : 0;
         const ob = isUserTrulyOnline(b) ? 1 : 0;
         if (oa !== ob) return ob - oa;
@@ -6165,7 +6180,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.5').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.6').catch(() => {});
       });
     }
 
@@ -9309,9 +9324,11 @@
       const _myFrOnl = Array.isArray(_meOnl && _meOnl.friends) ? _meOnl.friends : [];
       const onlineFriends = state.users.filter(u => {
         if (!u || u.id === loggedInUserId || u.banned || isBlockedByMe(u.id)) return false;
-        if (isOfficialBotUser(u)) return false; // Hide Bot from Online/Active strip
+        if (isOfficialBotUser(u)) return false; // Hide Official Bot
+        if (/^u\d+$/.test(String(u.id || ''))) return false; // Hide demo/seed bot IDs (u1, u2, u3...)
         const isFr = !!(u.isFriend === true || _myFrOnl.includes(u.id) || (Array.isArray(u.friends) && u.friends.includes(loggedInUserId)));
-        const hasMsg = Array.isArray(state.messages && state.messages[u.id]) && state.messages[u.id].length > 0;
+        const pairMsgs = window.ysFilterOwnMessages ? window.ysFilterOwnMessages((state.messages && state.messages[u.id]) || [], u.id) : ((state.messages && state.messages[u.id]) || []);
+        const hasMsg = pairMsgs.length > 0;
         if (!isFr && !hasMsg) return false;
         return (typeof isUserTrulyOnline === 'function' && isUserTrulyOnline(u));
       }).slice(0, 14);
@@ -9581,14 +9598,7 @@
     const _v17OrigRenderFeedHtml = renderFeedHtml;
     renderFeedHtml = function() {
       const html = _v17OrigRenderFeedHtml();
-      const v17Bar = `
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" onclick="checkInLocation()" class="px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-500 text-[11px] font-extrabold whitespace-nowrap shrink-0">📍 Check In</button>
-          <button type="button" onclick="openEventsModal()" class="px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-500 text-[11px] font-extrabold whitespace-nowrap shrink-0">🎉 Events</button>
-          <button type="button" onclick="switchTab('market')" class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold whitespace-nowrap shrink-0">🛍️ Market</button>
-          <button type="button" onclick="shareMyProfileIdCard()" class="px-3 py-1.5 rounded-full bg-cyan-500/15 text-cyan-500 text-[11px] font-extrabold whitespace-nowrap shrink-0">📱 Share ID</button>
-        </div>
-      `;
+      const v17Bar = '';
       return v17Bar + html;
     };
 
@@ -14103,7 +14113,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v26-5';
+        const ACTIVE_CACHE = 'your-socially-v26-6';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {

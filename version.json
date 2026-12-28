@@ -1,9 +1,9 @@
 {
-  "version": "v26.5",
-  "title": "Your Socially V.26.5",
-  "notes": "Permanent Master Back Button Controller (single unified capture-phase handler with double-back-to-exit protection) so Back works reliably from every modal, chat, profile, and tab; plus zero-stale-cache Service Worker (never precaches HTML, purges old caches automatically on boot, disables legacy v15 PTR) so refreshing never brings back an older version.",
-  "sizeBytes": 891259,
-  "sizeKB": 870,
-  "sizeLabel": "870 KB",
+  "version": "v26.6",
+  "title": "Your Socially V.26.6",
+  "notes": "Moved Check In, Events, Market & Share ID shortcuts from Home News Feed into the Menu grid, and strictly filtered Home Online & Chat Active Now strips to hide Bot and demo/seed IDs so only real confirmed Friends or active chat contacts who are online appear.",
+  "sizeBytes": 891870,
+  "sizeKB": 871,
+  "sizeLabel": "871 KB",
   "forceUpdate": true
 }
