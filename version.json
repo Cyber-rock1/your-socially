@@ -1,9 +1,9 @@
 {
-  "version": "v28.3",
-  "title": "Your Socially V28.3",
-  "notes": "Messenger ব্যাক বাটন ফিক্স: চ্যাট বক্স থেকে ফোনের ব্যাক বাটন চাপলে সরাসরি Home-এ না গিয়ে এখন ঠিক Facebook Messenger-এর মতো আগে Chat List-এ ফিরবে। আর নেট চলে গেলে শুধু 'No Internet' ও নেট ফিরলে শুধু 'Online' দেখাবে এবং নেট ছাড়াও অ্যাপ চালানো যাবে।",
-  "sizeBytes": 969810,
-  "sizeKB": 947,
-  "sizeLabel": "947 KB",
+  "version": "v28.4",
+  "title": "Your Socially V28.4",
+  "notes": "নতুন অ্যাকাউন্টের খালি চ্যাট লিস্ট ফিক্স (শুধু Friend বা চ্যাট থাকলেই দেখাবে), ডান পাশের ভাসমান স্ক্রল আইকন ও স্ক্রলবার সরানো হয়েছে, অ্যাপ ওপেনিং স্পিড অনেক দ্রুত করা হয়েছে, Facebook-স্টাইল Continue সাইনআপ এবং ব্যাকগ্রাউন্ডে কল এলে ফুল-স্ক্রিন নোটিফিকেশন (Answer/Decline)।",
+  "sizeBytes": 976472,
+  "sizeKB": 954,
+  "sizeLabel": "954 KB",
   "forceUpdate": true
 }

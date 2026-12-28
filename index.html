@@ -392,7 +392,7 @@
         </div>
         <p id="signup-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 dark:bg-red-950/40 px-3 py-2 rounded-lg"></p>
         <button type="submit" class="w-full py-3 mt-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
-          Sign Up &amp; Open App
+          Continue
         </button>
       </form>
     </div>
@@ -4626,7 +4626,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v28.3';
+    const APP_BUILD_VERSION = 'v28.4';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -4780,11 +4780,11 @@
       if (!sp) return;
       sp.style.opacity = '0';
       sp.style.pointerEvents = 'none';
-      setTimeout(() => { sp.classList.add('hidden'); }, 480);
+      setTimeout(() => { sp.classList.add('hidden'); }, 220);
     }
 
     window.addEventListener('load', () => {
-      setTimeout(hideSplashScreen, 1050);
+      setTimeout(hideSplashScreen, 120);
       setTimeout(() => checkForAppUpdate(false), 1200); setInterval(() => { if (navigator.onLine) checkForAppUpdate(false); }, 120000);
       // Confirm new version after auto-update reload
       try {
@@ -6230,7 +6230,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=28.3').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=28.4').catch(() => {});
       });
     }
 
@@ -14165,7 +14165,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v28-3';
+        const ACTIVE_CACHE = 'your-socially-v28-4';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -15893,6 +15893,150 @@ setTimeout(updateInstallButtonsVisibility, 300);
         }
         if (typeof renderApp === 'function') setTimeout(renderApp, 800);
       } catch (_) {}
+    });
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V28.4: Clean Empty Chat List for New Accounts, Remove Right-Side Scroll Indicator, Instant Startup & Full-Screen Incoming Call Alert ===================== -->
+<style id="ys-v284-clean-ui">
+  /* Completely remove floating right-side scroll-to-top button AND side scrollbar thumb */
+  #ys-scroll-top-btn, .ys-scroll-top-btn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  html, body, .overflow-y-auto, #msg-threads, #msg-history {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .overflow-y-auto::-webkit-scrollbar,
+  #msg-threads::-webkit-scrollbar,
+  #msg-history::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  /* Hide legacy blue unread dot when red unread count badge is shown */
+  button:has(.ys-unread-red-badge) .bg-blue-500.rounded-full,
+  button:has(.ys-unread-red-badge) .bg-\[\#0084FF\].rounded-full {
+    display: none !important;
+  }
+</style>
+
+<script>
+  (function() {
+    // 1. Helper: check if user is actually a Friend OR has real 1:1 chat history with me
+    function isConnectedOrHasChat(otherUid) {
+      if (!otherUid || typeof loggedInUserId === 'undefined' || !loggedInUserId) return false;
+      const uid = String(otherUid);
+      const me = (state.users || []).find(u => u && String(u.id) === String(loggedInUserId));
+      const other = (state.users || []).find(u => u && String(u.id) === uid);
+      if (!other || String(other.id) === String(loggedInUserId)) return false;
+
+      // Real friend check (supports both friends array and legacy isFriend boolean)
+      const myFriends = (me && Array.isArray(me.friends)) ? me.friends.map(String) : [];
+      if (myFriends.includes(uid)) return true;
+      if (other.isFriend === true && !me?.createdAt) return true;
+
+      // Real 1:1 chat/call history check
+      const list = (state.messages && Array.isArray(state.messages[uid])) ? state.messages[uid] : [];
+      const hasRealMsg = list.some(m => {
+        if (!m || m.deletedForMe) return false;
+        if (m.to) {
+          const pA = String(m.from) === String(loggedInUserId) && String(m.to) === uid;
+          const pB = String(m.from) === uid && String(m.to) === String(loggedInUserId);
+          return pA || pB;
+        }
+        // Only trust legacy messages without explicit `to` if sender/recipient isn't stale
+        return String(m.from) === String(loggedInUserId) || String(m.from) === uid;
+      });
+      return hasRealMsg;
+    }
+
+    // 2. Wrap renderMessagesModal so brand-new accounts NEVER see unrelated strangers in Chat List or Active Now strip!
+    const _v284PrevRender = window.renderMessagesModal;
+    window.renderMessagesModal = function() {
+      if (typeof _v284PrevRender === 'function') _v284PrevRender();
+      const q = (typeof chatSearchQuery !== 'undefined' ? String(chatSearchQuery || '') : '').trim();
+      if (q) return; // When searching by ID Code, keep ID search results visible!
+
+      const threadsEl = document.getElementById('msg-threads');
+      if (!threadsEl) return;
+
+      // Filter full-width chat list rows strictly to Friends / real conversations
+      const rowBtns = Array.from(threadsEl.querySelectorAll('button[onclick*="openChatWith("]'))
+        .filter(btn => btn.className.includes('w-full'));
+      let visibleRows = 0;
+      rowBtns.forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        const m = oc.match(/openChatWith\(['"]([^'"]+)['"]\)/);
+        const uid = m ? m[1] : '';
+        const keep = isConnectedOrHasChat(uid);
+        btn.style.display = keep ? '' : 'none';
+        if (keep) visibleRows++;
+      });
+
+      // Filter Active Now horizontal avatar strip strictly to Friends / real conversations
+      const storyBtns = Array.from(threadsEl.querySelectorAll('button[onclick*="openChatWith("]'))
+        .filter(btn => !btn.className.includes('w-full'));
+      storyBtns.forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        const m = oc.match(/openChatWith\(['"]([^'"]+)['"]\)/);
+        const uid = m ? m[1] : '';
+        btn.style.display = isConnectedOrHasChat(uid) ? '' : 'none';
+      });
+
+      // Remove old empty hint before re-evaluating
+      threadsEl.querySelectorAll('.ys-empty-inbox-hint').forEach(el => el.remove());
+      if (visibleRows === 0) {
+        const hint = document.createElement('div');
+        hint.className = 'ys-empty-inbox-hint text-center py-10 px-4 text-xs text-gray-400';
+        hint.innerHTML = '<div class="text-2xl mb-2">💬</div><div class="font-bold text-gray-200 mb-1">No chats yet</div><div>Search by <b>ID Code</b> above to add friends or start a conversation.</div>';
+        threadsEl.appendChild(hint);
+      }
+    };
+
+    // 3. Full-Screen Incoming Call Background Alert Helper (Service Worker Notification with Answer/Decline)
+    window.ysShowIncomingCallOsNotification = function(callerName, callerAvatar, callId, isVideo) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const title = (isVideo ? 'Video Call · ' : 'Voice Call · ') + (callerName || 'Your Socially');
+        const opts = {
+          body: (callerName || 'Someone') + (isVideo ? ' is video calling you' : ' is calling you'),
+          icon: callerAvatar || './icon-192.png',
+          badge: './icon-192.png',
+          tag: 'ys-incoming-call-' + (callId || Date.now()),
+          renotify: true,
+          requireInteraction: true,
+          vibrate: [500, 250, 500, 250, 500],
+          data: { callId: callId || '', type: 'incoming-call' },
+          actions: [
+            { action: 'accept', title: 'Answer' },
+            { action: 'decline', title: 'Decline' }
+          ]
+        };
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, opts).catch(() => {});
+          }).catch(() => {});
+        } else {
+          new Notification(title, opts);
+        }
+      } catch (_) {}
+    };
+
+    // Ask notification permission softly once user logs in (needed for background incoming call alerts)
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        try {
+          if (typeof loggedInUserId !== 'undefined' && loggedInUserId && 'Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+        } catch (_) {}
+      }, 4500);
     });
   })();
 </script>
