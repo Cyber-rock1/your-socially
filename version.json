@@ -1,9 +1,9 @@
 {
-  "version": "v27.3",
-  "title": "Your Socially V.27.3",
-  "notes": "Added real Download App (Mobile PWA Installer) button on the Sign In screen and inside Menu: triggers native Android Install popup directly when available, shows a clean Bengali Android/iPhone Install Guide modal otherwise, and auto-hides once installed.",
-  "sizeBytes": 919314,
-  "sizeKB": 898,
-  "sizeLabel": "898 KB",
+  "version": "v27.4",
+  "title": "Your Socially V.27.4",
+  "notes": "Removed Download App buttons from Menu, stopped any .html file download (all Download buttons now trigger real Mobile App/PWA install), placed prominent Download App button directly below Create New Account on the Sign In screen, hid floating Go Pro pill on Sign In, and added manifest fallback.",
+  "sizeBytes": 920390,
+  "sizeKB": 899,
+  "sizeLabel": "899 KB",
   "forceUpdate": true
 }

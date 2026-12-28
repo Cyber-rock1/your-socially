@@ -141,6 +141,10 @@
     display: none !important;
   }
 </style>
+<style id="ys-v274-signin-clean">
+  body:has(#auth-screen:not(.hidden)) #ys-pro-fab { display: none !important; }
+  /* Hide legacy duplicate footer Download App link if needed, keep clean */
+</style>
 </head>
 <body class="bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] min-h-screen transition-colors duration-200">
 
@@ -279,10 +283,10 @@
     </div>
 
     <!-- Center Login / Create Account Grid -->
-    <div class="max-w-5xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+    <div class="max-w-5xl w-full mx-auto my-3 sm:my-6 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-12 items-center">
       <!-- Left Branding -->
       <div class="text-center lg:text-left">
-        <div class="inline-flex items-center gap-3 mb-4">
+        <div class="inline-flex items-center gap-3 mb-2 sm:mb-4">
           <img src="data:image/jpeg;base64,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" alt="Your Socially" class="w-14 h-14 rounded-2xl object-cover shadow-lg ring-2 ring-blue-500/30" />
           <div class="text-left">
             <h1 id="auth-app-name" class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--brand);">Your Socially</h1>
@@ -296,9 +300,9 @@
       </div>
 
       <!-- Right Login Card -->
-      <div class="w-full max-w-md mx-auto bg-white dark:bg-[#242526] rounded-3xl p-6 sm:p-7 shadow-xl border border-gray-200 dark:border-[#3E4042]">
+      <div class="w-full max-w-md mx-auto bg-white dark:bg-[#242526] rounded-3xl p-5 sm:p-7 shadow-xl border border-gray-200 dark:border-[#3E4042]">
         <h2 class="text-xl font-extrabold mb-1">Sign In</h2>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Login with your Gmail / Email or ID Code</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Login with your Gmail / Email or ID Code</p>
 
         <form onsubmit="handleUserLogin(event)" class="flex flex-col gap-3">
           <input id="login-email" required type="text" placeholder="Gmail / Email or ID Code (e.g. YS-10001)" class="w-full px-4 py-3 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
@@ -315,7 +319,7 @@
           <button type="button" onclick="openModal('forgot-password-modal')" class="text-xs font-bold text-[#1877F2] hover:underline self-center mt-0.5">Forgot password? / Recover Account</button>
         </form>
 
-        <div class="flex items-center gap-3 my-4">
+        <div class="flex items-center gap-3 my-3">
           <div class="flex-1 h-px bg-gray-200 dark:bg-[#3E4042]"></div>
           <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">or</span>
           <div class="flex-1 h-px bg-gray-200 dark:bg-[#3E4042]"></div>
@@ -331,7 +335,7 @@
           <span>Continue with Google (Gmail)</span>
         </button>
 
-        <div class="my-4 border-t border-gray-200 dark:border-[#3E4042]"></div>
+        <div class="my-3 border-t border-gray-200 dark:border-[#3E4042]"></div>
 
         <!-- Bottom Create Account Button -->
         <button onclick="openModal('signup-modal')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
@@ -339,8 +343,8 @@
         </button>
 
         <!-- Download / Install Mobile App Button (PWA) -->
-        <button type="button" onclick="ysTriggerInstallApp()" class="ys-install-app-btn mt-3 w-full py-3 px-4 rounded-xl text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 active:scale-[0.98] transition" style="background: linear-gradient(135deg, #1877F2 0%, #6366F1 100%);">
-          <i data-lucide="download" class="w-4 h-4"></i>
+        <button type="button" id="ys-signin-download-app-btn" onclick="ysTriggerInstallApp()" class="ys-install-app-btn mt-2.5 w-full py-3 px-4 rounded-xl text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 active:scale-[0.98] transition" style="background: linear-gradient(135deg, #1877F2 0%, #6366F1 100%);">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
           <span>Download App</span>
         </button>
 
@@ -601,7 +605,7 @@
 
           <div class="my-2 border-t border-gray-200 dark:border-[#3E4042]"></div>
 
-          <button onclick="downloadAppHtml()" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+          <button onclick="ysTriggerInstallApp()" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-semibold text-emerald-600 dark:text-emerald-400">
             <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-100 dark:bg-emerald-900/40"><i data-lucide="download" class="w-4 h-4"></i></span>
             Download App
           </button>
@@ -1017,7 +1021,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="downloadAppHtml()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700"><i data-lucide="download" class="w-3.5 h-3.5"></i>Download App</button>
+          <button onclick="ysTriggerInstallApp()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700"><i data-lucide="download" class="w-3.5 h-3.5"></i>Download App</button>
           <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100">Logout</button>
           <button onclick="closeModal('admin-modal')" class="w-8 h-8 rounded-full hover:bg-gray-200 dark:hover:bg-[#3A3B3C] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -1831,7 +1835,7 @@
         ["switchTab('notifications')", 'notifs'],
         ["switchTab('saved')", 'saved'],
         ["switchTab('settings')", 'settings'],
-        ["downloadAppHtml()", 'download'],
+        ["ysTriggerInstallApp()", 'download'],
         ["logoutUser()", 'logout'],
       ];
       sideLabelMap.forEach(([oc, key]) => {
@@ -2817,11 +2821,6 @@
               <div class="font-bold text-sm">Share ID</div>
               <div class="text-[11px] text-gray-500">Share your YS code</div>
             </button>
-            <button onclick="ysTriggerInstallApp()" class="ys-install-app-btn p-4 rounded-2xl bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border border-blue-500/35 text-left digital-card">
-              <i data-lucide="smartphone" class="w-6 h-6 text-blue-400 mb-2"></i>
-              <div class="font-bold text-sm text-blue-300">Download App</div>
-              <div class="text-[11px] text-gray-400">Install on phone</div>
-            </button>
             ${canSeeAdminOption() ? `<button onclick="openAdminModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600 mb-2"></i>
               <div class="font-bold text-sm">Admin Panel</div>
@@ -2841,10 +2840,6 @@
             <button onclick="checkForAppUpdate(true)" class="p-3 rounded-2xl hover:bg-gray-100 dark:hover:bg-[#3A3B3C] flex items-center justify-between text-sm font-semibold">
               <span class="flex items-center gap-3"><i data-lucide="refresh-cw" class="w-5 h-5 text-blue-600"></i>Check for Updates</span>
               <span class="text-xs font-mono text-gray-500">${escapeHtml(APP_BUILD_VERSION)}</span>
-            </button>
-            <button onclick="downloadAppHtml()" class="p-3 rounded-2xl hover:bg-gray-100 dark:hover:bg-[#3A3B3C] flex items-center justify-between text-sm font-semibold">
-              <span class="flex items-center gap-3"><i data-lucide="download" class="w-5 h-5 text-emerald-600"></i>Download App</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
             </button>
             <button onclick="logoutUser()" class="p-3 rounded-2xl hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-3 text-sm font-bold text-red-600">
               <i data-lucide="log-out" class="w-5 h-5"></i>Log Out
@@ -2962,7 +2957,7 @@
               }).join('')}
             </div>` : '<p class="text-xs text-gray-400">No blocked users.</p>'}
             <div class="mt-4 pt-3 border-t border-gray-100 dark:border-[#3E4042] flex items-center justify-between">
-              <div class="flex gap-2 flex-wrap"><button onclick="checkForAppUpdate(true)" class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-xs font-bold flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Check Update</button><button onclick="downloadAppHtml()" class="px-4 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>${t('download')}</button></div>
+              <div class="flex gap-2 flex-wrap"><button onclick="checkForAppUpdate(true)" class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-xs font-bold flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Check Update</button><button onclick="ysTriggerInstallApp()" class="px-4 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>${t('download')}</button></div>
               <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700">${t('logout')}</button>
             </div>
           </div>
@@ -4131,17 +4126,11 @@
       }
     });
 
-    // ---- Download Full App HTML ----
+    // ---- Download / Install Mobile App (NEVER downloads .html/.zip) ----
     window.downloadAppHtml = function() {
-      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Your_Socially_${state.config.version}.html`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('App HTML downloaded!', 'success');
+      if (typeof window.ysTriggerInstallApp === 'function') {
+        window.ysTriggerInstallApp();
+      }
     };
 
     // ---- Admin Panel System ----
@@ -4212,7 +4201,7 @@
                 <h4 class="font-bold text-sm mb-1">Quick Actions</h4>
                 <button onclick="switchAdminTab('verify')" class="w-full py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 font-bold">Verify / PRO / Suspend by ID Code</button>
                 <button onclick="switchAdminTab('code')" class="w-full py-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 font-bold">Open Full Code Editor</button>
-                <button onclick="downloadAppHtml()" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Download App HTML</button>
+                <button onclick="ysTriggerInstallApp()" class="ys-install-app-btn w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Install Mobile App</button>
               </div>
               <button onclick="switchAdminTab('upgrade')" class="w-full py-2 rounded-xl text-white text-xs font-bold" style="background: var(--brand);">Push New Upgrade</button>
             </div>
@@ -4447,7 +4436,7 @@
             </div>
             <div class="bg-white dark:bg-[#242526] p-5 rounded-2xl border border-gray-200 dark:border-[#3E4042] flex flex-col gap-3">
               <h4 class="font-bold text-base">Backup &amp; Download</h4>
-              <button onclick="downloadAppHtml()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Download App (.html)</button>
+              <button onclick="ysTriggerInstallApp()" class="ys-install-app-btn w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Install Mobile App</button>
               <button onclick="exportAppJson()" class="w-full py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold">Export Data Backup (JSON)</button>
               <label class="w-full py-2.5 rounded-xl border border-gray-300 dark:border-[#4E4F50] text-xs font-bold flex items-center justify-center cursor-pointer">Import Backup JSON<input type="file" accept="application/json" class="hidden" onchange="importAppJson(event)" /></label>
               <button onclick="resetAppDefaults()" class="w-full py-2 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 text-xs font-bold">Reset Factory Defaults</button>
@@ -4611,7 +4600,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.3';
+    const APP_BUILD_VERSION = 'v27.4';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6215,7 +6204,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.3').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.4').catch(() => {});
       });
     }
 
@@ -14177,7 +14166,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-3';
+        const ACTIVE_CACHE = 'your-socially-v27-4';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14721,7 +14710,7 @@
   })();
 </script>
 
-<!-- ===================== v27.3: Real Mobile App Download / PWA Installer ===================== -->
+<!-- ===================== v27.4: Sign In Download App & No HTML Download / PWA Installer ===================== -->
 <div id="ys-install-guide-modal" class="hidden fixed inset-0 z-[100001] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
   <div class="w-full max-w-sm bg-[#1F242D] text-white rounded-3xl border border-white/10 shadow-2xl overflow-hidden animate-fade-up">
     <div class="p-5 pb-4 flex items-center gap-3 border-b border-white/10">
@@ -14820,6 +14809,48 @@
         } catch (_) {}
       }
     };
+
+
+    // v27.4: Ensure valid Web App Manifest exists for native Android App install (never downloads .html)
+    (function ensureManifest() {
+      const existing = document.querySelector('link[rel="manifest"]');
+      const href = existing ? existing.getAttribute('href') : 'manifest.json';
+      if (!href) return;
+      fetch(href, { method: 'GET', cache: 'no-store' }).then(r => {
+        if (r.ok) return;
+        throw new Error('manifest missing');
+      }).catch(() => {
+        try {
+          const iconImg = document.querySelector('#auth-screen img');
+          const iconSrc = iconImg && iconImg.src && iconImg.src.startsWith('data:')
+            ? iconImg.src
+            : (location.origin + location.pathname.replace(/[^/]*$/, '') + 'cover.jpg');
+          const manifestObj = {
+            name: 'Your Socially',
+            short_name: 'Your Socially',
+            description: 'Connect, share moments, message, voice & video call.',
+            start_url: location.origin + location.pathname,
+            scope: location.origin + location.pathname.replace(/[^/]*$/, ''),
+            display: 'standalone',
+            background_color: '#18191A',
+            theme_color: '#1877F2',
+            icons: [
+              { src: iconSrc, sizes: '192x192', type: 'image/jpeg', purpose: 'any maskable' },
+              { src: iconSrc, sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const blobUrl = URL.createObjectURL(blob);
+          let link = document.querySelector('link[rel="manifest"]');
+          if (!link) {
+            link = document.createElement('link');
+            link.rel = 'manifest';
+            document.head.appendChild(link);
+          }
+          link.href = blobUrl;
+        } catch (_) {}
+      });
+    })();
 
     setTimeout(updateInstallButtonsVisibility, 300);
     window.addEventListener('load', () => setTimeout(updateInstallButtonsVisibility, 500));
