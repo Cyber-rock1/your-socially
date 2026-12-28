@@ -4563,7 +4563,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.4';
+    const APP_BUILD_VERSION = 'v26.5';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6165,7 +6165,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.4').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.5').catch(() => {});
       });
     }
 
@@ -8902,7 +8902,7 @@
     let ptrPulling = false;
     let ptrBusy = false;
 
-    function triggerInAppRefresh() {
+    function triggerInAppRefresh() { return; // Disabled legacy v15 PTR in v26.5
       if (ptrBusy) return;
       ptrBusy = true;
       const pill = document.getElementById('ys-ptr-pill');
@@ -14093,6 +14093,150 @@
         }
       } catch (_) {}
     }, 600);
+  })();
+</script>
+
+<!-- ===================== v26.5: Permanent Master Back Button Controller + Zero-Stale-Cache Guard ===================== -->
+<script>
+  (function() {
+    // A) Automatically delete any stale older Service Worker caches on startup
+    //    so refreshing from ANY screen never resurrects an older app version!
+    try {
+      if ('caches' in window) {
+        const ACTIVE_CACHE = 'your-socially-v26-5';
+        caches.keys().then(keys => {
+          keys.forEach(k => {
+            if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
+              caches.delete(k).catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      }
+      // Always tell active Service Worker to check for updates immediately
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          regs.forEach(r => { try { r.update(); } catch (_) {} });
+        }).catch(() => {});
+      }
+    } catch (_) {}
+
+    // B) Master Unified History Trap & Back Button Coordinator
+    let _lastExitWarnAt = 0;
+
+    function _ysPushTrap() {
+      try {
+        history.pushState({ ysTrap: true, ts: Date.now() }, '');
+      } catch (_) {}
+    }
+
+    // Seed initial history trap so first Android Back press is always caught inside the app
+    try {
+      if (!history.state || !history.state.ysTrap) {
+        history.replaceState({ ysRoot: true }, '');
+        history.pushState({ ysTrap: true, ts: Date.now() }, '');
+      }
+    } catch (_) {}
+
+    // Capture phase listener with stopImmediatePropagation so NO conflicting older listener can fire!
+    window.addEventListener('popstate', function(ev) {
+      try { ev.stopImmediatePropagation(); } catch (_) {}
+
+      // 1) Active Call modal: keep alive (prevent accidental call drop)
+      const callModal = document.getElementById('call-modal');
+      if (callModal && !callModal.classList.contains('hidden')) {
+        _ysPushTrap();
+        return;
+      }
+
+      // 2) Chat Info sheet open -> close Chat Info (stay inside the chat)
+      const infoModal = document.getElementById('chat-info-modal');
+      if (infoModal && !infoModal.classList.contains('hidden')) {
+        infoModal.classList.add('hidden');
+        _ysPushTrap();
+        return;
+      }
+
+      // 3) Top-most secondary modal / overlay -> close it cleanly
+      const overlayIds = [
+        'story-viewer-modal',
+        'story-modal',
+        'img-viewer-modal',
+        'lightbox-modal',
+        'share-modal',
+        'report-modal',
+        'comments-page-modal',
+        'create-page-modal',
+        'page-profile-modal',
+        'events-modal',
+        'edit-profile-modal',
+        'settings-modal',
+        'ys-pro-modal',
+        'ys-pro-admin-modal',
+        'admin-modal'
+      ];
+      for (const oid of overlayIds) {
+        const el = document.getElementById(oid);
+        if (el && !el.classList.contains('hidden')) {
+          if (oid === 'story-viewer-modal' && typeof closeStoryViewer === 'function') {
+            try { closeStoryViewer(); } catch (_) { el.classList.add('hidden'); }
+          } else if (typeof closeModal === 'function') {
+            try { closeModal(oid); } catch (_) { el.classList.add('hidden'); }
+          } else {
+            el.classList.add('hidden');
+          }
+          _ysPushTrap();
+          return;
+        }
+      }
+
+      // 4) Inside Messenger modal: if inside a mobile chat thread -> go back to Inbox; else close Messenger
+      const msgModal = document.getElementById('messages-modal');
+      if (msgModal && !msgModal.classList.contains('hidden')) {
+        if (typeof mobileChatOpen !== 'undefined' && mobileChatOpen && typeof openMobileChatPane === 'function') {
+          openMobileChatPane(false);
+          _ysPushTrap();
+          return;
+        }
+        if (typeof closeMessengerModal === 'function') {
+          closeMessengerModal();
+        } else {
+          msgModal.classList.add('hidden');
+        }
+        _ysPushTrap();
+        return;
+      }
+
+      // 5) Viewing another user's profile -> return to previous screen (Chat / Tab / Feed)
+      if (typeof activeTab !== 'undefined' && activeTab === 'userprofile') {
+        if (typeof goBackFromProfile === 'function') {
+          goBackFromProfile();
+        } else if (typeof switchTab === 'function') {
+          switchTab('feed');
+        }
+        _ysPushTrap();
+        return;
+      }
+
+      // 6) On any secondary tab (Profile, Friends, Market, Pages, Notifications, Menu) -> Home News Feed
+      if (typeof activeTab !== 'undefined' && activeTab !== 'feed') {
+        if (typeof switchTab === 'function') {
+          switchTab('feed');
+        } else {
+          activeTab = 'feed';
+          if (typeof renderApp === 'function') renderApp();
+        }
+        _ysPushTrap();
+        return;
+      }
+
+      // 7) Already on Home News Feed -> double-back-to-exit protection
+      const now = Date.now();
+      if (now - _lastExitWarnAt > 2400) {
+        _lastExitWarnAt = now;
+        if (typeof showToast === 'function') showToast('আবার Back চাপলে অ্যাপ বন্ধ হবে', 'info');
+        _ysPushTrap();
+      }
+    }, true);
   })();
 </script>
 </body>

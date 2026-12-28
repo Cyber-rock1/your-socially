@@ -1,9 +1,9 @@
 {
-  "version": "v26.4",
-  "title": "Your Socially V.26.4",
-  "notes": "Fixed the repeated update popup loop permanently: Service Worker now fetches index.html with cache:no-store, clears all old caches cleanly on update, tracks the applied version in localStorage so the same update is never prompted twice, and uses a cache-busted reload so the new version launches smoothly every time.",
-  "sizeBytes": 886030,
-  "sizeKB": 865,
-  "sizeLabel": "865 KB",
+  "version": "v26.5",
+  "title": "Your Socially V.26.5",
+  "notes": "Permanent Master Back Button Controller (single unified capture-phase handler with double-back-to-exit protection) so Back works reliably from every modal, chat, profile, and tab; plus zero-stale-cache Service Worker (never precaches HTML, purges old caches automatically on boot, disables legacy v15 PTR) so refreshing never brings back an older version.",
+  "sizeBytes": 891259,
+  "sizeKB": 870,
+  "sizeLabel": "870 KB",
   "forceUpdate": true
 }

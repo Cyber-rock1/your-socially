@@ -1,5 +1,5 @@
-const CACHE_NAME = 'your-socially-v26-4';
-const PRECACHE_URLS = ['./', './index.html', './cover.jpg', './cafe.jpg', './river.jpg'];
+const CACHE_NAME = 'your-socially-v26-5';
+const PRECACHE_URLS = ['./cover.jpg', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -22,51 +22,32 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never serve stale version.json
-  if (url.pathname.endsWith('version.json')) {
-    e.respondWith(fetch(req, { cache: 'no-store' }));
-    return;
-  }
-
-  // Network-first for HTML navigations, fallback to cached index.html so app works offline!
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  // Never cache version.json or HTML pages (prevents stale old version resurrecting on refresh!)
+  if (url.pathname.endsWith('version.json') || req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     e.respondWith(
       fetch(req, { cache: 'no-store' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
-          }
-          return res;
-        })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     );
     return;
   }
 
-  // Cache images & static assets as user views them so offline browsing keeps showing them
-  if (req.destination === 'image' || req.destination === 'style' || req.destination === 'script' || req.destination === 'font') {
+  // Cache-first for static image assets only
+  if (url.origin === self.location.origin && /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then((cached) => {
-        const net = fetch(req)
-          .then((res) => {
-            if (res && (res.ok || res.type === 'opaque')) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || net;
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => cached);
       })
     );
-    return;
   }
-
-  e.respondWith(fetch(req).catch(() => caches.match(req)));
 });
 
-// Incoming Call OS Notification Click Handler (Answer / Decline / Open)
 self.addEventListener('notificationclick', (e) => {
   const notif = e.notification;
   const data = (notif && notif.data) || {};
@@ -109,11 +90,10 @@ self.addEventListener('notificationclick', (e) => {
   );
 });
 
-// Web Push Listener (supports future server-side FCM / Web Push wakeup)
 self.addEventListener('push', (e) => {
   let payload = {};
   try { payload = e.data ? e.data.json() : {}; } catch (_) {
-    payload = { title: 'Incoming Call', body: e.data ? e.data.text() : 'Someone is calling you on Your Socially.' };
+    payload = { title: 'Your Socially', body: e.data ? e.data.text() : 'New activity on Your Socially.' };
   }
   const callerName = payload.callerName || payload.title || 'Your Socially';
   const isVideo = !!payload.isVideo;
