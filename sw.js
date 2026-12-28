@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-socially-v27-0';
+const CACHE_NAME = 'your-socially-v27-1';
 const PRECACHE_URLS = ['./cover.jpg', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {

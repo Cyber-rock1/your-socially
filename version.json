@@ -1,9 +1,9 @@
 {
-  "version": "v27.0",
-  "title": "Your Socially V.27.0",
-  "notes": "Upgraded Audio & Video Calls to HD two-way sound (48kHz Opus 96kbps SDP boost with FEC, echo cancellation & noise suppression, guaranteed unmuted remote audio playback with autoplay unlock, echo-free audio routing, HD badge, and automatic ICE reconnect on weak networks).",
-  "sizeBytes": 897462,
-  "sizeKB": 876,
-  "sizeLabel": "876 KB",
+  "version": "v27.1",
+  "title": "Your Socially V.27.1",
+  "notes": "WhatsApp-style Chat upgrade: replaced header info button with 3-dot menu (View contact, Search, Media/links/docs, Mute notifications, Disappearing messages, Chat theme switcher, Clear chat, Block & Report), added crisp blue double-tick Seen indicator vs gray Delivered/Sent ticks, dark doodle chat wallpaper, and removed Live Mic Active text from Call screen.",
+  "sizeBytes": 907416,
+  "sizeKB": 886,
+  "sizeLabel": "886 KB",
   "forceUpdate": true
 }

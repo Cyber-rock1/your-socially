@@ -926,7 +926,7 @@
         </div>
         <h3 id="call-peer-name" class="text-2xl font-extrabold mb-1.5"></h3>
         <p id="call-status-text" class="text-sm text-emerald-400 font-semibold">Calling...</p>
-        <p id="call-mic-indicator" class="mt-2.5 text-[11px] text-gray-300 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5"></p>
+        <p id="call-mic-indicator" class="hidden"></p>
       </div>
 
       <!-- Call Controls -->
@@ -3891,7 +3891,7 @@
         if (localMediaStream) {
           localMediaStream.getAudioTracks().forEach(t => { t.enabled = true; });
         }
-        if (micInd) micInd.textContent = isVideo ? 'Live Mic & Camera Active' : 'Live Mic Active';
+        if (micInd) { micInd.textContent = ''; micInd.classList.add('hidden'); }
         if (isVideo && vidEl) {
           vidEl.srcObject = localMediaStream;
           vidEl.classList.remove('hidden');
@@ -4600,7 +4600,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.0';
+    const APP_BUILD_VERSION = 'v27.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5775,8 +5775,8 @@
                 <button onclick="startCall('${activeUser.id}', ${isVid ? 'true' : 'false'})" class="w-full py-2 rounded-xl bg-gray-200 dark:bg-[#3A3A3C] hover:bg-gray-300 dark:hover:bg-[#4A4A4C] text-xs font-bold text-gray-900 dark:text-white transition">Call back</button>
               </div>
               ${showSeenHere
-  ? `<div class="mt-1 mr-0.5 flex items-center gap-1 text-[10px] text-white/90 font-semibold" title="Seen"><span class="tracking-[-2px]">✓✓</span>${avatarHtml(activeUser, 'w-4 h-4 text-[7px] ring-1 ring-white/30')}</div>`
-  : (mine ? `<div class="mt-0.5 mr-1 flex items-center gap-1 text-[10px] ${isUserTrulyOnline(activeUser) ? 'text-gray-300' : 'text-gray-500'}">${isUserTrulyOnline(activeUser) ? '<span class="tracking-[-2px]">✓✓</span><span>Delivered</span>' : '<span>✓</span><span>Sent</span>'}</div>` : '')}
+  ? `<div class="mt-1 mr-0.5 flex items-center gap-1 text-[10px] font-bold" style="color:#34B7F1;" title="Seen"><span class="tracking-[-2px] text-[12px] leading-none">✓✓</span>${avatarHtml(activeUser, 'w-4 h-4 text-[7px] ring-1 ring-[#34B7F1]/40')}</div>`
+  : (mine ? `<div class="mt-0.5 mr-1 flex items-center gap-1 text-[10px] ${isUserTrulyOnline(activeUser) ? 'text-gray-300' : 'text-gray-500'}" title="${isUserTrulyOnline(activeUser) ? 'Delivered' : 'Sent'}">${isUserTrulyOnline(activeUser) ? '<span class="tracking-[-2px] text-[12px] leading-none">✓✓</span><span>Delivered</span>' : '<span class="text-[12px] leading-none">✓</span><span>Sent</span>'}</div>` : '')}
             </div>
           `;
         }
@@ -6204,7 +6204,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.0').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.1').catch(() => {});
       });
     }
 
@@ -6431,9 +6431,9 @@
           </button>
         </div>
         <div class="flex items-center gap-0.5 shrink-0 ys-chat-hdr-actions">
-          <button onclick="startCall('${activeUser.id}', false)" class="p-2 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Real-Time Audio Call"><i data-lucide="phone" class="w-5 h-5"></i></button>
-          <button onclick="startCall('${activeUser.id}', true)" class="p-2 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Real-Time Video Call"><i data-lucide="video" class="w-5 h-5"></i></button>
-          <button onclick="openChatInfoModal('${activeUser.id}')" class="p-2 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Profile, Block & Report"><i data-lucide="info" class="w-5 h-5"></i></button>
+          <button onclick="startCall('${activeUser.id}', true)" class="p-2 rounded-full hover:bg-white/10 text-gray-900 dark:text-white" title="Video Call"><i data-lucide="video" class="w-5 h-5"></i></button>
+          <button onclick="startCall('${activeUser.id}', false)" class="p-2 rounded-full hover:bg-white/10 text-gray-900 dark:text-white" title="Voice Call"><i data-lucide="phone" class="w-5 h-5"></i></button>
+          <button onclick="event.stopPropagation(); toggleChatMoreMenu('${activeUser.id}')" class="p-2 rounded-full hover:bg-white/10 text-gray-900 dark:text-white" title="More options"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
         </div>
       `;
       if (window.lucide) lucide.createIcons();
@@ -14148,7 +14148,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-0';
+        const ACTIVE_CACHE = 'your-socially-v27-1';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14385,6 +14385,212 @@
         window.ysEnsureRemoteAudioPlaying();
       }
     }, { passive: true });
+  })();
+</script>
+
+<!-- ===================== v27.1: WhatsApp-style Chat Three-Dot Menu + Themes + Media/Search/Mute ===================== -->
+<style>
+  #ys-chat-more-menu {
+    position: fixed;
+    top: 58px;
+    right: 10px;
+    width: 225px;
+    z-index: 9990;
+    background: #1F2C34;
+    color: #E9EDEF;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    overflow: hidden;
+    padding: 6px 0;
+    animation: ysMenuFade 0.14s ease-out;
+  }
+  @keyframes ysMenuFade {
+    from { opacity: 0; transform: scale(0.94) translateY(-6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  #ys-chat-more-menu button {
+    width: 100%;
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: background 0.15s ease;
+  }
+  #ys-chat-more-menu button:hover,
+  #ys-chat-more-menu button:active {
+    background: rgba(255,255,255,0.08);
+  }
+  .ys-chat-theme-doodle {
+    background-color: #0B141A !important;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), radial-gradient(rgba(52,183,241,0.03) 1px, transparent 1px) !important;
+    background-size: 26px 26px !important;
+    background-position: 0 0, 13px 13px !important;
+  }
+  .ys-chat-theme-midnight {
+    background: linear-gradient(180deg, #0B1220 0%, #111827 100%) !important;
+  }
+  .ys-chat-theme-emerald {
+    background: linear-gradient(180deg, #071A15 0%, #0D2620 100%) !important;
+  }
+  .ys-chat-theme-amoled {
+    background: #000000 !important;
+  }
+  /* Hide call-mic-indicator permanently for a super clean Call screen */
+  #call-mic-indicator {
+    display: none !important;
+  }
+</style>
+<div id="ys-chat-more-menu" class="hidden"></div>
+<div id="ys-chat-media-modal" class="hidden fixed inset-0 z-[9995] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-[#1F2C34] text-white rounded-2xl border border-white/10 shadow-2xl overflow-hidden max-h-[80vh] flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+      <div class="font-bold text-sm">Media, links and docs</div>
+      <button onclick="document.getElementById('ys-chat-media-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-white/10">✕</button>
+    </div>
+    <div id="ys-chat-media-body" class="p-4 overflow-y-auto grid grid-cols-3 gap-2"></div>
+  </div>
+</div>
+<script>
+  (function() {
+    const THEMES = ['doodle', 'midnight', 'emerald', 'amoled'];
+    const THEME_LABELS = { doodle: 'Doodle Dark', midnight: 'Midnight Blue', emerald: 'Emerald', amoled: 'AMOLED' };
+
+    window.applySavedChatTheme = function() {
+      const th = localStorage.getItem('ys_chat_theme') || 'doodle';
+      const scroller = document.getElementById('chat-messages-box') || document.querySelector('#messages-modal .overflow-y-auto');
+      if (!scroller) return;
+      THEMES.forEach(t => scroller.classList.remove('ys-chat-theme-' + t));
+      scroller.classList.add('ys-chat-theme-' + th);
+    };
+
+    window.closeChatMoreMenu = function() {
+      const m = document.getElementById('ys-chat-more-menu');
+      if (m) m.classList.add('hidden');
+    };
+
+    window.toggleChatMoreMenu = function(uid) {
+      const menu = document.getElementById('ys-chat-more-menu');
+      if (!menu) return;
+      if (!menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        return;
+      }
+      const u = (typeof getUser === 'function') ? getUser(uid) : null;
+      const isMuted = localStorage.getItem('ys_mute_' + uid) === '1';
+      const disapp = localStorage.getItem('ys_disapp_' + uid) || 'Off';
+      const curTheme = localStorage.getItem('ys_chat_theme') || 'doodle';
+      const blocked = (typeof isBlockedByMe === 'function') ? isBlockedByMe(uid) : false;
+
+      menu.innerHTML = `
+        <button onclick="closeChatMoreMenu(); viewProfileFromChat('${uid}')"><span>View contact</span></button>
+        <button onclick="closeChatMoreMenu(); ysPromptChatSearch('${uid}')"><span>Search</span></button>
+        <button onclick="closeChatMoreMenu(); ysOpenChatMedia('${uid}')"><span>Media, links and docs</span></button>
+        <button onclick="closeChatMoreMenu(); ysToggleChatMute('${uid}')">
+          <span>${isMuted ? 'Unmute notifications' : 'Mute notifications'}</span>
+          <span class="text-[11px] ${isMuted ? 'text-amber-400' : 'text-gray-400'}">${isMuted ? 'Muted' : ''}</span>
+        </button>
+        <button onclick="closeChatMoreMenu(); ysCycleDisappearing('${uid}')">
+          <span>Disappearing messages</span>
+          <span class="text-[11px] text-emerald-400">${disapp}</span>
+        </button>
+        <button onclick="closeChatMoreMenu(); ysCycleChatTheme()">
+          <span>Chat theme</span>
+          <span class="text-[11px] text-sky-400">${THEME_LABELS[curTheme] || 'Doodle'}</span>
+        </button>
+        <div class="border-t border-white/10 my-1"></div>
+        <button onclick="closeChatMoreMenu(); ysClearThisChat('${uid}')" class="text-rose-400"><span>Clear chat</span></button>
+        <button onclick="closeChatMoreMenu(); if(typeof toggleBlockFromChatInfo==='function') toggleBlockFromChatInfo('${uid}')" class="text-amber-400"><span>${blocked ? 'Unblock' : 'Block'} ${u ? escapeHtml((u.name || '').split(' ')[0]) : ''}</span></button>
+        <button onclick="closeChatMoreMenu(); if(typeof reportUserFromChat==='function') reportUserFromChat('${uid}')" class="text-red-400"><span>Report</span></button>
+      `;
+      menu.classList.remove('hidden');
+    };
+
+    window.ysPromptChatSearch = function(uid) {
+      const q = prompt('Search messages in this chat:');
+      if (!q) return;
+      const needle = q.trim().toLowerCase();
+      if (!needle) return;
+      const raw = (state.messages && state.messages[uid]) || [];
+      const msgs = window.ysFilterOwnMessages ? window.ysFilterOwnMessages(raw, uid) : raw;
+      const hits = msgs.filter(m => m && m.text && m.text.toLowerCase().includes(needle));
+      if (!hits.length) {
+        if (typeof showToast === 'function') showToast('কোনো মেসেজ পাওয়া যায়নি।', 'info');
+      } else {
+        if (typeof showToast === 'function') showToast(hits.length + 'টি মেসেজ পাওয়া গেছে: "' + hits[hits.length - 1].text.slice(0, 40) + '"', 'success');
+      }
+    };
+
+    window.ysOpenChatMedia = function(uid) {
+      const modal = document.getElementById('ys-chat-media-modal');
+      const body = document.getElementById('ys-chat-media-body');
+      if (!modal || !body) return;
+      const raw = (state.messages && state.messages[uid]) || [];
+      const msgs = window.ysFilterOwnMessages ? window.ysFilterOwnMessages(raw, uid) : raw;
+      const media = msgs.filter(m => m && (m.mediaType === 'image' || m.mediaType === 'video') && m.mediaUrl);
+      if (!media.length) {
+        body.innerHTML = '<div class="col-span-3 text-center text-gray-400 text-xs py-8">এখনো কোনো ছবি বা ভিডিও শেয়ার করা হয়নি।</div>';
+      } else {
+        body.innerHTML = media.map(m => m.mediaType === 'video'
+          ? `<video src="${m.mediaUrl}" controls class="w-full h-24 object-cover rounded-lg bg-black"></video>`
+          : `<img src="${m.mediaUrl}" class="w-full h-24 object-cover rounded-lg cursor-pointer" onclick="window.open('${m.mediaUrl}','_blank')" />`
+        ).join('');
+      }
+      modal.classList.remove('hidden');
+    };
+
+    window.ysToggleChatMute = function(uid) {
+      const next = localStorage.getItem('ys_mute_' + uid) !== '1';
+      localStorage.setItem('ys_mute_' + uid, next ? '1' : '0');
+      if (typeof showToast === 'function') showToast(next ? 'Notifications muted ✓' : 'Notifications unmuted ✓', 'info');
+    };
+
+    window.ysCycleDisappearing = function(uid) {
+      const modes = ['Off', '24h', '7d'];
+      const cur = localStorage.getItem('ys_disapp_' + uid) || 'Off';
+      const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+      localStorage.setItem('ys_disapp_' + uid, next);
+      if (typeof showToast === 'function') showToast('Disappearing messages: ' + next, 'success');
+    };
+
+    window.ysCycleChatTheme = function() {
+      const cur = localStorage.getItem('ys_chat_theme') || 'doodle';
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      localStorage.setItem('ys_chat_theme', next);
+      window.applySavedChatTheme();
+      if (typeof showToast === 'function') showToast('Chat theme: ' + THEME_LABELS[next], 'success');
+    };
+
+    window.ysClearThisChat = function(uid) {
+      if (!confirm('এই চ্যাটের সব মেসেজ মুছে ফেলতে চান?')) return;
+      if (typeof state !== 'undefined' && state.messages) {
+        state.messages[uid] = [];
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderMessagesModal === 'function') renderMessagesModal();
+        if (typeof showToast === 'function') showToast('Chat cleared ✓', 'success');
+      }
+    };
+
+    // Close three-dot menu on outside tap
+    window.addEventListener('pointerdown', (e) => {
+      const menu = document.getElementById('ys-chat-more-menu');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && !e.target.closest('button[title="More options"]')) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // Apply saved chat theme automatically while Messenger is open
+    setInterval(() => {
+      const mm = document.getElementById('messages-modal');
+      if (mm && !mm.classList.contains('hidden')) {
+        window.applySavedChatTheme();
+      }
+    }, 800);
   })();
 </script>
 </body>
