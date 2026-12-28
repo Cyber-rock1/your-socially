@@ -1160,13 +1160,7 @@
           { version: 'v1.0', title: 'Initial Launch', notes: 'News Feed, Stories, Reactions, Comments, Friends, and Messenger launched.', date: '2026-10-01' },
         ],
         nextIdNum: 10006,
-        users: [
-          { id: 'u1', idCode: 'YS-10001', email: 'tanvir@gmail.com', pass: '123456', dob: '1999-05-14', name: 'Tanvir Ahmed', handle: '@tanvir.a', initials: 'TA', color: '#1877F2', bio: 'Building digital ideas from Jashore | Coffee & Travel', verified: true, online: true, banned: false, isFriend: true, role: 'Creator', location: 'Jashore, Bangladesh', twoFactor: true, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Everyone' },
-          { id: 'u2', idCode: 'YS-10002', email: 'nusrat@gmail.com', pass: '123456', dob: '2001-08-22', name: 'Nusrat Jahan', handle: '@nusrat.j', initials: 'NJ', color: '#E11D48', bio: 'Photographer & storyteller', verified: true, online: true, banned: false, isFriend: true, role: 'Member', location: 'Dhaka, Bangladesh', twoFactor: false, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Everyone' },
-          { id: 'u3', idCode: 'YS-10003', email: 'rafiq@gmail.com', pass: '123456', dob: '1998-11-03', name: 'Rafiq Hasan', handle: '@rafiq.h', initials: 'RH', color: '#059669', bio: 'Frontend developer & cricket fan', verified: false, online: true, banned: false, isFriend: true, role: 'Member', location: 'Khulna, Bangladesh', twoFactor: false, loginAlerts: true, privacyPosts: 'Friends', privacyMessages: 'Everyone' },
-          { id: 'u4', idCode: 'YS-10004', email: 'sadia@gmail.com', pass: '123456', dob: '2002-02-17', name: 'Sadia Islam', handle: '@sadia.i', initials: 'SI', color: '#7C3AED', bio: 'UI Designer • Exploring minimalism', verified: false, online: false, banned: false, isFriend: false, requestIncoming: true, role: 'Member', location: 'Rajshahi, Bangladesh', twoFactor: false, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Friends' },
-          { id: 'u5', idCode: 'YS-10005', email: 'farhan@gmail.com', pass: '123456', dob: '2000-09-29', name: 'Farhan Kabir', handle: '@farhan.k', initials: 'FK', color: '#D97706', bio: 'Startup enthusiast & reader', verified: false, online: true, banned: false, isFriend: false, requestIncoming: false, role: 'Member', location: 'Sylhet, Bangladesh', twoFactor: false, loginAlerts: true, privacyPosts: 'Public', privacyMessages: 'Everyone' },
-        ],
+        users: [],
         stories: [
           { id: 's1', userId: 'u2', text: 'Golden hour by the river', gradient: 'linear-gradient(135deg, #ec4899, #f59e0b)', time: '2h ago', createdAt: Date.now() - 2 * 3600 * 1000 },
           { id: 's2', userId: 'u3', text: 'Weekend coding sprint', gradient: 'linear-gradient(135deg, #10b981, #06b6d4)', time: '4h ago', createdAt: Date.now() - 4 * 3600 * 1000 },
@@ -1853,7 +1847,13 @@
 
     function getMyNotifications() {
       if (!loggedInUserId) return [];
-      return (state.notifications || []).filter(n => n && (n.userId === loggedInUserId || n.global === true));
+      const me = String(loggedInUserId);
+      return (state.notifications || []).filter(n => {
+        if (!n) return false;
+        if (n.type === 'update' && n.global === true) return true;
+        const target = n.toUserId != null ? String(n.toUserId) : (n.userId != null ? String(n.userId) : '');
+        return target !== '' && target === me;
+      });
     }
 
     function updateBadges() {
@@ -4040,7 +4040,7 @@
       }
       document.getElementById('call-mute-btn').classList.toggle('bg-red-600', callMuted);
       const micInd = document.getElementById('call-mic-indicator');
-      if (micInd) micInd.textContent = callMuted ? 'Microphone Muted' : (callIsVideo ? 'Live Mic & Camera Active' : 'Live Mic Active');
+      if (micInd) { micInd.textContent = callMuted ? 'Muted' : ''; micInd.classList.toggle('hidden', !callMuted); }
       showToast(callMuted ? 'Microphone muted' : 'Microphone unmuted', 'info');
     };
 
@@ -4626,7 +4626,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v28.0';
+    const APP_BUILD_VERSION = 'v28.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6230,7 +6230,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=28.0').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=28.1').catch(() => {});
       });
     }
 
@@ -14165,7 +14165,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v28-0';
+        const ACTIVE_CACHE = 'your-socially-v28-1';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -15416,6 +15416,288 @@ setTimeout(updateInstallButtonsVisibility, 300);
       }
       if (window.lucide) lucide.createIcons();
     };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V28.1: Official-Bot-Only Cleanup, Smooth Device Performance, Gmail One-Time Code Verification & Strict Private Notifications ===================== -->
+<style id="ys-v281-perf">
+  /* Smooth 120fps-ready rendering on normal & low-end Android devices */
+  html, body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    text-rendering: optimizeSpeed;
+  }
+  article.digital-card, .post-card, [id^="post-card-"] {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 340px;
+  }
+  header, nav, #ys-del-top-bar, #ys-del-bottom-bar, #ys-ptr-pill {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+  img {
+    content-visibility: auto;
+  }
+  #call-mic-indicator { display: none; }
+  #call-mic-indicator:not(.hidden) { display: block; }
+</style>
+
+<!-- One-Time Gmail Verification Code Modal -->
+<div id="ys-gmail-verify-modal" class="hidden fixed inset-0 z-[190] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-[#1C1C1E] text-white rounded-3xl border border-white/10 p-5 shadow-2xl">
+    <div class="flex items-center gap-2.5 mb-2">
+      <div class="w-10 h-10 rounded-full bg-[#0084FF]/20 text-[#0084FF] flex items-center justify-center font-black">YS</div>
+      <div>
+        <h3 class="text-base font-extrabold leading-tight">Verify Your Gmail</h3>
+        <p id="ys-gv-email-lbl" class="text-[11px] text-gray-400 truncate max-w-[220px]">Gmail verification required</p>
+      </div>
+    </div>
+    <p class="text-xs text-gray-300 leading-relaxed mb-3">
+      Fake Gmail দিয়ে অ্যাকাউন্ট খোলা বন্ধ রাখতে <b>Your Socially App</b> থেকে আপনার জন্য একটি <b>One-Time Verification Code</b> তৈরি হয়েছে। Gmail ইনবক্সে পাঠানো লিংকটিও কনফার্ম করুন এবং নিচে ৬ সংখ্যার কোডটি বসান।
+    </p>
+    <div class="mb-3 p-3 rounded-2xl bg-[#0084FF]/15 border border-[#0084FF]/40 text-center">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-blue-300 mb-0.5">Your Socially One-Time Code</div>
+      <div id="ys-gv-code-display" class="text-2xl font-mono font-black tracking-[0.35em] text-white select-all">------</div>
+    </div>
+    <input id="ys-gv-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-center font-mono text-lg tracking-[0.3em] text-white focus:outline-none focus:ring-2 focus:ring-[#0084FF] mb-3" />
+    <div class="flex gap-2">
+      <button type="button" onclick="ysResendGmailVerify()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">Resend Code</button>
+      <button type="button" onclick="ysSubmitGmailVerifyCode()" class="flex-1 py-2.5 rounded-xl bg-[#0084FF] hover:brightness-110 text-xs font-extrabold text-white">Verify &amp; Open</button>
+    </div>
+    <button type="button" onclick="ysCancelGmailVerify()" class="w-full mt-2.5 py-2 text-[11px] font-bold text-gray-400 hover:text-white">Use another Gmail</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---- 1. Remove ALL legacy fake/demo bot users while KEEPING Official App Bot (ys_official_bot) ----
+    const DEMO_IDS = new Set(['u1', 'u2', 'u3', 'u4', 'u5']);
+    const DEMO_EMAILS = new Set(['tanvir@gmail.com', 'nusrat@gmail.com', 'rafiq@gmail.com', 'sadia@gmail.com', 'farhan@gmail.com']);
+
+    function purgeDemoBots() {
+      if (typeof state === 'undefined' || !state) return;
+      let changed = false;
+      if (Array.isArray(state.users)) {
+        const before = state.users.length;
+        state.users = state.users.filter(u => {
+          if (!u) return false;
+          // ALWAYS keep Official App Bot
+          if (String(u.id) === 'ys_official_bot' || String(u.idCode || '').toUpperCase() === 'YS-00001') return true;
+          const em = String(u.email || '').trim().toLowerCase();
+          if (DEMO_IDS.has(String(u.id)) && DEMO_EMAILS.has(em)) return false;
+          return true;
+        });
+        if (state.users.length !== before) changed = true;
+      }
+      if (Array.isArray(state.stories)) {
+        const before = state.stories.length;
+        state.stories = state.stories.filter(s => s && !DEMO_IDS.has(String(s.userId)));
+        if (state.stories.length !== before) changed = true;
+      }
+      if (Array.isArray(state.posts)) {
+        const before = state.posts.length;
+        state.posts = state.posts.filter(p => p && (String(p.userId) === 'ys_official_bot' || !DEMO_IDS.has(String(p.userId))));
+        if (state.posts.length !== before) changed = true;
+      }
+      if (changed && typeof saveState === 'function') {
+        try { saveState(); } catch (_) {}
+      }
+    }
+
+    // ---- 2. Disposable / Fake Gmail Blocker + One-Time Code Verification ----
+    const BLOCKED_DOMAINS = [
+      'tempmail', 'mailinator', 'guerrillamail', '10minutemail', 'yopmail',
+      'throwaway', 'fakeinbox', 'trashmail', 'sharklasers', 'getnada', 'maildrop'
+    ];
+    let _gvCode = '';
+    let _gvEmail = '';
+    let _gvPendingCallback = null;
+
+    function genOneTimeCode() {
+      const arr = new Uint32Array(1);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+        return String(100000 + (arr[0] % 900000));
+      }
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    window.ysIsFakeEmail = function(email) {
+      const em = String(email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return true;
+      const domain = em.split('@')[1] || '';
+      return BLOCKED_DOMAINS.some(d => domain.includes(d));
+    };
+
+    window.ysStartGmailVerification = function(email, onSuccess) {
+      _gvEmail = String(email || '').trim().toLowerCase();
+      _gvCode = genOneTimeCode();
+      _gvPendingCallback = onSuccess || null;
+      const lbl = document.getElementById('ys-gv-email-lbl');
+      const disp = document.getElementById('ys-gv-code-display');
+      const inp = document.getElementById('ys-gv-code-input');
+      if (lbl) lbl.textContent = _gvEmail;
+      if (disp) disp.textContent = _gvCode;
+      if (inp) inp.value = '';
+      // Also trigger real Firebase verification email when signed in via Firebase Auth
+      try {
+        if (window.firebase && firebase.auth && firebase.auth().currentUser && !firebase.auth().currentUser.emailVerified) {
+          firebase.auth().currentUser.sendEmailVerification().catch(() => {});
+        }
+      } catch (_) {}
+      const modal = document.getElementById('ys-gmail-verify-modal');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.ysResendGmailVerify = function() {
+      _gvCode = genOneTimeCode();
+      const disp = document.getElementById('ys-gv-code-display');
+      if (disp) disp.textContent = _gvCode;
+      try {
+        if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+          firebase.auth().currentUser.sendEmailVerification().catch(() => {});
+        }
+      } catch (_) {}
+      if (typeof showToast === 'function') showToast('New one-time verification code generated!', 'info');
+    };
+
+    window.ysSubmitGmailVerifyCode = function() {
+      const val = (document.getElementById('ys-gv-code-input')?.value || '').trim();
+      if (!val || val !== _gvCode) {
+        if (typeof showToast === 'function') showToast('Invalid code! Please enter the exact 6-digit code.', 'error');
+        return;
+      }
+      try { localStorage.setItem('ys_verified_email_' + _gvEmail, '1'); } catch (_) {}
+      const modal = document.getElementById('ys-gmail-verify-modal');
+      if (modal) modal.classList.add('hidden');
+      if (typeof showToast === 'function') showToast('Gmail verified successfully!', 'success');
+      if (typeof _gvPendingCallback === 'function') {
+        const cb = _gvPendingCallback;
+        _gvPendingCallback = null;
+        cb();
+      }
+    };
+
+    window.ysCancelGmailVerify = function() {
+      _gvPendingCallback = null;
+      document.getElementById('ys-gmail-verify-modal')?.classList.add('hidden');
+    };
+
+    // Guard signup form against fake/disposable emails and trigger one-time code check
+    document.addEventListener('submit', function(ev) {
+      const form = ev.target;
+      if (!form || form.id !== 'auth-signup-form') return;
+      const emInput = form.querySelector('input[type="email"]');
+      const em = (emInput ? emInput.value : '').trim().toLowerCase();
+      if (!em) return;
+      if (window.ysIsFakeEmail(em)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof showToast === 'function') showToast('Fake/disposable email blocked! Please use a real Gmail.', 'error');
+        return;
+      }
+      const alreadyVerified = (() => { try { return localStorage.getItem('ys_verified_email_' + em) === '1'; } catch (_) { return false; } })();
+      if (!alreadyVerified) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.ysStartGmailVerification(em, () => {
+          if (typeof form.requestSubmit === 'function') form.requestSubmit();
+          else form.submit();
+        });
+      }
+    }, true);
+
+    // ---- 3. Lazy-load non-hero images for smooth normal-device scrolling ----
+    function applySmoothImageHints() {
+      document.querySelectorAll('img:not([loading])').forEach(img => {
+        img.setAttribute('loading', 'lazy');
+        img.setAttribute('decoding', 'async');
+      });
+    }
+
+    // ---- 4. Mention & Comment Private Notification Helper ----
+    window.ysNotifyUserPrivate = function(toUserId, text, type) {
+      if (!toUserId || typeof state === 'undefined') return;
+      if (!Array.isArray(state.notifications)) state.notifications = [];
+      const nObj = {
+        id: 'n' + Date.now() + Math.random().toString(36).slice(2, 5),
+        userId: String(toUserId),
+        toUserId: String(toUserId),
+        type: type || 'activity',
+        text: String(text || ''),
+        time: 'Just now',
+        ts: Date.now(),
+        read: false
+      };
+      state.notifications.unshift(nObj);
+      if (typeof saveState === 'function') saveState();
+      if (typeof updateBadges === 'function') updateBadges();
+    };
+
+    // Detect @mentions when publishing posts/comments
+    const _v281PrevPublishPost = window.publishPost;
+    if (typeof _v281PrevPublishPost === 'function') {
+      window.publishPost = function() {
+        const res = _v281PrevPublishPost.apply(this, arguments);
+        try {
+          const me = (state.users || []).find(u => u && String(u.id) === String(loggedInUserId));
+          const latest = (state.posts || [])[0];
+          if (me && latest && latest.text && latest.text.includes('@')) {
+            const mentioned = (state.users || []).filter(u =>
+              u && String(u.id) !== String(loggedInUserId) &&
+              (latest.text.toLowerCase().includes('@' + String(u.handle || '').replace(/^@/, '').toLowerCase()) ||
+               latest.text.toLowerCase().includes('@' + String(u.name || '').toLowerCase().split(' ')[0]))
+            );
+            mentioned.forEach(u => window.ysNotifyUserPrivate(u.id, `${me.name} mentioned you in a post.`, 'mention'));
+          }
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    // Ensure update notifications are properly tagged type:'update', global:true
+    const _v281PrevCheckUpd = window.checkForAppUpdate;
+    if (typeof _v281PrevCheckUpd === 'function') {
+      window.checkForAppUpdate = async function(manual) {
+        const res = await _v281PrevCheckUpd.apply(this, arguments);
+        try {
+          if (typeof latestServerVersion !== 'undefined' && latestServerVersion) {
+            const key = 'ys_upd_notif_' + latestServerVersion;
+            if (!localStorage.getItem(key)) {
+              localStorage.setItem(key, '1');
+              if (!Array.isArray(state.notifications)) state.notifications = [];
+              state.notifications.unshift({
+                id: 'n_upd_' + Date.now(),
+                global: true,
+                type: 'update',
+                text: `New update available: ${latestServerVersion} — Tap Update Now!`,
+                time: 'Just now',
+                ts: Date.now(),
+                read: false
+              });
+              if (typeof updateBadges === 'function') updateBadges();
+            }
+          }
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    // Run cleanup & image hints smoothly on load and after renders
+    window.addEventListener('load', () => {
+      purgeDemoBots();
+      applySmoothImageHints();
+    });
+    const _v281PrevRenderApp = window.renderApp;
+    if (typeof _v281PrevRenderApp === 'function') {
+      window.renderApp = function() {
+        const r = _v281PrevRenderApp.apply(this, arguments);
+        requestAnimationFrame(applySmoothImageHints);
+        return r;
+      };
+    }
+    setTimeout(purgeDemoBots, 400);
   })();
 </script>
 

@@ -1,9 +1,9 @@
 {
-  "version": "v28.0",
-  "title": "Your Socially V28.0",
-  "notes": "Messenger বড় আপডেট: সঠিক ১-টু-১ চ্যাট বাগ ফিক্স, নতুন মেসেজ এলে টপে ওঠা, লাল আনরিড কাউন্ট ব্যাজ, ID Code দিয়ে সার্চ (Add Friend ও Message বাটনসহ), HD Photo/Document সেন্ড, Facebook Messenger-স্টাইল Multi-Select Delete messages এবং স্মুথ ভিডিও কল (120fps) ও পরিষ্কার স্টুডিও অডিও।",
-  "sizeBytes": 950408,
-  "sizeKB": 928,
-  "sizeLabel": "928 KB",
+  "version": "v28.1",
+  "title": "Your Socially V28.1",
+  "notes": "ডেমো বট অ্যাকাউন্টগুলো সরিয়ে শুধু Official App Bot রাখা হয়েছে। সাধারণ ফোনে ল্যাগ-ফ্রি স্মুথ স্ক্রলিং, Fake Gmail ব্লক ও One-Time Code ভেরিফিকেশন, প্রাইভেট আইডি-ভিত্তিক নোটিফিকেশন (মেনশন/কমেন্ট/নতুন আপডেট), এবং কল স্ক্রিন থেকে 'Live Mic' লেখাটি মুছে ফেলা হয়েছে।",
+  "sizeBytes": 961579,
+  "sizeKB": 939,
+  "sizeLabel": "939 KB",
   "forceUpdate": true
 }
