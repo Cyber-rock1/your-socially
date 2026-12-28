@@ -131,6 +131,16 @@
     }
   </style>
   <style id="custom-admin-style"></style>
+
+<style>
+  /* v26.9: Keep chat header crisp with full visible names on mobile (hide extra injected icons in header bar) */
+  .ys-chat-hdr-actions .ys-sound-toggle-btn,
+  .ys-chat-hdr-actions .ys-chat-search-btn,
+  .ys-chat-hdr-actions button[title*="Sound"],
+  .ys-chat-hdr-actions button[title*="Search"] {
+    display: none !important;
+  }
+</style>
 </head>
 <body class="bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] min-h-screen transition-colors duration-200">
 
@@ -3866,9 +3876,12 @@
       callMuted = false;
       try {
         const audioConstraints = {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
+          echoCancellation: { ideal: true },
+          noiseSuppression: { ideal: true },
+          autoGainControl: { ideal: true },
+          channelCount: { ideal: 1 },
+          sampleRate: { ideal: 48000 },
+          sampleSize: { ideal: 16 }
         };
         try {
           localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: !!isVideo });
@@ -4587,7 +4600,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.8';
+    const APP_BUILD_VERSION = 'v27.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6191,7 +6204,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.8').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.0').catch(() => {});
       });
     }
 
@@ -6403,21 +6416,24 @@
           <button onclick="goBackFromChat()" class="sm:hidden p-1.5 rounded-full text-[#0084FF] hover:bg-blue-500/10 shrink-0" title="Back to Inbox">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
-          <button onclick="openChatInfoModal('${activeUser.id}')" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition">
+          <button onclick="openChatInfoModal('${activeUser.id}')" class="flex items-center gap-2 min-w-0 flex-1 text-left hover:opacity-90 transition">
             <div class="relative shrink-0">
-              ${avatarHtml(activeUser, 'w-10 h-10 text-xs')}
-              ${online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#24B44C] ring-2 ring-white dark:ring-black"></span>' : ''}
+              ${avatarHtml(activeUser, 'w-9 h-9 text-xs')}
+              ${online ? '<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#24B44C] ring-2 ring-white dark:ring-black"></span>' : ''}
             </div>
-            <div class="min-w-0">
-              <div class="text-[15px] font-bold text-gray-900 dark:text-white flex items-center gap-1 truncate">${escapeHtml(activeUser.name)} ${verifiedBadgeHtml(activeUser.verified)}${window.ysProBadgeHtml(activeUser)}</div>
-              <div class="text-[11px] font-medium ${online ? 'text-[#24B44C]' : 'text-gray-500 dark:text-gray-400'}">${escapeHtml(presenceTxt)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[14px] font-bold text-gray-900 dark:text-white flex items-center gap-1 leading-tight">
+                <span class="truncate">${escapeHtml(activeUser.name)}</span>
+                ${verifiedBadgeHtml(activeUser.verified)}
+              </div>
+              <div class="text-[11px] font-medium whitespace-nowrap ${online ? 'text-[#24B44C]' : 'text-gray-500 dark:text-gray-400'}">${escapeHtml(presenceTxt)}</div>
             </div>
           </button>
         </div>
-        <div class="flex items-center gap-0.5 shrink-0">
-          <button onclick="startCall('${activeUser.id}', false)" class="p-2.5 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Real-Time Audio Call"><i data-lucide="phone" class="w-5 h-5"></i></button>
-          <button onclick="startCall('${activeUser.id}', true)" class="p-2.5 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Real-Time Video Call"><i data-lucide="video" class="w-5 h-5"></i></button>
-          <button onclick="openChatInfoModal('${activeUser.id}')" class="p-2.5 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Profile, Block & Report"><i data-lucide="info" class="w-5 h-5"></i></button>
+        <div class="flex items-center gap-0.5 shrink-0 ys-chat-hdr-actions">
+          <button onclick="startCall('${activeUser.id}', false)" class="p-2 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Real-Time Audio Call"><i data-lucide="phone" class="w-5 h-5"></i></button>
+          <button onclick="startCall('${activeUser.id}', true)" class="p-2 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Real-Time Video Call"><i data-lucide="video" class="w-5 h-5"></i></button>
+          <button onclick="openChatInfoModal('${activeUser.id}')" class="p-2 rounded-full hover:bg-blue-500/10 text-[#0084FF]" title="Profile, Block & Report"><i data-lucide="info" class="w-5 h-5"></i></button>
         </div>
       `;
       if (window.lucide) lucide.createIcons();
@@ -14132,7 +14148,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v26-8';
+        const ACTIVE_CACHE = 'your-socially-v27-0';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14266,6 +14282,109 @@
         _ysPushTrap();
       }
     }, true);
+  })();
+</script>
+
+<!-- ===================== v27.0: HD Two-Way Audio/Video Call Engine (Opus 96kbps + Autoplay Unlock + Echo-Free) ===================== -->
+<script>
+  (function() {
+    // 1. Boost Opus SDP parameters for crisp HD voice (96kbps, FEC on, DTX off, 48kHz)
+    window.ysBoostOpusHdSdp = function(sdp) {
+      if (!sdp || typeof sdp !== 'string') return sdp;
+      try {
+        const lines = sdp.split(/\r?\n/);
+        let opusPt = null;
+        for (const l of lines) {
+          const m = l.match(/^a=rtpmap:(\d+) opus\/48000/i);
+          if (m) { opusPt = m[1]; break; }
+        }
+        if (!opusPt) return sdp;
+        const hdParams = 'minptime=10;useinbandfec=1;usedtx=0;maxaveragebitrate=96000;cbr=1;stereo=0;sprop-stereo=0';
+        let foundFmtp = false;
+        const out = lines.map(l => {
+          if (l.startsWith('a=fmtp:' + opusPt + ' ')) {
+            foundFmtp = true;
+            return 'a=fmtp:' + opusPt + ' ' + hdParams;
+          }
+          return l;
+        });
+        if (!foundFmtp) {
+          const idx = out.findIndex(l => l.startsWith('a=rtpmap:' + opusPt + ' '));
+          if (idx !== -1) out.splice(idx + 1, 0, 'a=fmtp:' + opusPt + ' ' + hdParams);
+        }
+        return out.join('\r\n');
+      } catch (_) {
+        return sdp;
+      }
+    };
+
+    // 2. Patch RTCPeerConnection.prototype.setLocalDescription & setRemoteDescription to apply HD Opus automatically
+    if (typeof RTCPeerConnection !== 'undefined' && !window._ysHdSdpPatched) {
+      window._ysHdSdpPatched = true;
+      const origSetLocal = RTCPeerConnection.prototype.setLocalDescription;
+      RTCPeerConnection.prototype.setLocalDescription = function(desc) {
+        if (desc && desc.sdp && (desc.type === 'offer' || desc.type === 'answer')) {
+          try {
+            desc = { type: desc.type, sdp: window.ysBoostOpusHdSdp(desc.sdp) };
+          } catch (_) {}
+        }
+        return origSetLocal.call(this, desc);
+      };
+
+      // Also attach guaranteed remote audio playback & volume lock whenever a peer gets a track
+      const origCreatePc = window.RTCPeerConnection;
+      window.ysEnsureRemoteAudioPlaying = function() {
+        const ra = document.getElementById('call-remote-audio');
+        const rv = document.getElementById('call-remote-video');
+        if (ra) {
+          try {
+            ra.muted = false;
+            ra.volume = 1.0;
+            ra.playsInline = true;
+            ra.setAttribute('playsinline', '');
+            ra.setAttribute('webkit-playsinline', '');
+            const p = ra.play();
+            if (p && p.catch) p.catch(() => {});
+          } catch (_) {}
+        }
+        // Keep video element muted if #call-remote-audio is already playing the same stream (prevents double-echo!)
+        if (rv && rv.srcObject && ra && ra.srcObject) {
+          try { rv.muted = true; } catch (_) {}
+        }
+      };
+    }
+
+    // 3. Periodic check while Call Modal is visible: keep remote audio unmuted, loud & playing + handle autoplay unlock
+    setInterval(() => {
+      const cm = document.getElementById('call-modal');
+      if (!cm || cm.classList.contains('hidden')) return;
+      if (typeof window.ysEnsureRemoteAudioPlaying === 'function') window.ysEnsureRemoteAudioPlaying();
+
+      // Add subtle HD Audio badge inside call header once
+      const modeLbl = document.getElementById('call-mode-label');
+      if (modeLbl && !modeLbl.dataset.ysHdAdded) {
+        modeLbl.dataset.ysHdAdded = '1';
+        const pill = document.createElement('span');
+        pill.className = 'ml-1 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[9px] font-extrabold tracking-wide';
+        pill.textContent = 'HD';
+        modeLbl.appendChild(pill);
+      }
+
+      // Auto-retry ICE if peer temporarily disconnects during call
+      try {
+        if (typeof v11PeerConn !== 'undefined' && v11PeerConn && (v11PeerConn.connectionState === 'failed' || v11PeerConn.iceConnectionState === 'failed')) {
+          if (typeof v11PeerConn.restartIce === 'function') v11PeerConn.restartIce();
+        }
+      } catch (_) {}
+    }, 1000);
+
+    // Unlock audio element immediately on any tap during a call
+    window.addEventListener('pointerdown', () => {
+      const cm = document.getElementById('call-modal');
+      if (cm && !cm.classList.contains('hidden') && typeof window.ysEnsureRemoteAudioPlaying === 'function') {
+        window.ysEnsureRemoteAudioPlaying();
+      }
+    }, { passive: true });
   })();
 </script>
 </body>

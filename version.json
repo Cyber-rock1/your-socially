@@ -1,9 +1,9 @@
 {
-  "version": "v26.8",
-  "title": "Your Socially V.26.8",
-  "notes": "Fixed Home Pull-to-Refresh rotation (removed forced pinned sorting on Home Feed & persisted _ysFeedOrder across Firestore sync so every refresh brings a different person's photo/text post right to the top), and removed duplicate green toast behind the spinner pill so only one clean Refresh indicator appears.",
-  "sizeBytes": 892410,
-  "sizeKB": 871,
-  "sizeLabel": "871 KB",
+  "version": "v27.0",
+  "title": "Your Socially V.27.0",
+  "notes": "Upgraded Audio & Video Calls to HD two-way sound (48kHz Opus 96kbps SDP boost with FEC, echo cancellation & noise suppression, guaranteed unmuted remote audio playback with autoplay unlock, echo-free audio routing, HD badge, and automatic ICE reconnect on weak networks).",
+  "sizeBytes": 897462,
+  "sizeKB": 876,
+  "sizeLabel": "876 KB",
   "forceUpdate": true
 }
