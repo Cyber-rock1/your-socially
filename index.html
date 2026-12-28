@@ -2617,6 +2617,21 @@
                   <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">${me.profileLocked ? 'Tap to unlock' : 'Protect your photos & posts'}</div>
                 </div>
               </button>
+
+              <!-- Single clean Pro Subscription card inside own Profile (replaces floating pill) -->
+              <button id="ys-profile-pro-card" type="button" onclick="openProSubscriptionModal()" class="mt-2 w-full p-2.5 rounded-2xl border flex items-center gap-3 text-left transition ${((typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'bg-gradient-to-r from-amber-500/15 via-pink-500/10 to-amber-500/15 border-amber-400/50 hover:from-amber-500/25 hover:to-pink-500/20' : 'bg-[#F0F2F5] dark:bg-[#3A3B3C]/60 border-pink-500/25 hover:bg-gray-200 dark:hover:bg-[#3A3B3C]')}">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white text-base shadow-sm" style="background: linear-gradient(135deg, #F59E0B, #E2136E);">
+                  <span>👑</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div id="ys-profile-pro-title" class="text-xs font-extrabold flex items-center gap-1.5">
+                    <span>${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? ((typeof window.ysIsUserLifetimePro === 'function' && window.ysIsUserLifetimePro(me)) ? 'PRO Lifetime ∞' : 'PRO Active') : 'Pro Subscription'}</span>
+                    <span id="ys-profile-pro-badge" class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full text-white" style="background: linear-gradient(135deg, #F59E0B, #E2136E);">${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'ACTIVE' : 'PRO'}</span>
+                  </div>
+                  <div id="ys-profile-pro-sub" class="text-[11px] font-semibold ${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'text-amber-600 dark:text-amber-400' : 'text-[#E2136E] dark:text-pink-400'}">${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'Manage Pro perks & bKash status' : 'Upgrade with bKash Personal · ৳500/month'}</div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 shrink-0"></i>
+              </button>
             </div>
 
             <div class="px-4 border-t border-gray-100 dark:border-[#3E4042] flex gap-4">
@@ -12864,32 +12879,13 @@
       border-radius: 9999px;
       background: rgba(255,255,255,0.06);
     }
-    #ys-pro-fab {
-      position: fixed;
-      left: 14px;
-      bottom: 128px;
-      z-index: 64;
-      padding: 6px 11px;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #F59E0B, #E2136E);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 900;
-      box-shadow: 0 6px 20px rgba(226,19,110,0.4);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    #ys-pro-fab.hidden { display: none; }
+    #ys-pro-fab { display: none !important; }
     .ys-pro-avatar-ring {
       box-shadow: 0 0 0 3px #F59E0B, 0 0 14px rgba(245,158,11,0.55) !important;
     }
   </style>
 
-  <!-- Floating Quick Pro Button (opens Pro Subscription / Pro Perks Hub) -->
-  <button id="ys-pro-fab" type="button" onclick="openProSubscriptionModal()">
-    <span>👑</span><span id="ys-pro-fab-txt">Go Pro</span>
-  </button>
+  <!-- Pro Subscription button moved cleanly inside own Profile (v27.6) -->
 
   <!-- Pro Subscription & bKash Personal Payment Modal -->
   <div id="ys-pro-modal" class="hidden fixed inset-0 z-[142] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-pro-modal')">
@@ -13340,15 +13336,22 @@
         window.openProAdminRequests();
       };
 
-      // Update floating Pro pill label + inject Pro badge & lifetime views periodically
+      // Update single Profile Pro Subscription card + inject lifetime views periodically
       function refreshV24Ui() {
         ensureOwnerLifetimePro();
         const u = getCurrentUserObj();
-        const fabTxt = document.getElementById('ys-pro-fab-txt');
-        if (fabTxt && u) {
-          fabTxt.textContent = window.ysIsUserPro(u)
-            ? (window.ysIsUserLifetimePro(u) ? 'PRO Lifetime' : 'PRO Active')
-            : 'Go Pro';
+        if (u) {
+          const isPro = window.ysIsUserPro(u);
+          const isLife = window.ysIsUserLifetimePro(u);
+          const titleEl = document.getElementById('ys-profile-pro-title');
+          const subEl = document.getElementById('ys-profile-pro-sub');
+          const badgeEl = document.getElementById('ys-profile-pro-badge');
+          if (titleEl) {
+            const labelSpan = titleEl.querySelector('span');
+            if (labelSpan) labelSpan.textContent = isPro ? (isLife ? 'PRO Lifetime ∞' : 'PRO Active') : 'Pro Subscription';
+          }
+          if (badgeEl) badgeEl.textContent = isPro ? 'ACTIVE' : 'PRO';
+          if (subEl) subEl.textContent = isPro ? 'Manage Pro perks & bKash status' : 'Upgrade with bKash Personal · ৳500/month';
         }
         injectLifetimeViewsOnCards();
       }
@@ -14710,7 +14713,7 @@
   })();
 </script>
 
-<!-- ===================== v27.6: Direct YourSocially.apk Download & No HTML Download / PWA Installer ===================== -->
+<!-- ===================== v27.5: Real PWA Manifest & PNG Icons & No HTML Download / PWA Installer ===================== -->
 <div id="ys-install-guide-modal" class="hidden fixed inset-0 z-[100001] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
   <div class="w-full max-w-sm bg-[#1F242D] text-white rounded-3xl border border-white/10 shadow-2xl overflow-hidden animate-fade-up">
     <div class="p-5 pb-4 flex items-center gap-3 border-b border-white/10">
@@ -14770,23 +14773,25 @@
       if (gm) gm.classList.add('hidden');
     });
 
-    window.ysTriggerInstallApp = function() {
+    window.ysTriggerInstallApp = async function() {
       if (isAlreadyInstalled()) {
         if (typeof showToast === 'function') showToast('অ্যাপটি আগেই ইনস্টল করা আছে! ✓', 'info');
         return;
       }
-      // v27.6: Directly download the real signed Android APK (YourSocially.apk)
-      const apkUrl = './YourSocially.apk';
-      const a = document.createElement('a');
-      a.href = apkUrl;
-      a.setAttribute('download', 'YourSocially.apk');
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { try { a.remove(); } catch (_) {} }, 1000);
-      if (typeof showToast === 'function') {
-        showToast('YourSocially.apk ডাউনলোড শুরু হয়েছে... শেষ হলে Install করুন ✓', 'success');
+      if (window._ysDeferredInstallPrompt) {
+        try {
+          window._ysDeferredInstallPrompt.prompt();
+          const choice = await window._ysDeferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            window._ysDeferredInstallPrompt = null;
+            if (typeof showToast === 'function') showToast('ইনস্টল হচ্ছে... আপনার হোম স্ক্রিনে চেক করুন ✓', 'success');
+            return;
+          }
+        } catch (_) {}
       }
+      // Show friendly Bengali Install Guide modal (for iPhone Safari, in-app browsers, or when prompt unavailable)
+      const gm = document.getElementById('ys-install-guide-modal');
+      if (gm) gm.classList.remove('hidden');
     };
 
     window.ysCopyAppLink = function() {
