@@ -1,8 +1,8 @@
 {
-  "version": "v26.7",
-  "title": "Your Socially V.26.7",
-  "notes": "Upgraded Facebook-style Home Pull-to-Refresh so every refresh genuinely rotates and surfaces a different person's photo/text post right at the top (instead of keeping the same post stuck), and made the refresh spinner pill sleek single-line.",
-  "sizeBytes": 891928,
+  "version": "v26.8",
+  "title": "Your Socially V.26.8",
+  "notes": "Fixed Home Pull-to-Refresh rotation (removed forced pinned sorting on Home Feed & persisted _ysFeedOrder across Firestore sync so every refresh brings a different person's photo/text post right to the top), and removed duplicate green toast behind the spinner pill so only one clean Refresh indicator appears.",
+  "sizeBytes": 892410,
   "sizeKB": 871,
   "sizeLabel": "871 KB",
   "forceUpdate": true
