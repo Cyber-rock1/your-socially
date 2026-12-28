@@ -1,8 +1,8 @@
 {
-  "version": "v27.5",
-  "title": "Your Socially V.27.5",
-  "notes": "Added real W3C manifest.json, icon-192.png, and icon-512.png for true Android Chrome one-tap PWA install and PWABuilder APK generation. Removed blob manifest fallback.",
-  "sizeBytes": 918495,
+  "version": "v27.6",
+  "title": "Your Socially V.27.6",
+  "notes": "Sign In Download App button now directly downloads YourSocially.apk (real Android APK file) so users can install Your Socially straight onto their phone. No .html or .zip download, no guide popup.",
+  "sizeBytes": 918313,
   "sizeKB": 897,
   "sizeLabel": "897 KB",
   "forceUpdate": true

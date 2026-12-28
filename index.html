@@ -4600,7 +4600,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.5';
+    const APP_BUILD_VERSION = 'v27.6';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6204,7 +6204,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.5').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.6').catch(() => {});
       });
     }
 
@@ -14166,7 +14166,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-5';
+        const ACTIVE_CACHE = 'your-socially-v27-6';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14710,7 +14710,7 @@
   })();
 </script>
 
-<!-- ===================== v27.5: Real PWA Manifest & PNG Icons & No HTML Download / PWA Installer ===================== -->
+<!-- ===================== v27.6: Direct YourSocially.apk Download & No HTML Download / PWA Installer ===================== -->
 <div id="ys-install-guide-modal" class="hidden fixed inset-0 z-[100001] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
   <div class="w-full max-w-sm bg-[#1F242D] text-white rounded-3xl border border-white/10 shadow-2xl overflow-hidden animate-fade-up">
     <div class="p-5 pb-4 flex items-center gap-3 border-b border-white/10">
@@ -14770,25 +14770,23 @@
       if (gm) gm.classList.add('hidden');
     });
 
-    window.ysTriggerInstallApp = async function() {
+    window.ysTriggerInstallApp = function() {
       if (isAlreadyInstalled()) {
         if (typeof showToast === 'function') showToast('অ্যাপটি আগেই ইনস্টল করা আছে! ✓', 'info');
         return;
       }
-      if (window._ysDeferredInstallPrompt) {
-        try {
-          window._ysDeferredInstallPrompt.prompt();
-          const choice = await window._ysDeferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            window._ysDeferredInstallPrompt = null;
-            if (typeof showToast === 'function') showToast('ইনস্টল হচ্ছে... আপনার হোম স্ক্রিনে চেক করুন ✓', 'success');
-            return;
-          }
-        } catch (_) {}
+      // v27.6: Directly download the real signed Android APK (YourSocially.apk)
+      const apkUrl = './YourSocially.apk';
+      const a = document.createElement('a');
+      a.href = apkUrl;
+      a.setAttribute('download', 'YourSocially.apk');
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { a.remove(); } catch (_) {} }, 1000);
+      if (typeof showToast === 'function') {
+        showToast('YourSocially.apk ডাউনলোড শুরু হয়েছে... শেষ হলে Install করুন ✓', 'success');
       }
-      // Show friendly Bengali Install Guide modal (for iPhone Safari, in-app browsers, or when prompt unavailable)
-      const gm = document.getElementById('ys-install-guide-modal');
-      if (gm) gm.classList.remove('hidden');
     };
 
     window.ysCopyAppLink = function() {
