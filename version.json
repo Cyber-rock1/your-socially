@@ -1,8 +1,8 @@
 {
-  "version": "v26.6",
-  "title": "Your Socially V.26.6",
-  "notes": "Moved Check In, Events, Market & Share ID shortcuts from Home News Feed into the Menu grid, and strictly filtered Home Online & Chat Active Now strips to hide Bot and demo/seed IDs so only real confirmed Friends or active chat contacts who are online appear.",
-  "sizeBytes": 891870,
+  "version": "v26.7",
+  "title": "Your Socially V.26.7",
+  "notes": "Upgraded Facebook-style Home Pull-to-Refresh so every refresh genuinely rotates and surfaces a different person's photo/text post right at the top (instead of keeping the same post stuck), and made the refresh spinner pill sleek single-line.",
+  "sizeBytes": 891928,
   "sizeKB": 871,
   "sizeLabel": "871 KB",
   "forceUpdate": true

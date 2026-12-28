@@ -4578,7 +4578,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.6';
+    const APP_BUILD_VERSION = 'v26.7';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6180,7 +6180,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.6').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.7').catch(() => {});
       });
     }
 
@@ -13463,6 +13463,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 16px;
+    white-space: nowrap;
     border-radius: 9999px;
     background: rgba(36, 37, 38, 0.94);
     color: #fff;
@@ -13591,7 +13592,7 @@
         pill.style.transform = 'translate(-50%, 56px)';
         pill.classList.add('show');
         spin.classList.add('spin');
-        label.textContent = targetMode === 'messages' ? 'Refreshing chats...' : (targetMode === 'profile' ? 'Refreshing profile...' : 'Refreshing feed...');
+        label.textContent = targetMode === 'messages' ? 'Refreshing chats...' : (targetMode === 'profile' ? 'Refreshing profile...' : 'Refreshing...');
       }
       window.ysPlayRefreshSound();
       if (window.ysVibrate) window.ysVibrate(15);
@@ -13607,22 +13608,26 @@
           updateLivePresenceBadges();
           if (typeof showToast === 'function') showToast('Profile refreshed ✓', 'success');
         } else {
-          if (typeof state !== 'undefined' && Array.isArray(state.posts) && state.posts.length > 2) {
-            const pinned = state.posts.filter(p => p && p.pinned && !(typeof isOfficialBotUser === 'function' && isOfficialBotUser(p.userId)));
-            const rest = state.posts.filter(p => !(p && p.pinned && !(typeof isOfficialBotUser === 'function' && isOfficialBotUser(p.userId))));
-            if (_refreshCount % 2 === 1) {
-              rest.sort((a, b) => window.ysExtractPostTs(b) - window.ysExtractPostTs(a));
-            } else {
-              const topFresh = rest.slice(0, Math.min(8, rest.length));
-              const older = rest.slice(Math.min(8, rest.length));
-              for (let i = topFresh.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [topFresh[i], topFresh[j]] = [topFresh[j], topFresh[i]];
-              }
-              rest.length = 0;
-              rest.push(...topFresh, ...older);
+          if (typeof state !== 'undefined' && Array.isArray(state.posts) && state.posts.length > 1) {
+            const prevTopId = state.posts[0] ? state.posts[0].id : '';
+            const arr = state.posts.slice();
+            // Full Fisher-Yates shuffle across feed posts so every pull-to-refresh surfaces fresh photo/text posts like Facebook
+            for (let i = arr.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [arr[i], arr[j]] = [arr[j], arr[i]];
             }
-            state.posts = [...pinned, ...rest];
+            // Prefer bringing a different author's photo or text post to the #1 spot on refresh
+            if (arr.length > 1 && arr[0] && arr[0].id === prevTopId) {
+              const altIdx = arr.findIndex((p, idx) => idx > 0 && p && p.id !== prevTopId && (p.image || p.text));
+              if (altIdx > 0) {
+                const tmp = arr[0];
+                arr[0] = arr[altIdx];
+                arr[altIdx] = tmp;
+              } else {
+                arr.push(arr.shift());
+              }
+            }
+            state.posts = arr;
           }
           if (typeof renderApp === 'function') renderApp();
           updateLiveTimestamps();
@@ -14113,7 +14118,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v26-6';
+        const ACTIVE_CACHE = 'your-socially-v26-7';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
