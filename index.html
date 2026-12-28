@@ -4615,7 +4615,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.7';
+    const APP_BUILD_VERSION = 'v27.8';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6219,7 +6219,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.7').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.8').catch(() => {});
       });
     }
 
@@ -8965,7 +8965,7 @@
       const pill = document.getElementById('ys-ptr-pill');
       const txt = document.getElementById('ys-ptr-text');
       if (pill) {
-        if (txt) txt.textContent = 'Refreshing News Feed...';
+        if (txt) txt.textContent = 'Refresh';
         pill.classList.remove('hidden');
       }
       if (fbDb) {
@@ -8995,23 +8995,7 @@
       }, 850);
     }
 
-    document.addEventListener('touchstart', (e) => {
-      if (window.scrollY <= 2 && e.touches.length === 1) {
-        ptrStartY = e.touches[0].clientY;
-        ptrPulling = true;
-      } else {
-        ptrPulling = false;
-      }
-    }, { passive: true });
-
-    document.addEventListener('touchend', (e) => {
-      if (!ptrPulling) return;
-      ptrPulling = false;
-      const endY = e.changedTouches?.[0]?.clientY || 0;
-      if (endY - ptrStartY > 95 && window.scrollY <= 2) {
-        triggerInAppRefresh();
-      }
-    }, { passive: true });
+    /* Legacy v15 PTR listeners removed in v27.8 */
 
     // ---- 3. Forgot Password / Account Recovery (Gmail Reset Link + ID Code/DOB) ----
     window.handleForgotPasswordSubmit = async function(e) {
@@ -10211,11 +10195,7 @@
   </div>
 
 
-  <!-- Smooth In-App Pull-to-Refresh Indicator (Never exits the app!) -->
-  <div id="ys-ptr-pill" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-[118] px-4 py-1.5 rounded-full bg-white dark:bg-[#242526] text-[#1877F2] text-xs font-extrabold shadow-xl border border-gray-200 dark:border-white/10 flex items-center gap-2 transition-all">
-    <span class="w-3.5 h-3.5 rounded-full border-2 border-[#1877F2] border-t-transparent animate-spin"></span>
-    <span id="ys-ptr-text">Refreshing News Feed...</span>
-  </div>
+  <!-- Legacy duplicate PTR pill removed in v27.8 -->
 
   <!-- Forgot Password / Account Recovery Modal (Facebook-style) -->
   <div id="forgot-password-modal" class="hidden fixed inset-0 z-[115] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
@@ -13545,7 +13525,7 @@
 </style>
 <div id="ys-ptr-pill" aria-hidden="true">
   <div id="ys-ptr-spinner"></div>
-  <span id="ys-ptr-label">Pull to refresh</span>
+  <span id="ys-ptr-label">Refresh</span>
 </div>
 <script>
   (function() {
@@ -13642,7 +13622,7 @@
         pill.style.transform = 'translate(-50%, 56px)';
         pill.classList.add('show');
         spin.classList.add('spin');
-        label.textContent = targetMode === 'messages' ? 'Refreshing chats...' : (targetMode === 'profile' ? 'Refreshing profile...' : 'Refreshing...');
+        label.textContent = 'Refresh';
       }
       window.ysPlayRefreshSound();
       if (window.ysVibrate) window.ysVibrate(15);
@@ -13723,12 +13703,18 @@
       if (_isRefreshing) return;
       const msgModal = document.getElementById('messages-modal');
       const isMsgOpen = msgModal && !msgModal.classList.contains('hidden');
-      const blockingModal = document.querySelector('#comments-page-modal:not(.hidden), #chat-info-modal:not(.hidden), #share-modal:not(.hidden)');
-      if (blockingModal) return;
+      // Strict auth & modal blocker: NEVER trigger pull-to-refresh on sign-in or inside other modals/overlays
+      const authScreen = document.getElementById('auth-screen');
+      if (authScreen && !authScreen.classList.contains('hidden')) return;
+      const openOverlay = Array.from(document.querySelectorAll('[id$="-modal"]:not(.hidden), #call-overlay:not(.hidden), #story-viewer-modal:not(.hidden)'))
+        .some(el => el.id !== 'messages-modal' && el.id !== 'update-available-modal');
+      if (openOverlay) return;
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
 
       if (isMsgOpen) {
-        // Only trigger on Inbox list (not while inside an open chat bubble pane on mobile)
+        // Only trigger on Messenger Inbox list (never inside an open chat conversation thread)
         if (typeof mobileChatOpen !== 'undefined' && mobileChatOpen) return;
+        if (e.target && e.target.closest && e.target.closest('#chat-pane-container, #chat-thread, #msg-input-bar')) return;
         ptrMode = 'messages';
       } else if (typeof activeTab !== 'undefined' && (activeTab === 'profile' || activeTab === 'userprofile')) {
         ptrMode = 'profile';
@@ -13764,7 +13750,7 @@
         pill.style.transform = 'translate(-50%, ' + (Math.min(58, ptrDist - 22)) + 'px)';
         pill.classList.add('show');
         spin.style.transform = 'rotate(' + (ptrDist * 4.5) + 'deg)';
-        label.textContent = ptrDist >= PTR_THRESHOLD ? 'Release to refresh' : 'Pull to refresh';
+        label.textContent = 'Refresh';
       }
     }, { passive: true });
 
@@ -14168,7 +14154,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-7';
+        const ACTIVE_CACHE = 'your-socially-v27-8';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
