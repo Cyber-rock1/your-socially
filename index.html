@@ -3591,6 +3591,7 @@
     // ---- Messages & Voice/Video Calls ----
     window.openMessagesDrawer = function() { renderMessagesModal(); openModal('messages-modal'); };
     window.openChatWith = function(userId) {
+      if (userId && window.ysMarkChatRead) window.ysMarkChatRead(userId);
       if (isOfficialBotUser(userId)) { showToast('Your Socially App অফিসিয়াল বটে মেসেজ পাঠানো যাবে না।', 'info'); return; }
       activeChatUserId = userId;
       if (!state.messages[userId]) state.messages[userId] = [];
@@ -4562,7 +4563,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v26.2';
+    const APP_BUILD_VERSION = 'v26.3';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5527,7 +5528,8 @@
       // Chat list shows ONLY confirmed friends OR users who have exchanged messages/calls
       const eligibleChatUsers = allNonBlocked.filter(u => {
         const isConfirmedFriend = !!(u.isFriend === true || myFriends.includes(u.id) || (Array.isArray(u.friends) && u.friends.includes(loggedInUserId)));
-        const hasHistory = Array.isArray(state.messages[u.id]) && state.messages[u.id].length > 0;
+        const _pairMsgs = window.ysFilterOwnMessages ? window.ysFilterOwnMessages(state.messages[u.id] || [], u.id) : (state.messages[u.id] || []);
+        const hasHistory = _pairMsgs.length > 0;
         return isConfirmedFriend || hasHistory;
       });
 
@@ -5602,18 +5604,21 @@
 
       const threadRows = others.map(u => {
         const active = u.id === activeChatUserId;
-        const msgs = state.messages[u.id] || [];
+        const rawMsgs = state.messages[u.id] || [];
+        const msgs = window.ysFilterOwnMessages ? window.ysFilterOwnMessages(rawMsgs, u.id) : rawMsgs;
         const last = msgs[msgs.length - 1];
         const online = isUserTrulyOnline(u);
         const shortSeen = formatPresenceShort(u);
         const pairId = chatPairId(loggedInUserId, u.id);
         const meta = v11ChatMetaMap[pairId] || {};
         const friendSeenTs = Number(meta['lastSeenBy_' + u.id] || 0);
+        const myReadTs = window.ysGetChatReadTs ? window.ysGetChatReadTs(u.id) : 0;
 
         let preview = 'Tap to message or call';
         let isUnread = false;
         let lastSeenByFriend = false;
         if (last) {
+          const lastTs = Number(last.ts || last.createdAt || 0);
           if (last.msgType === 'call') {
             preview = last.from === loggedInUserId
               ? `You called ${u.name.split(' ')[0]}.`
@@ -5627,10 +5632,11 @@
           } else {
             preview = (last.from === loggedInUserId ? 'You: ' : '') + last.text;
           }
-          if (last.from !== loggedInUserId && !last.seenAt) {
+          // Only unread if from someone else AND not yet seen locally OR remotely
+          if (last.from !== loggedInUserId && !last.seenAt && (!myReadTs || lastTs > myReadTs)) {
             isUnread = true;
           }
-          if (last.from === loggedInUserId && (last.seenAt || (friendSeenTs && (last.ts || 0) <= friendSeenTs))) {
+          if (last.from === loggedInUserId && (last.seenAt || (friendSeenTs && lastTs <= friendSeenTs))) {
             lastSeenByFriend = true;
           }
         }
@@ -5729,7 +5735,9 @@
                 </div>
                 <button onclick="startCall('${activeUser.id}', ${isVid ? 'true' : 'false'})" class="w-full py-2 rounded-xl bg-gray-200 dark:bg-[#3A3A3C] hover:bg-gray-300 dark:hover:bg-[#4A4A4C] text-xs font-bold text-gray-900 dark:text-white transition">Call back</button>
               </div>
-              ${showSeenHere ? `<div class="mt-1 mr-0.5 flex items-center gap-1" title="Seen">${avatarHtml(activeUser, 'w-4 h-4 text-[7px] ring-1 ring-white/20')}</div>` : ''}
+              ${showSeenHere
+  ? `<div class="mt-1 mr-0.5 flex items-center gap-1 text-[10px] text-white/90 font-semibold" title="Seen"><span class="tracking-[-2px]">✓✓</span>${avatarHtml(activeUser, 'w-4 h-4 text-[7px] ring-1 ring-white/30')}</div>`
+  : (mine ? `<div class="mt-0.5 mr-1 flex items-center gap-1 text-[10px] ${isUserTrulyOnline(activeUser) ? 'text-gray-300' : 'text-gray-500'}">${isUserTrulyOnline(activeUser) ? '<span class="tracking-[-2px]">✓✓</span><span>Delivered</span>' : '<span>✓</span><span>Sent</span>'}</div>` : '')}
             </div>
           `;
         }
@@ -6157,7 +6165,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=26.2').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=26.3').catch(() => {});
       });
     }
 
@@ -9301,7 +9309,7 @@
       const _myFrOnl = Array.isArray(_meOnl && _meOnl.friends) ? _meOnl.friends : [];
       const onlineFriends = state.users.filter(u => {
         if (!u || u.id === loggedInUserId || u.banned || isBlockedByMe(u.id)) return false;
-        if (isOfficialBotUser(u)) return true; // Keep official Bot in Home Online strip as before
+        if (isOfficialBotUser(u)) return false; // Hide Bot from Online/Active strip
         const isFr = !!(u.isFriend === true || _myFrOnl.includes(u.id) || (Array.isArray(u.friends) && u.friends.includes(loggedInUserId)));
         const hasMsg = Array.isArray(state.messages && state.messages[u.id]) && state.messages[u.id].length > 0;
         if (!isFr && !hasMsg) return false;
@@ -13885,6 +13893,93 @@
       }
       _msgWatchInit = true;
     }, 1800);
+  })();
+</script>
+
+<script>
+  (function() {
+    // 1. Account-isolated message filter (prevents Account A's chats/calls from leaking into Account B!)
+    window.ysFilterOwnMessages = function(list, otherUid) {
+      if (!Array.isArray(list) || !list.length) return [];
+      const me = (typeof loggedInUserId !== 'undefined' && loggedInUserId) ? String(loggedInUserId) : '';
+      const other = String(otherUid || '');
+      if (!me || !other) return [];
+      return list.filter(m => {
+        if (!m) return false;
+        const from = String(m.from || '');
+        const to = String(m.to || '');
+        // Must strictly involve BOTH current user and this exact chat partner
+        if (to) {
+          return (from === me && to === other) || (from === other && to === me);
+        }
+        // If legacy message has no `to` field, only show if explicitly sent by or to current user
+        return (from === me || from === other);
+      });
+    };
+
+    // 2. Persistent local read-receipt timestamps (fixes stuck bold white text & blue unread dot!)
+    window.ysGetChatReadTs = function(otherUid) {
+      try {
+        const me = (typeof loggedInUserId !== 'undefined' && loggedInUserId) ? String(loggedInUserId) : '';
+        if (!me || !otherUid) return 0;
+        return Number(localStorage.getItem('ys_read_ts_' + me + '_' + otherUid) || 0);
+      } catch (_) {
+        return 0;
+      }
+    };
+
+    window.ysMarkChatRead = function(otherUid) {
+      try {
+        const me = (typeof loggedInUserId !== 'undefined' && loggedInUserId) ? String(loggedInUserId) : '';
+        if (!me || !otherUid) return;
+        const now = Date.now();
+        localStorage.setItem('ys_read_ts_' + me + '_' + otherUid, String(now));
+        if (typeof state !== 'undefined' && state.messages && Array.isArray(state.messages[otherUid])) {
+          state.messages[otherUid].forEach(m => {
+            if (m && m.from && m.from !== me && !m.seenAt) {
+              m.seenAt = now;
+            }
+          });
+          if (typeof saveState === 'function') saveState();
+        }
+      } catch (_) {}
+    };
+
+    // 3. Clear cached messages when switching accounts on same device
+    let _lastAcctId = '';
+    setInterval(() => {
+      if (typeof loggedInUserId === 'undefined' || !loggedInUserId) return;
+      if (_lastAcctId && _lastAcctId !== loggedInUserId) {
+        if (typeof renderMessagesModal === 'function') {
+          try { renderMessagesModal(); } catch (_) {}
+        }
+      }
+      _lastAcctId = loggedInUserId;
+    }, 1000);
+
+    // 4. Deterministic Phone Back Button handler (Chat Info -> Chat Pane -> Chat Inbox -> Profile -> Home)
+    window.addEventListener('popstate', function() {
+      const infoModal = document.getElementById('chat-info-modal');
+      if (infoModal && !infoModal.classList.contains('hidden')) {
+        infoModal.classList.add('hidden');
+        try { history.pushState({ ysRoot: true }, ''); } catch (_) {}
+        window._ysPopHandledAt = Date.now();
+        return;
+      }
+      const msgModal = document.getElementById('messages-modal');
+      if (msgModal && !msgModal.classList.contains('hidden')) {
+        if (typeof mobileChatOpen !== 'undefined' && mobileChatOpen && typeof openMobileChatPane === 'function') {
+          openMobileChatPane(false);
+          try { history.pushState({ ysOverlay: 'messenger' }, ''); } catch (_) {}
+          window._ysPopHandledAt = Date.now();
+          return;
+        }
+        msgModal.classList.add('hidden');
+        try { history.pushState({ ysRoot: true }, ''); } catch (_) {}
+        window._ysPopHandledAt = Date.now();
+        return;
+      }
+    }, true);
   })();
 </script>
 </body>
