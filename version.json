@@ -1,8 +1,8 @@
 {
-  "version": "v27.6",
-  "title": "Your Socially V27.6",
-  "notes": "ভাসমান PRO বাটন সরিয়ে শুধু নিজের Profile-এর ভেতরে Lock your profile কার্ডের ঠিক নিচে সুন্দরভাবে বসানো হয়েছে। bKash Personal (01641048837) Pro Subscription সহ সব ফিচার অক্ষুণ্ণ রয়েছে।",
-  "sizeBytes": 920562,
+  "version": "v27.7",
+  "title": "Your Socially V27.7",
+  "notes": "এখন থেকে নতুন ভার্সন এলে স্বয়ংক্রিয়ভাবে না বদলে আগে জোরপূর্বক Update Now পপআপ দেখাবে—তারপর আপডেট বাটনে চাপলেই নতুন ভার্সন ডাউনলোড ও চালু হবে।",
+  "sizeBytes": 920430,
   "sizeKB": 899,
   "sizeLabel": "899 KB",
   "forceUpdate": true

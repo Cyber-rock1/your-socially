@@ -4615,7 +4615,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.6';
+    const APP_BUILD_VERSION = 'v27.7';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -4663,7 +4663,7 @@
           return false;
         };
         const _ysInstalledVer = (() => { try { return localStorage.getItem('ys_installed_ver') || ''; } catch (_) { return ''; } })();
-        if (data && data.version && _ysIsNewer(data.version, APP_BUILD_VERSION) && (!_ysInstalledVer || _ysIsNewer(data.version, _ysInstalledVer))) {
+        if (data && data.version && _ysIsNewer(data.version, APP_BUILD_VERSION)) {
           latestServerVersion = data.version;
           latestUpdateSizeBytes = Number(data.sizeBytes) || (Number(data.sizeKB) ? Number(data.sizeKB) * 1024 : 278000);
           const sizeText = data.sizeLabel || formatBytesSize(latestUpdateSizeBytes);
@@ -4774,7 +4774,7 @@
 
     window.addEventListener('load', () => {
       setTimeout(hideSplashScreen, 1050);
-      setTimeout(() => checkForAppUpdate(false), 1600);
+      setTimeout(() => checkForAppUpdate(false), 1200); setInterval(() => { if (navigator.onLine) checkForAppUpdate(false); }, 120000);
       // Confirm new version after auto-update reload
       try {
         const params = new URLSearchParams(location.search);
@@ -6219,7 +6219,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.6').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27.7').catch(() => {});
       });
     }
 
@@ -14137,7 +14137,7 @@
         } catch (_) {}
 
         setTimeout(() => {
-          const q = '?ys_upd_v=' + encodeURIComponent(targetVer || 'latest') + '&t=' + Date.now();
+          const q = '?ys_upd_v=' + encodeURIComponent(targetVer || 'latest') + '&updated=1&t=' + Date.now();
           window.location.replace(window.location.pathname + q + window.location.hash);
         }, 420);
       };
@@ -14152,9 +14152,8 @@
         const localVer = String((typeof APP_BUILD_VERSION !== 'undefined' && APP_BUILD_VERSION) || '');
         const lastApplied = localStorage.getItem('ys_last_applied_ver') || '';
         const lastAppliedTs = Number(localStorage.getItem('ys_last_applied_ts') || 0);
-        const recentlyAppliedSame = (remoteVer && lastApplied === remoteVer && (Date.now() - lastAppliedTs) < 24 * 60 * 60 * 1000);
         const notNewer = (remoteVer && localVer && !window.ysIsVerNewer(remoteVer, localVer));
-        if (recentlyAppliedSame || notNewer) {
+        if (notNewer) {
           modal.classList.add('hidden');
         }
       } catch (_) {}
@@ -14169,7 +14168,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-6';
+        const ACTIVE_CACHE = 'your-socially-v27-7';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {

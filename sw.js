@@ -1,5 +1,5 @@
-const CACHE_NAME = 'your-socially-v27-6';
-const PRECACHE_URLS = ['./cover.jpg', './manifest.json', './icon-192.png', './icon-512.png', './cafe.jpg', './river.jpg'];
+const CACHE_NAME = 'your-socially-v27-7';
+const PRECACHE_URLS = ['./', './index.html', './cover.jpg', './manifest.json', './icon-192.png', './icon-512.png', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -22,16 +22,50 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never cache version.json or HTML pages (prevents stale old version resurrecting on refresh!)
-  if (url.pathname.endsWith('version.json') || req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  // 1) ALWAYS fetch version.json live from server so update popup detects new versions immediately
+  if (url.pathname.endsWith('version.json')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
+  // 2) HTML / Navigation:
+  //    - If the user just tapped "Update Now" (?ys_upd_v= or ?updated=1), fetch fresh from server & cache it.
+  //    - Otherwise (normal reopen), serve cached index.html FIRST so the app NEVER silently auto-updates;
+  //      it opens the installed version, compares against live version.json, and shows the forced Update popup!
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    const isExplicitUpdate = url.searchParams.has('ys_upd_v') || url.searchParams.get('updated') === '1';
+    if (isExplicitUpdate) {
+      e.respondWith(
+        fetch(req, { cache: 'no-store' }).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      );
+      return;
+    }
+
     e.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      caches.match('./index.html').then((cached) => {
+        if (cached) return cached;
+        return caches.match('./').then((cachedRoot) => {
+          if (cachedRoot) return cachedRoot;
+          return fetch(req, { cache: 'no-store' }).then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
+            }
+            return res;
+          });
+        });
+      })
     );
     return;
   }
 
-  // Cache-first for static image assets only
+  // 3) Cache-first for static image assets only
   if (url.origin === self.location.origin && /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then((cached) => {
