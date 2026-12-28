@@ -1,9 +1,9 @@
 {
-  "version": "v28.1",
-  "title": "Your Socially V28.1",
-  "notes": "ডেমো বট অ্যাকাউন্টগুলো সরিয়ে শুধু Official App Bot রাখা হয়েছে। সাধারণ ফোনে ল্যাগ-ফ্রি স্মুথ স্ক্রলিং, Fake Gmail ব্লক ও One-Time Code ভেরিফিকেশন, প্রাইভেট আইডি-ভিত্তিক নোটিফিকেশন (মেনশন/কমেন্ট/নতুন আপডেট), এবং কল স্ক্রিন থেকে 'Live Mic' লেখাটি মুছে ফেলা হয়েছে।",
-  "sizeBytes": 961579,
-  "sizeKB": 939,
-  "sizeLabel": "939 KB",
+  "version": "v28.3",
+  "title": "Your Socially V28.3",
+  "notes": "Messenger ব্যাক বাটন ফিক্স: চ্যাট বক্স থেকে ফোনের ব্যাক বাটন চাপলে সরাসরি Home-এ না গিয়ে এখন ঠিক Facebook Messenger-এর মতো আগে Chat List-এ ফিরবে। আর নেট চলে গেলে শুধু 'No Internet' ও নেট ফিরলে শুধু 'Online' দেখাবে এবং নেট ছাড়াও অ্যাপ চালানো যাবে।",
+  "sizeBytes": 969810,
+  "sizeKB": 947,
+  "sizeLabel": "947 KB",
   "forceUpdate": true
 }

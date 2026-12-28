@@ -388,7 +388,7 @@
         </div>
         <div>
           <label class="text-xs font-semibold mb-1 block">Password</label>
-          <input id="su-pass" required minlength="4" type="password" placeholder="Create a strong password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+          <input id="su-pass" required minlength="6" type="password" placeholder="Create a strong password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
         </div>
         <p id="signup-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 dark:bg-red-950/40 px-3 py-2 rounded-lg"></p>
         <button type="submit" class="w-full py-3 mt-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
@@ -4626,7 +4626,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v28.1';
+    const APP_BUILD_VERSION = 'v28.3';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6230,7 +6230,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=28.1').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=28.3').catch(() => {});
       });
     }
 
@@ -12722,13 +12722,13 @@
 
         if (mode === 'offline') {
           pill.className = 'ys-net-offline';
-          pill.innerHTML = `<span>📡 No internet · Offline mode (Saved feed)</span>`;
+          pill.innerHTML = `<span>No Internet</span>`;
         } else if (mode === 'slow') {
           pill.className = 'hidden';
           pill.innerHTML = '';
         } else if (lastNetMode === 'offline' || forceShow) {
           pill.className = 'ys-net-online';
-          pill.innerHTML = `<span>🟢 Back online (${info.eff.toUpperCase()}) · Synced!</span>`;
+          pill.innerHTML = `<span>Online</span>`;
           netHideTimer = setTimeout(() => { pill.classList.add('hidden'); }, 2600);
         } else {
           pill.classList.add('hidden');
@@ -14165,7 +14165,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v28-1';
+        const ACTIVE_CACHE = 'your-socially-v28-3';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -15443,29 +15443,30 @@ setTimeout(updateInstallButtonsVisibility, 300);
   #call-mic-indicator:not(.hidden) { display: block; }
 </style>
 
-<!-- One-Time Gmail Verification Code Modal -->
-<div id="ys-gmail-verify-modal" class="hidden fixed inset-0 z-[190] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-  <div class="w-full max-w-sm bg-[#1C1C1E] text-white rounded-3xl border border-white/10 p-5 shadow-2xl">
-    <div class="flex items-center gap-2.5 mb-2">
-      <div class="w-10 h-10 rounded-full bg-[#0084FF]/20 text-[#0084FF] flex items-center justify-center font-black">YS</div>
-      <div>
-        <h3 class="text-base font-extrabold leading-tight">Verify Your Gmail</h3>
-        <p id="ys-gv-email-lbl" class="text-[11px] text-gray-400 truncate max-w-[220px]">Gmail verification required</p>
-      </div>
+<!-- Real Facebook-Style Gmail Verification Modal (NO code shown on screen!) -->
+<div id="ys-gmail-verify-modal" class="hidden fixed inset-0 z-[195] bg-black/88 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-[#1C1C1E] text-white rounded-3xl border border-white/10 p-6 shadow-2xl text-center">
+    <div class="w-14 h-14 rounded-full bg-[#0084FF]/20 text-[#0084FF] mx-auto mb-3 flex items-center justify-center">
+      <i data-lucide="mail-check" class="w-7 h-7"></i>
     </div>
+    <h3 class="text-lg font-extrabold leading-tight mb-1">Confirm your Gmail</h3>
     <p class="text-xs text-gray-300 leading-relaxed mb-3">
-      Fake Gmail দিয়ে অ্যাকাউন্ট খোলা বন্ধ রাখতে <b>Your Socially App</b> থেকে আপনার জন্য একটি <b>One-Time Verification Code</b> তৈরি হয়েছে। Gmail ইনবক্সে পাঠানো লিংকটিও কনফার্ম করুন এবং নিচে ৬ সংখ্যার কোডটি বসান।
+      We sent a real verification email to:
     </p>
-    <div class="mb-3 p-3 rounded-2xl bg-[#0084FF]/15 border border-[#0084FF]/40 text-center">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-blue-300 mb-0.5">Your Socially One-Time Code</div>
-      <div id="ys-gv-code-display" class="text-2xl font-mono font-black tracking-[0.35em] text-white select-all">------</div>
-    </div>
-    <input id="ys-gv-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-center font-mono text-lg tracking-[0.3em] text-white focus:outline-none focus:ring-2 focus:ring-[#0084FF] mb-3" />
-    <div class="flex gap-2">
-      <button type="button" onclick="ysResendGmailVerify()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">Resend Code</button>
-      <button type="button" onclick="ysSubmitGmailVerifyCode()" class="flex-1 py-2.5 rounded-xl bg-[#0084FF] hover:brightness-110 text-xs font-extrabold text-white">Verify &amp; Open</button>
-    </div>
-    <button type="button" onclick="ysCancelGmailVerify()" class="w-full mt-2.5 py-2 text-[11px] font-bold text-gray-400 hover:text-white">Use another Gmail</button>
+    <div id="ys-gv-email-lbl" class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono font-bold text-blue-400 break-all mb-4">user@gmail.com</div>
+    <p class="text-[11px] text-gray-400 leading-relaxed mb-4">
+      Open your <b>Gmail</b> inbox (also check <b>Spam / Promotions</b>), tap the verification link from <b>Your Socially</b>, then come back here and tap <b>I've Verified</b>.
+    </p>
+    <p id="ys-gv-error" class="hidden text-[11px] font-bold text-red-400 bg-red-500/15 border border-red-500/30 rounded-xl px-3 py-2 mb-3"></p>
+    <button id="ys-gv-check-btn" type="button" onclick="ysCheckRealGmailVerified()" class="w-full py-3 rounded-2xl bg-[#0084FF] hover:brightness-110 text-sm font-extrabold text-white shadow-lg transition mb-2.5">
+      I've Verified — Continue
+    </button>
+    <button id="ys-gv-resend-btn" type="button" onclick="ysResendRealGmailLink()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 transition">
+      Resend Gmail Verification Email
+    </button>
+    <button type="button" onclick="ysCancelGmailVerify()" class="w-full mt-2.5 py-2 text-[11px] font-bold text-gray-400 hover:text-white">
+      Use a different Gmail
+    </button>
   </div>
 </div>
 
@@ -15505,108 +15506,194 @@ setTimeout(updateInstallButtonsVisibility, 300);
       }
     }
 
-    // ---- 2. Disposable / Fake Gmail Blocker + One-Time Code Verification ----
+    // ---- 2. REAL Facebook-Style Gmail Verification (Firebase Auth sendEmailVerification + emailVerified check; ZERO code shown on screen!) ----
     const BLOCKED_DOMAINS = [
       'tempmail', 'mailinator', 'guerrillamail', '10minutemail', 'yopmail',
-      'throwaway', 'fakeinbox', 'trashmail', 'sharklasers', 'getnada', 'maildrop'
+      'throwaway', 'fakeinbox', 'trashmail', 'sharklasers', 'getnada', 'maildrop',
+      'dispostable', 'fake', 'temp-mail', 'mohmal', 'emailondeck', 'mintemail'
     ];
-    let _gvCode = '';
     let _gvEmail = '';
-    let _gvPendingCallback = null;
-
-    function genOneTimeCode() {
-      const arr = new Uint32Array(1);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(arr);
-        return String(100000 + (arr[0] % 900000));
-      }
-      return String(Math.floor(100000 + Math.random() * 900000));
-    }
+    let _gvPass = '';
+    let _gvOrigEvent = null;
+    let _gvCooldownSec = 0;
+    let _gvCooldownTimer = null;
+    let _gvAllowBypassOnce = false;
 
     window.ysIsFakeEmail = function(email) {
       const em = String(email || '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return true;
       const domain = em.split('@')[1] || '';
-      return BLOCKED_DOMAINS.some(d => domain.includes(d));
+      if (BLOCKED_DOMAINS.some(d => domain.includes(d))) return true;
+      // Only accept real Gmail addresses (@gmail.com) so fake/random domains can never register
+      return domain !== 'gmail.com';
     };
 
-    window.ysStartGmailVerification = function(email, onSuccess) {
-      _gvEmail = String(email || '').trim().toLowerCase();
-      _gvCode = genOneTimeCode();
-      _gvPendingCallback = onSuccess || null;
-      const lbl = document.getElementById('ys-gv-email-lbl');
-      const disp = document.getElementById('ys-gv-code-display');
-      const inp = document.getElementById('ys-gv-code-input');
-      if (lbl) lbl.textContent = _gvEmail;
-      if (disp) disp.textContent = _gvCode;
-      if (inp) inp.value = '';
-      // Also trigger real Firebase verification email when signed in via Firebase Auth
-      try {
-        if (window.firebase && firebase.auth && firebase.auth().currentUser && !firebase.auth().currentUser.emailVerified) {
-          firebase.auth().currentUser.sendEmailVerification().catch(() => {});
+    function showGvError(msg) {
+      const el = document.getElementById('ys-gv-error');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+      else { el.textContent = msg; el.classList.remove('hidden'); }
+    }
+
+    function startResendCooldown(sec) {
+      _gvCooldownSec = sec || 60;
+      const btn = document.getElementById('ys-gv-resend-btn');
+      if (_gvCooldownTimer) clearInterval(_gvCooldownTimer);
+      const tick = () => {
+        if (!btn) return;
+        if (_gvCooldownSec > 0) {
+          btn.disabled = true;
+          btn.textContent = `Resend in ${_gvCooldownSec}s`;
+          _gvCooldownSec--;
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Resend Gmail Verification Email';
+          clearInterval(_gvCooldownTimer);
+          _gvCooldownTimer = null;
         }
-      } catch (_) {}
+      };
+      tick();
+      _gvCooldownTimer = setInterval(tick, 1000);
+    }
+
+    window.ysOpenRealGmailModal = function(email) {
+      const lbl = document.getElementById('ys-gv-email-lbl');
+      if (lbl) lbl.textContent = email || _gvEmail;
+      showGvError('');
       const modal = document.getElementById('ys-gmail-verify-modal');
       if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     };
 
-    window.ysResendGmailVerify = function() {
-      _gvCode = genOneTimeCode();
-      const disp = document.getElementById('ys-gv-code-display');
-      if (disp) disp.textContent = _gvCode;
+    window.ysResendRealGmailLink = async function() {
+      if (_gvCooldownSec > 0) return;
+      showGvError('');
       try {
-        if (window.firebase && firebase.auth && firebase.auth().currentUser) {
-          firebase.auth().currentUser.sendEmailVerification().catch(() => {});
+        const auth = window.firebase && firebase.auth ? firebase.auth() : null;
+        const user = auth ? auth.currentUser : null;
+        if (!user) {
+          showGvError('Please sign up again to resend the verification email.');
+          return;
+        }
+        await user.sendEmailVerification();
+        startResendCooldown(60);
+        if (typeof showToast === 'function') showToast('Verification email sent to ' + (user.email || _gvEmail) + '!', 'success');
+      } catch (err) {
+        showGvError((err && err.message) || 'Could not resend email right now. Wait a minute and try again.');
+      }
+    };
+
+    window.ysCheckRealGmailVerified = async function() {
+      const btn = document.getElementById('ys-gv-check-btn');
+      showGvError('');
+      if (btn) { btn.disabled = true; btn.textContent = 'Checking Gmail...'; }
+      try {
+        const auth = window.firebase && firebase.auth ? firebase.auth() : null;
+        const user = auth ? auth.currentUser : null;
+        if (!user) {
+          showGvError('Session expired. Please tap "Use a different Gmail" and sign up again.');
+          return;
+        }
+        await user.reload();
+        if (!user.emailVerified) {
+          showGvError('Your Gmail is NOT verified yet! Open your Gmail inbox (and Spam folder), click the link from Your Socially, then tap again.');
+          return;
+        }
+        // REAL Gmail verified! Complete signup cleanly
+        document.getElementById('ys-gmail-verify-modal')?.classList.add('hidden');
+        try { localStorage.setItem('ys_verified_email_' + _gvEmail, '1'); } catch (_) {}
+        if (typeof showToast === 'function') showToast('Gmail verified! Creating your account...', 'success');
+        _gvAllowBypassOnce = true;
+        if (typeof _v282OrigHandleUserSignup === 'function') {
+          await _v282OrigHandleUserSignup(_gvOrigEvent || { preventDefault() {} });
+        }
+      } catch (err) {
+        showGvError((err && err.message) || 'Could not verify Gmail status. Check internet and try again.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "I've Verified — Continue"; }
+      }
+    };
+
+    window.ysCancelGmailVerify = async function() {
+      try {
+        if (window.firebase && firebase.auth && firebase.auth().currentUser && !firebase.auth().currentUser.emailVerified) {
+          await firebase.auth().signOut();
         }
       } catch (_) {}
-      if (typeof showToast === 'function') showToast('New one-time verification code generated!', 'info');
-    };
-
-    window.ysSubmitGmailVerifyCode = function() {
-      const val = (document.getElementById('ys-gv-code-input')?.value || '').trim();
-      if (!val || val !== _gvCode) {
-        if (typeof showToast === 'function') showToast('Invalid code! Please enter the exact 6-digit code.', 'error');
-        return;
-      }
-      try { localStorage.setItem('ys_verified_email_' + _gvEmail, '1'); } catch (_) {}
-      const modal = document.getElementById('ys-gmail-verify-modal');
-      if (modal) modal.classList.add('hidden');
-      if (typeof showToast === 'function') showToast('Gmail verified successfully!', 'success');
-      if (typeof _gvPendingCallback === 'function') {
-        const cb = _gvPendingCallback;
-        _gvPendingCallback = null;
-        cb();
-      }
-    };
-
-    window.ysCancelGmailVerify = function() {
-      _gvPendingCallback = null;
+      if (_gvCooldownTimer) { clearInterval(_gvCooldownTimer); _gvCooldownTimer = null; }
+      _gvCooldownSec = 0;
       document.getElementById('ys-gmail-verify-modal')?.classList.add('hidden');
     };
 
-    // Guard signup form against fake/disposable emails and trigger one-time code check
-    document.addEventListener('submit', function(ev) {
-      const form = ev.target;
-      if (!form || form.id !== 'auth-signup-form') return;
-      const emInput = form.querySelector('input[type="email"]');
-      const em = (emInput ? emInput.value : '').trim().toLowerCase();
-      if (!em) return;
-      if (window.ysIsFakeEmail(em)) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (typeof showToast === 'function') showToast('Fake/disposable email blocked! Please use a real Gmail.', 'error');
-        return;
-      }
-      const alreadyVerified = (() => { try { return localStorage.getItem('ys_verified_email_' + em) === '1'; } catch (_) { return false; } })();
-      if (!alreadyVerified) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        window.ysStartGmailVerification(em, () => {
-          if (typeof form.requestSubmit === 'function') form.requestSubmit();
-          else form.submit();
-        });
-      }
-    }, true);
+    // Directly wrap the REAL window.handleUserSignup function!
+    const _v282OrigHandleUserSignup = window.handleUserSignup;
+    if (typeof _v282OrigHandleUserSignup === 'function') {
+      window.handleUserSignup = async function(e) {
+        if (_gvAllowBypassOnce) {
+          _gvAllowBypassOnce = false;
+          return _v282OrigHandleUserSignup(e);
+        }
+        if (e && e.preventDefault) e.preventDefault();
+        const email = (document.getElementById('su-email')?.value || '').trim().toLowerCase();
+        const pass = (document.getElementById('su-pass')?.value || '').trim();
+        const err = document.getElementById('signup-error');
+        const showSuErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
+
+        if (err) err.classList.add('hidden');
+        if (!email || window.ysIsFakeEmail(email)) {
+          showSuErr('Only real @gmail.com addresses are allowed! Fake or disposable emails cannot create an account.');
+          return;
+        }
+        if (pass.length < 6) {
+          showSuErr('Password must be at least 6 characters.');
+          return;
+        }
+
+        // Real Firebase Auth Gmail Verification!
+        const auth = window.firebase && firebase.auth ? firebase.auth() : null;
+        if (auth) {
+          try {
+            let user = null;
+            try {
+              const cred = await auth.createUserWithEmailAndPassword(email, pass);
+              user = cred.user;
+            } catch (authErr) {
+              if (authErr && authErr.code === 'auth/email-already-in-use') {
+                // If user already started signup earlier but didn't verify yet, sign in to resume verification
+                try {
+                  const cred2 = await auth.signInWithEmailAndPassword(email, pass);
+                  user = cred2.user;
+                  if (user.emailVerified) {
+                    showSuErr('This Gmail is already registered! Please log in instead.');
+                    return;
+                  }
+                } catch (_) {
+                  showSuErr('This Gmail is already registered! Please log in or use the correct password.');
+                  return;
+                }
+              } else {
+                showSuErr((authErr && authErr.message) || 'Could not create account. Check your Gmail and internet.');
+                return;
+              }
+            }
+            if (user && !user.emailVerified) {
+              _gvEmail = email;
+              _gvPass = pass;
+              _gvOrigEvent = { preventDefault() {} };
+              await user.sendEmailVerification();
+              startResendCooldown(60);
+              if (typeof closeModal === 'function') closeModal('signup-modal');
+              window.ysOpenRealGmailModal(email);
+              return;
+            }
+          } catch (fbErr) {
+            showSuErr((fbErr && fbErr.message) || 'Gmail verification could not be started.');
+            return;
+          }
+        }
+        return _v282OrigHandleUserSignup(e);
+      };
+    }
 
     // ---- 3. Lazy-load non-hero images for smooth normal-device scrolling ----
     function applySmoothImageHints() {
@@ -15698,6 +15785,115 @@ setTimeout(updateInstallButtonsVisibility, 300);
       };
     }
     setTimeout(purgeDemoBots, 400);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V28.3: Messenger Phone Back Button Fix & Full Offline Usability ===================== -->
+<script>
+  (function() {
+    // 1. Ensure opening Messenger from Home ALWAYS lands on Chat List (never stuck inside last chat box)
+    const _v283OrigOpenDrawer = window.openMessagesDrawer;
+    window.openMessagesDrawer = function() {
+      if (typeof window.ysExitDeleteMode === 'function') window.ysExitDeleteMode();
+      if (typeof openMobileChatPane === 'function') openMobileChatPane(false);
+      else if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+      try {
+        history.pushState({ ysNav: 'inbox' }, '');
+      } catch (_) {}
+      if (typeof _v283OrigOpenDrawer === 'function') _v283OrigOpenDrawer();
+      if (typeof openMobileChatPane === 'function') openMobileChatPane(false);
+    };
+
+    // 2. Push deterministic history state when opening a specific person's chat box
+    const _v283OrigOpenChat = window.openChatWith;
+    window.openChatWith = function(userId) {
+      const uid = String(userId || '').trim();
+      if (!uid) return;
+      try {
+        if (!history.state || history.state.ysNav !== 'chat' || history.state.uid !== uid) {
+          history.pushState({ ysNav: 'chat', uid: uid }, '');
+        }
+      } catch (_) {}
+      if (typeof _v283OrigOpenChat === 'function') _v283OrigOpenChat(uid);
+      if (typeof openMobileChatPane === 'function') openMobileChatPane(true);
+    };
+
+    // 3. Top-priority capture-phase Android Back Button handler (Facebook Messenger exact behavior):
+    //    Delete Confirm -> Delete Mode -> HD/Doc Sheet -> Chat Info -> Chat Thread (back to Inbox List!) -> Inbox List (back to Home!)
+    window.addEventListener('popstate', function(ev) {
+      // Stop if another overlay was already handled this exact millisecond
+      if (window._ysV283BackTs && (Date.now() - window._ysV283BackTs) < 80) return;
+
+      const delSheet = document.getElementById('ys-del-confirm-sheet');
+      if (delSheet && !delSheet.classList.contains('hidden')) {
+        delSheet.classList.add('hidden');
+        try { history.pushState({ ysNav: 'chat' }, ''); } catch (_) {}
+        window._ysV283BackTs = Date.now();
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      const delTop = document.getElementById('ys-del-top-bar');
+      if (delTop && !delTop.classList.contains('hidden') && typeof window.ysExitDeleteMode === 'function') {
+        window.ysExitDeleteMode();
+        try { history.pushState({ ysNav: 'chat' }, ''); } catch (_) {}
+        window._ysV283BackTs = Date.now();
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      const hdModal = document.getElementById('ys-hd-doc-modal');
+      if (hdModal && !hdModal.classList.contains('hidden')) {
+        hdModal.classList.add('hidden');
+        try { history.pushState({ ysNav: 'chat' }, ''); } catch (_) {}
+        window._ysV283BackTs = Date.now();
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      const infoModal = document.getElementById('chat-info-modal');
+      if (infoModal && !infoModal.classList.contains('hidden')) {
+        infoModal.classList.add('hidden');
+        try { history.pushState({ ysNav: 'chat' }, ''); } catch (_) {}
+        window._ysV283BackTs = Date.now();
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      const msgModal = document.getElementById('messages-modal');
+      if (msgModal && !msgModal.classList.contains('hidden')) {
+        const isChatOpen = (typeof mobileChatOpen !== 'undefined' && mobileChatOpen) ||
+          (document.getElementById('chat-pane-container') && !document.getElementById('chat-pane-container').classList.contains('hidden') && window.innerWidth < 640);
+        if (isChatOpen) {
+          // Go back strictly to Messenger Chat List (keep Messenger OPEN!)
+          if (typeof window.ysExitDeleteMode === 'function') window.ysExitDeleteMode();
+          if (typeof openMobileChatPane === 'function') openMobileChatPane(false);
+          else if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+          if (typeof renderMessagesModal === 'function') renderMessagesModal();
+          try { history.pushState({ ysNav: 'inbox' }, ''); } catch (_) {}
+          window._ysV283BackTs = Date.now();
+          ev.stopImmediatePropagation();
+          return;
+        }
+        // On Messenger Chat List -> close Messenger back to Home
+        msgModal.classList.add('hidden');
+        if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+        window._ysV283BackTs = Date.now();
+        ev.stopImmediatePropagation();
+        return;
+      }
+    }, true);
+
+    // 4. Clean offline-first resilience: auto-sync pending messages/posts when SIM data / WiFi returns
+    window.addEventListener('online', function() {
+      try {
+        if (typeof window.flushYsOfflineQueue === 'function') {
+          setTimeout(() => window.flushYsOfflineQueue(false), 500);
+        }
+        if (typeof renderApp === 'function') setTimeout(renderApp, 800);
+      } catch (_) {}
+    });
   })();
 </script>
 
