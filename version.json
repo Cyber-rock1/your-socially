@@ -1,9 +1,9 @@
 {
-  "version": "v27.8",
-  "title": "Your Socially V27.8",
-  "notes": "Refresh পপআপে 'Refreshing News Feed...' মুছে শুধু 'Refresh' রাখা হয়েছে। এখন থেকে শুধু Home Feed, Profile ও Messenger ইনবক্স লিস্টেই Refresh কাজ করবে—অন্য কোনো পেজ বা মডালে নয়।",
-  "sizeBytes": 919865,
-  "sizeKB": 898,
-  "sizeLabel": "898 KB",
+  "version": "v28.0",
+  "title": "Your Socially V28.0",
+  "notes": "Messenger বড় আপডেট: সঠিক ১-টু-১ চ্যাট বাগ ফিক্স, নতুন মেসেজ এলে টপে ওঠা, লাল আনরিড কাউন্ট ব্যাজ, ID Code দিয়ে সার্চ (Add Friend ও Message বাটনসহ), HD Photo/Document সেন্ড, Facebook Messenger-স্টাইল Multi-Select Delete messages এবং স্মুথ ভিডিও কল (120fps) ও পরিষ্কার স্টুডিও অডিও।",
+  "sizeBytes": 950408,
+  "sizeKB": 928,
+  "sizeLabel": "928 KB",
   "forceUpdate": true
 }

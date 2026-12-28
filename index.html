@@ -843,6 +843,7 @@
               <i data-lucide="image" class="w-[18px] h-[18px]"></i>
               <input type="file" accept="image/*" class="hidden" onchange="sendChatMedia(event, 'image')" />
             </label>
+            <button type="button" onclick="openHdDocPicker()" class="h-7 px-1.5 rounded-lg border border-[#0084FF]/60 text-[#0084FF] hover:bg-blue-500/10 text-[9px] font-black flex items-center justify-center shrink-0 transition" title="Send HD Photo or Document">HD</button>
             <label class="cursor-pointer w-8 h-8 rounded-full text-[#0084FF] hover:bg-blue-500/10 flex items-center justify-center shrink-0 transition" title="Send Video">
               <i data-lucide="video" class="w-[18px] h-[18px]"></i>
               <input type="file" accept="video/*" class="hidden" onchange="sendChatMedia(event, 'video')" />
@@ -3900,14 +3901,24 @@
           echoCancellation: { ideal: true },
           noiseSuppression: { ideal: true },
           autoGainControl: { ideal: true },
-          channelCount: { ideal: 1 },
+          channelCount: { ideal: 2 },
           sampleRate: { ideal: 48000 },
           sampleSize: { ideal: 16 }
         };
+        const videoConstraints = isVideo ? {
+          width: { ideal: 1280, max: 1920 },
+          height: { ideal: 720, max: 1080 },
+          frameRate: { ideal: 120, max: 120 },
+          facingMode: 'user'
+        } : false;
         try {
-          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: !!isVideo });
+          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: videoConstraints });
         } catch (_) {
-          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!isVideo });
+          try {
+            localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: isVideo ? { frameRate: { ideal: 60 } } : false });
+          } catch (__) {
+            localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!isVideo });
+          }
         }
         if (localMediaStream) {
           localMediaStream.getAudioTracks().forEach(t => { t.enabled = true; });
@@ -4615,7 +4626,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v27.8';
+    const APP_BUILD_VERSION = 'v28.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6219,7 +6230,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=27.8').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=28.0').catch(() => {});
       });
     }
 
@@ -14154,7 +14165,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v27-8';
+        const ACTIVE_CACHE = 'your-socially-v28-0';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14801,5 +14812,612 @@ setTimeout(updateInstallButtonsVisibility, 300);
     window.addEventListener('load', () => setTimeout(updateInstallButtonsVisibility, 500));
   })();
 </script>
+
+<!-- ===================== Your Socially V28.0: Chat Identity Fix, Top Sorting, Red Unread Count, ID-Code Search, HD/Doc Send, Multi-Select Delete Messages & High-Quality Call Audio ===================== -->
+<style id="ys-v28-styles">
+  .ys-unread-red-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+    flex-shrink: 0;
+  }
+  .ys-hd-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #FFFFFF;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    letter-spacing: 0.4px;
+  }
+  .ys-del-mode-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    border: 2px solid #9CA3AF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+    background: transparent;
+  }
+  .ys-del-mode-check.checked {
+    background: #0084FF;
+    border-color: #0084FF;
+    color: #FFFFFF;
+  }
+  #ys-del-top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: #000000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 165;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    color: #FFFFFF;
+  }
+  #ys-del-top-bar.hidden { display: none !important; }
+  #ys-del-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #1C1C1E;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 165;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    justify-content: center;
+  }
+  #ys-del-bottom-bar.hidden { display: none !important; }
+  #ys-del-mode-list-active #msg-compose-form { display: none !important; }
+</style>
+
+<!-- HD Photo / Document Picker Sheet -->
+<div id="ys-hd-doc-modal" class="hidden fixed inset-0 z-[168] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-hd-doc-modal')">
+  <div class="w-full sm:max-w-sm bg-[#1C1C1E] text-white rounded-t-3xl sm:rounded-3xl border border-white/10 p-4 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3 sm:hidden"></div>
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Send High-Quality Media</h3>
+      <button type="button" onclick="closeModal('ys-hd-doc-modal')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-gray-300">✕</button>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label class="cursor-pointer flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">
+        <div class="w-10 h-10 rounded-full bg-[#0084FF]/20 text-[#0084FF] flex items-center justify-center font-black text-xs">HD</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-bold">HD Photo</div>
+          <div class="text-[11px] text-gray-400">High resolution photo with HD badge</div>
+        </div>
+        <input type="file" accept="image/*" class="hidden" onchange="ysSendHdPhoto(event)" />
+      </label>
+      <label class="cursor-pointer flex items-center gap-3 p-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">
+        <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-bold">Send as Document</div>
+          <div class="text-[11px] text-gray-400">Original uncompressed photo or file</div>
+        </div>
+        <input type="file" accept="image/*,.pdf,.doc,.docx,.txt,.zip" class="hidden" onchange="ysSendDocumentFile(event)" />
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Multi-Select Delete Messages Top & Bottom Bars (Messenger Style) -->
+<div id="ys-del-top-bar" class="hidden">
+  <button type="button" onclick="ysExitDeleteMode()" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-[#0084FF]">
+    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+  </button>
+  <span class="text-base font-extrabold flex-1">Delete messages</span>
+</div>
+<div id="ys-del-bottom-bar" class="hidden">
+  <button id="ys-del-confirm-trigger" type="button" onclick="ysOpenDeleteConfirmSheet()" class="w-full max-w-md py-3 rounded-2xl bg-[#262626] text-[#EF4444] font-extrabold text-sm hover:bg-[#333336] transition disabled:opacity-40">
+    Delete (0)
+  </button>
+</div>
+
+<!-- Delete Confirmation Bottom Sheet (Exact Messenger Style) -->
+<div id="ys-del-confirm-sheet" class="hidden fixed inset-0 z-[170] bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-del-confirm-sheet')">
+  <div class="w-full sm:max-w-sm bg-[#1C1C1E] text-white rounded-t-3xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+    <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mt-2.5 sm:hidden"></div>
+    <div class="px-5 py-3.5 flex items-center justify-between border-b border-white/10">
+      <h3 id="ys-del-sheet-title" class="text-base font-extrabold">Delete 1 message?</h3>
+      <button type="button" onclick="closeModal('ys-del-confirm-sheet')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-gray-300 text-sm">✕</button>
+    </div>
+    <div class="p-2 flex flex-col gap-1 pb-5">
+      <button type="button" onclick="ysExecuteBulkDelete('everyone')" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl hover:bg-white/5 text-left transition">
+        <i data-lucide="trash-2" class="w-5 h-5 text-[#EF4444] shrink-0"></i>
+        <span class="text-sm font-bold text-[#EF4444]">Delete for everyone</span>
+      </button>
+      <button type="button" onclick="ysExecuteBulkDelete('me')" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl hover:bg-white/5 text-left transition">
+        <i data-lucide="trash-2" class="w-5 h-5 text-[#EF4444] shrink-0"></i>
+        <span class="text-sm font-bold text-[#EF4444]">Delete for you</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---- A) Helper: Extract accurate timestamp from message/call/photo object ----
+    function msgTs(m) {
+      if (!m) return 0;
+      const direct = Number(m.ts || m.createdAt || m.updatedAt || 0);
+      if (direct > 1000000000000) return direct;
+      if (direct > 1000000000) return direct * 1000;
+      const idStr = String(m.id || '');
+      const match = idStr.match(/(\d{13})/);
+      if (match) return Number(match[1]);
+      return 0;
+    }
+
+    function getLastInteractionTs(uid) {
+      const list = (typeof state !== 'undefined' && state.messages && Array.isArray(state.messages[uid])) ? state.messages[uid] : [];
+      let best = 0;
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        if (!m || m.deletedForMe) continue;
+        const t = msgTs(m);
+        if (t > best) best = t;
+      }
+      return best;
+    }
+
+    function getUnreadCountForUser(uid) {
+      if (!uid || typeof loggedInUserId === 'undefined' || !loggedInUserId) return 0;
+      const list = (typeof state !== 'undefined' && state.messages && Array.isArray(state.messages[uid])) ? state.messages[uid] : [];
+      const readTs = (typeof window.ysGetChatReadTs === 'function') ? Number(window.ysGetChatReadTs(uid) || 0) : 0;
+      let count = 0;
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        if (!m || m.deletedForMe || m.unsent) continue;
+        if (m.from && String(m.from) === String(uid) && String(m.from) !== String(loggedInUserId)) {
+          const t = msgTs(m);
+          if (!m.seenAt && (t === 0 || t > readTs)) count++;
+        }
+      }
+      return count;
+    }
+
+    // ---- B) Strict 1:1 WebRTC SDP Opus High-Clarity Audio Optimizer ----
+    window.ysBoostCallSdp = function(sdp) {
+      if (!sdp || typeof sdp !== 'string') return sdp;
+      return sdp.replace(/a=fmtp:111 ([^\r\n]+)/g, function(_, params) {
+        let p = params;
+        if (!/maxaveragebitrate=/i.test(p)) p += ';maxaveragebitrate=510000';
+        if (!/stereo=/i.test(p)) p += ';stereo=1';
+        if (!/sprop-stereo=/i.test(p)) p += ';sprop-stereo=1';
+        if (!/useinbandfec=/i.test(p)) p += ';useinbandfec=1';
+        return 'a=fmtp:111 ' + p;
+      });
+    };
+
+    // ---- C) HD Photo & Uncompressed Document Sending ----
+    window.openHdDocPicker = function() {
+      if (!activeChatUserId) {
+        if (typeof showToast === 'function') showToast('Select a chat first.', 'info');
+        return;
+      }
+      if (typeof openModal === 'function') openModal('ys-hd-doc-modal');
+      else document.getElementById('ys-hd-doc-modal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function formatDocSize(bytes) {
+      const b = Number(bytes) || 0;
+      if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+      return Math.max(1, Math.round(b / 1024)) + ' KB';
+    }
+
+    window.ysSendHdPhoto = function(e) {
+      const file = e.target && e.target.files ? e.target.files[0] : null;
+      if (!file || !activeChatUserId) return;
+      if (typeof closeModal === 'function') closeModal('ys-hd-doc-modal');
+      const targetUid = String(activeChatUserId);
+      const sendFn = (dataUrl) => {
+        if (!state.messages[targetUid]) state.messages[targetUid] = [];
+        const now = Date.now();
+        const msgObj = {
+          id: 'm' + now + Math.random().toString(36).slice(2, 5),
+          from: loggedInUserId,
+          to: targetUid,
+          text: '',
+          mediaType: 'image',
+          mediaUrl: dataUrl,
+          isHd: true,
+          fileName: file.name || 'HD_Photo.jpg',
+          ts: now,
+          createdAt: now,
+          time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        state.messages[targetUid].push(msgObj);
+        if (typeof pushCloudChatMessage === 'function') pushCloudChatMessage(targetUid, msgObj);
+        if (typeof saveState === 'function') saveState();
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('msg-send');
+        if (typeof renderMessagesModal === 'function') renderMessagesModal();
+        if (typeof showToast === 'function') showToast('HD Photo sent!', 'success');
+      };
+      if (typeof compressImageFile === 'function') {
+        compressImageFile(file, 1920, 0.92, sendFn);
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => sendFn(reader.result);
+        reader.readAsDataURL(file);
+      }
+      e.target.value = '';
+    };
+
+    window.ysSendDocumentFile = function(e) {
+      const file = e.target && e.target.files ? e.target.files[0] : null;
+      if (!file || !activeChatUserId) return;
+      if (file.size > 4 * 1024 * 1024) {
+        if (typeof showToast === 'function') showToast('Document must be under 4 MB.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (typeof closeModal === 'function') closeModal('ys-hd-doc-modal');
+      const targetUid = String(activeChatUserId);
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!state.messages[targetUid]) state.messages[targetUid] = [];
+        const now = Date.now();
+        const msgObj = {
+          id: 'm' + now + Math.random().toString(36).slice(2, 5),
+          from: loggedInUserId,
+          to: targetUid,
+          text: file.name || 'Document',
+          mediaType: 'document',
+          mediaUrl: reader.result,
+          fileName: file.name || 'Document',
+          fileSize: formatDocSize(file.size),
+          ts: now,
+          createdAt: now,
+          time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        state.messages[targetUid].push(msgObj);
+        if (typeof pushCloudChatMessage === 'function') pushCloudChatMessage(targetUid, msgObj);
+        if (typeof saveState === 'function') saveState();
+        if (typeof window.ysPlaySound === 'function') window.ysPlaySound('msg-send');
+        if (typeof renderMessagesModal === 'function') renderMessagesModal();
+        if (typeof showToast === 'function') showToast('Document sent!', 'success');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    // ---- D) Strict 1:1 Chat Identity Fix on openChatWith ----
+    const _v28PrevOpenChatWith = window.openChatWith;
+    window.openChatWith = function(userId) {
+      const cleanId = String(userId || '').trim();
+      if (!cleanId) return;
+      const targetUser = (state.users || []).find(u => u && String(u.id) === cleanId);
+      if (!targetUser) {
+        if (typeof showToast === 'function') showToast('User account not found.', 'error');
+        return;
+      }
+      if (typeof isOfficialBotUser === 'function' && isOfficialBotUser(cleanId)) {
+        if (typeof showToast === 'function') showToast('Your Socially App অফিসিয়াল বটে মেসেজ পাঠানো যাবে না।', 'info');
+        return;
+      }
+      window.ysExitDeleteMode();
+      activeChatUserId = cleanId;
+      if (!state.messages[cleanId]) state.messages[cleanId] = [];
+      if (typeof window.ysMarkChatRead === 'function') window.ysMarkChatRead(cleanId);
+      if (typeof _v28PrevOpenChatWith === 'function') _v28PrevOpenChatWith(cleanId);
+      // Force activeChatUserId to stay strictly equal to clicked userId
+      activeChatUserId = cleanId;
+      if (typeof renderMessagesModal === 'function') renderMessagesModal();
+    };
+
+    // Ensure every newly sent text message tags explicit `to` + `ts`
+    const _v28PrevSendChatMessage = window.sendChatMessage;
+    window.sendChatMessage = function(e) {
+      const targetUid = String(activeChatUserId || '').trim();
+      const res = (typeof _v28PrevSendChatMessage === 'function') ? _v28PrevSendChatMessage(e) : undefined;
+      if (targetUid && state.messages && Array.isArray(state.messages[targetUid])) {
+        const last = state.messages[targetUid][state.messages[targetUid].length - 1];
+        if (last && String(last.from) === String(loggedInUserId)) {
+          last.to = targetUid;
+          if (!last.ts) last.ts = Date.now();
+          if (!last.createdAt) last.createdAt = last.ts;
+          if (typeof saveState === 'function') saveState();
+        }
+      }
+      return res;
+    };
+
+    // ---- E) Multi-Select Delete Messages Mode (Matches Messenger Screenshots) ----
+    let ysDeleteMode = false;
+    let ysSelectedDelIds = new Set();
+
+    function updateDeleteBars() {
+      const top = document.getElementById('ys-del-top-bar');
+      const bot = document.getElementById('ys-del-bottom-bar');
+      const btn = document.getElementById('ys-del-confirm-trigger');
+      const msgModal = document.getElementById('messages-modal');
+      if (ysDeleteMode) {
+        top?.classList.remove('hidden');
+        bot?.classList.remove('hidden');
+        msgModal?.classList.add('ys-del-mode-list-active');
+        const cnt = ysSelectedDelIds.size;
+        if (btn) {
+          btn.textContent = `Delete (${cnt})`;
+          btn.disabled = cnt === 0;
+        }
+      } else {
+        top?.classList.add('hidden');
+        bot?.classList.add('hidden');
+        msgModal?.classList.remove('ys-del-mode-list-active');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.ysEnterDeleteMode = function(initialMsgId) {
+      ysDeleteMode = true;
+      ysSelectedDelIds = new Set();
+      if (initialMsgId) ysSelectedDelIds.add(String(initialMsgId));
+      updateDeleteBars();
+      if (typeof renderMessagesModal === 'function') renderMessagesModal();
+    };
+
+    window.ysExitDeleteMode = function() {
+      ysDeleteMode = false;
+      ysSelectedDelIds.clear();
+      if (typeof closeModal === 'function') closeModal('ys-del-confirm-sheet');
+      updateDeleteBars();
+      if (typeof renderMessagesModal === 'function') renderMessagesModal();
+    };
+
+    window.ysToggleDelSelect = function(msgId) {
+      const id = String(msgId || '');
+      if (!id) return;
+      if (ysSelectedDelIds.has(id)) ysSelectedDelIds.delete(id);
+      else ysSelectedDelIds.add(id);
+      updateDeleteBars();
+      const chk = document.querySelector(`[data-ys-del-check="${id.replace(/"/g, '')}"]`);
+      if (chk) {
+        const isSel = ysSelectedDelIds.has(id);
+        chk.classList.toggle('checked', isSel);
+        chk.innerHTML = isSel ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : '';
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    window.ysOpenDeleteConfirmSheet = function() {
+      if (ysSelectedDelIds.size === 0) return;
+      const t = document.getElementById('ys-del-sheet-title');
+      if (t) t.textContent = `Delete ${ysSelectedDelIds.size} message${ysSelectedDelIds.size > 1 ? 's' : ''}?`;
+      if (typeof openModal === 'function') openModal('ys-del-confirm-sheet');
+      else document.getElementById('ys-del-confirm-sheet')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.ysExecuteBulkDelete = function(scope) {
+      const uid = String(activeChatUserId || '');
+      if (!uid || !state.messages[uid]) return;
+      const list = state.messages[uid];
+      let affected = 0;
+      if (scope === 'everyone') {
+        list.forEach((m, idx) => {
+          if (!m || !ysSelectedDelIds.has(String(m.id))) return;
+          if (String(m.from) === String(loggedInUserId)) {
+            m.unsent = true;
+            m.text = '';
+            m.mediaUrl = '';
+            m.mediaType = '';
+            if (typeof callChannel !== 'undefined' && callChannel) {
+              try { callChannel.postMessage({ type: 'chat-unsend', fromUserId: loggedInUserId, toUserId: uid, msgId: m.id, idx }); } catch (_) {}
+            }
+            if (typeof pushCloudChatMessage === 'function') pushCloudChatMessage(uid, m);
+          } else {
+            m.deletedForMe = true;
+          }
+          affected++;
+        });
+      } else {
+        list.forEach(m => {
+          if (!m || !ysSelectedDelIds.has(String(m.id))) return;
+          m.deletedForMe = true;
+          affected++;
+        });
+      }
+      if (typeof saveState === 'function') saveState();
+      ysExitDeleteMode();
+      if (typeof showToast === 'function') {
+        showToast(scope === 'everyone' ? `Unsent/removed ${affected} message(s)` : `Deleted ${affected} message(s) for you`, 'info');
+      }
+    };
+
+    // Hook long-press "Delete" action button to open multi-select Delete messages mode
+    window.ysActionDelete = function() {
+      const ov = document.getElementById('ys-msg-action-overlay');
+      if (ov) ov.classList.add('hidden');
+      const pressedId = window._ysLastLongPressedMsgId || '';
+      window.ysEnterDeleteMode(pressedId);
+    };
+
+    // Capture last long-pressed message id cleanly
+    document.addEventListener('pointerdown', function(ev) {
+      const bubble = ev.target && ev.target.closest ? ev.target.closest('[data-msg-id], [data-ys-msg-id]') : null;
+      if (bubble) {
+        window._ysLastLongPressedMsgId = bubble.getAttribute('data-msg-id') || bubble.getAttribute('data-ys-msg-id') || '';
+      }
+    }, true);
+
+    // ---- F) Master renderMessagesModal Enhancer: Top Sorting + Red Unread Badge + ID-Code Search + HD/Doc Badges + Multi-Select Delete Checkboxes ----
+    const _v28PrevRender = window.renderMessagesModal;
+    window.renderMessagesModal = function() {
+      if (typeof _v28PrevRender === 'function') _v28PrevRender();
+      if (typeof loggedInUserId === 'undefined' || !loggedInUserId) return;
+
+      const threadsEl = document.getElementById('msg-threads');
+      if (threadsEl) {
+        // 1) Update search input placeholder to explicitly say ID Code only
+        const sInput = threadsEl.querySelector('input[oninput*="filterChatThreads"]');
+        if (sInput) sInput.placeholder = 'Search by ID Code (e.g. YS-...)';
+
+        // 2) If user typed a search query, filter strictly by ID Code and add Friend Request + Message buttons
+        const q = (typeof chatSearchQuery !== 'undefined' ? String(chatSearchQuery || '') : '').trim().toLowerCase();
+        if (q) {
+          const idMatches = (state.users || []).filter(u =>
+            u && String(u.id) !== String(loggedInUserId) && !u.banned &&
+            String(u.idCode || '').toLowerCase().includes(q)
+          );
+          const me = (state.users || []).find(u => u && String(u.id) === String(loggedInUserId)) || {};
+          const myFriends = Array.isArray(me.friends) ? me.friends.map(String) : [];
+          const mySent = Array.isArray(me.sentRequests) ? me.sentRequests.map(String) : [];
+
+          const resultHtml = idMatches.length ? idMatches.map(u => {
+            const isFriend = myFriends.includes(String(u.id));
+            const isReq = mySent.includes(String(u.id));
+            return `
+              <div class="w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/5 border border-white/10 mb-1.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${typeof avatarHtml === 'function' ? avatarHtml(u, 'w-11 h-11 text-xs') : ''}
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate flex items-center gap-1">${escapeHtml(u.name || '')} ${typeof verifiedBadgeHtml === 'function' ? verifiedBadgeHtml(u.verified) : ''}</div>
+                    <div class="text-[10px] font-mono text-blue-400">${escapeHtml(u.idCode || 'No ID')}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="if(typeof sendFriendRequest==='function'){sendFriendRequest('${escapeHtml(u.id)}');}else if(typeof toggleFriend==='function'){toggleFriend('${escapeHtml(u.id)}');}setTimeout(renderMessagesModal,150);" class="px-2.5 py-1.5 rounded-full text-[10px] font-extrabold ${isFriend ? 'bg-emerald-500/20 text-emerald-400' : (isReq ? 'bg-white/15 text-gray-300' : 'bg-[#0084FF] text-white')}">${isFriend ? 'Friends' : (isReq ? 'Requested' : 'Add Friend')}</button>
+                  <button type="button" onclick="openChatWith('${escapeHtml(u.id)}')" class="px-2.5 py-1.5 rounded-full text-[10px] font-extrabold bg-white/15 text-white hover:bg-white/25">Message</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="text-xs text-gray-400 text-center py-8">No account found with ID Code "${escapeHtml(q.toUpperCase())}".</div>`;
+
+          // Preserve search box and replace below it
+          const searchWrap = sInput ? sInput.closest('div') : null;
+          threadsEl.innerHTML = '';
+          if (searchWrap) threadsEl.appendChild(searchWrap);
+          const wrap = document.createElement('div');
+          wrap.className = 'pt-1';
+          wrap.innerHTML = resultHtml;
+          threadsEl.appendChild(wrap);
+          if (sInput) {
+            const restored = threadsEl.querySelector('input[oninput*="filterChatThreads"]');
+            if (restored) { restored.focus(); restored.setSelectionRange(restored.value.length, restored.value.length); }
+          }
+        } else {
+          // 3) No search query: Re-sort all chat row buttons descending by newest interaction timestamp & inject red unread count badge
+          const rowBtns = Array.from(threadsEl.querySelectorAll('button[onclick*="openChatWith("]'))
+            .filter(btn => btn.className.includes('w-full'));
+          if (rowBtns.length > 0) {
+            const parent = rowBtns[0].parentElement;
+            const entries = rowBtns.map(btn => {
+              const oc = btn.getAttribute('onclick') || '';
+              const m = oc.match(/openChatWith\(['"]([^'"]+)['"]\)/);
+              const uid = m ? m[1] : '';
+              return { btn, uid, ts: getLastInteractionTs(uid), unread: getUnreadCountForUser(uid) };
+            });
+            entries.sort((a, b) => (b.ts - a.ts));
+            entries.forEach(({ btn, uid, unread }) => {
+              // Remove stale badge first
+              btn.querySelectorAll('.ys-unread-red-badge').forEach(el => el.remove());
+              if (unread > 0) {
+                const badge = document.createElement('span');
+                badge.className = 'ys-unread-red-badge';
+                badge.textContent = unread > 99 ? '99+' : String(unread);
+                btn.appendChild(badge);
+                // Make preview text bold white like Facebook Messenger unread state
+                const previewDiv = btn.querySelector('.text-\\[11px\\]');
+                if (previewDiv) {
+                  previewDiv.classList.remove('text-gray-500');
+                  previewDiv.classList.add('text-white', 'font-extrabold');
+                }
+              }
+              parent.appendChild(btn);
+            });
+          }
+        }
+      }
+
+      // 4) Strict 1:1 filtering + HD / Document badges + Multi-Select Delete Checkboxes in #msg-history
+      const hist = document.getElementById('msg-history');
+      if (hist && activeChatUserId) {
+        const uid = String(activeChatUserId);
+        const rawList = (state.messages && Array.isArray(state.messages[uid])) ? state.messages[uid] : [];
+        const strictList = rawList.filter(m => {
+          if (!m || m.deletedForMe) return false;
+          // If explicit 'to' exists, enforce strict 1:1 pair check
+          if (m.to) {
+            const pairA = String(m.from) === String(loggedInUserId) && String(m.to) === uid;
+            const pairB = String(m.from) === uid && String(m.to) === String(loggedInUserId);
+            return pairA || pairB;
+          }
+          return true;
+        });
+
+        // If any message is deletedForMe, HD, document, or we're in Delete Mode, re-render cleanly!
+        const needsCustomRender = ysDeleteMode || rawList.some(m => m && (m.deletedForMe || m.isHd || m.mediaType === 'document'));
+        if (needsCustomRender) {
+          hist.innerHTML = strictList.map((m) => {
+            const isMe = String(m.from) === String(loggedInUserId);
+            const id = String(m.id || '');
+            const isSel = ysSelectedDelIds.has(id);
+            const checkHtml = ysDeleteMode
+              ? `<button type="button" data-ys-del-check="${escapeHtml(id)}" onclick="event.stopPropagation(); ysToggleDelSelect('${escapeHtml(id)}')" class="ys-del-mode-check ${isSel ? 'checked' : ''} mr-2">${isSel ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</button>`
+              : '';
+            let bodyHtml = '';
+            if (m.unsent) {
+              bodyHtml = `<div class="px-3.5 py-2 rounded-2xl text-xs italic border border-dashed border-gray-500 text-gray-400">${isMe ? 'You unsent a message' : 'Message unsent'}</div>`;
+            } else if (m.mediaType === 'document' && m.mediaUrl) {
+              bodyHtml = `
+                <a href="${escapeHtml(m.mediaUrl)}" download="${escapeHtml(m.fileName || 'document')}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl ${isMe ? 'bg-[#0084FF] text-white' : 'bg-[#262626] text-white'} border border-white/10 max-w-[260px]">
+                  <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold truncate">${escapeHtml(m.fileName || 'Document')}</div>
+                    <div class="text-[10px] opacity-80">${escapeHtml(m.fileSize || 'Original file')} · Tap to download</div>
+                  </div>
+                </a>`;
+            } else if (m.mediaType === 'image' && m.mediaUrl) {
+              bodyHtml = `<div class="relative inline-block"><img src="${escapeHtml(m.mediaUrl)}" alt="Photo" class="rounded-2xl max-h-60 max-w-[240px] object-cover border border-white/10" />${m.isHd ? '<span class="ys-hd-badge">HD</span>' : ''}</div>`;
+            } else if (m.mediaType === 'video' && m.mediaUrl) {
+              bodyHtml = `<video src="${escapeHtml(m.mediaUrl)}" controls playsinline class="rounded-2xl max-h-60 max-w-[240px] bg-black"></video>`;
+            } else {
+              bodyHtml = `<div class="px-3.5 py-2 rounded-2xl text-sm break-words ${isMe ? 'bg-[#0084FF] text-white rounded-br-sm' : 'bg-[#262626] text-white rounded-bl-sm'}">${escapeHtml(m.text || '')}</div>`;
+            }
+            return `
+              <div data-msg-id="${escapeHtml(id)}" ${ysDeleteMode ? `onclick="ysToggleDelSelect('${escapeHtml(id)}')"` : ''} class="flex items-center ${isMe ? 'justify-end' : 'justify-start'} w-full ${ysDeleteMode ? 'cursor-pointer py-0.5' : ''}">
+                ${ysDeleteMode && !isMe ? checkHtml : ''}
+                ${ysDeleteMode && isMe ? `<div class="mr-auto">${checkHtml}</div>` : ''}
+                <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%]">
+                  ${bodyHtml}
+                  <span class="text-[10px] text-gray-500 mt-0.5 px-1">${escapeHtml(m.time || '')}</span>
+                </div>
+              </div>
+            `;
+          }).join('') || '<div class="m-auto text-xs text-gray-400">No messages yet.</div>';
+          if (ysDeleteMode) hist.style.paddingBottom = '82px';
+          else hist.style.paddingBottom = '16px';
+        }
+      }
+      if (window.lucide) lucide.createIcons();
+    };
+  })();
+</script>
+
 </body>
 </html>
