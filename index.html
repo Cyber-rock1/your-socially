@@ -4727,7 +4727,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v31.1';
+    const APP_BUILD_VERSION = 'v31.2';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v31-1';
+        const ACTIVE_CACHE = 'your-socially-v31-2';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -21068,6 +21068,371 @@ setTimeout(updateInstallButtonsVisibility, 300);
 
     // Immediate run on app boot (shows active warning synced to real clock right after reopening!)
     setTimeout(_renderRealtimeWarningBanner, 450);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V31.2: Facebook-Style Long-Press Reaction Picker + Reactions Viewer ===================== -->
+<style id="ys-v312-reactions-style">
+  #ys-rx-float-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99980;
+    background: transparent;
+  }
+  #ys-rx-float-backdrop.hidden { display: none !important; }
+  #ys-rx-float-bar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99985;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .ys-rx-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #242526;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    animation: ysRxPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes ysRxPopIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.86); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .ys-rx-emoji-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-size: 27px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+  }
+  .ys-rx-emoji-btn:hover, .ys-rx-emoji-btn:active {
+    transform: scale(1.36) translateY(-6px);
+    background: rgba(255,255,255,0.08);
+  }
+  .ys-rx-caption {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.88);
+    background: rgba(0,0,0,0.68);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* Full-Screen Facebook-Style Reactions Viewer */
+  #ys-reactions-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: #18191a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  #ys-reactions-viewer.hidden { display: none !important; }
+  .ys-rx-tab {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: #d1d5db;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ys-rx-tab.ys-active {
+    background: rgba(24,119,242,0.28);
+    color: #60a5fa;
+    box-shadow: inset 0 0 0 1px rgba(96,165,250,0.5);
+  }
+</style>
+
+<!-- Floating Long-Press Reaction Picker -->
+<div id="ys-rx-float-backdrop" class="hidden" onclick="window.closeYsFloatingRx()">
+  <div id="ys-rx-float-bar" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- Full-Screen Reactions Viewer -->
+<div id="ys-reactions-viewer" class="hidden" role="dialog" aria-modal="true">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.09);background:#1f2023;">
+    <button type="button" onclick="window.closeYsReactionsViewer()" style="width:36px;height:36px;border-radius:999px;border:none;background:rgba(255,255,255,0.08);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">‹</button>
+    <h3 style="margin:0;font-size:17px;font-weight:800;flex:1;">Reactions</h3>
+    <button type="button" onclick="window.toggleYsRxSearch()" style="width:36px;height:36px;border-radius:999px;border:none;background:rgba(255,255,255,0.08);color:#fff;font-size:15px;cursor:pointer;" title="Search">🔍</button>
+  </div>
+  <div id="ys-rx-search-wrap" class="hidden" style="padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.07);background:#1c1d20;">
+    <input id="ys-rx-search-input" type="text" placeholder="Search by name or ID code..." oninput="window.renderYsReactionsList()" style="width:100%;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:#121316;color:#fff;font-size:13px;outline:none;" />
+  </div>
+  <div id="ys-rx-tabs" style="display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.07);scrollbar-width:none;"></div>
+  <div id="ys-rx-list" style="flex:1;overflow-y:auto;padding:8px 12px 24px;"></div>
+</div>
+
+<script id="ys-v312-reactions-engine">
+  (function() {
+    const RX_LIST = [
+      { id: 'like',  emoji: '👍', label: 'Like',  color: '#1877F2' },
+      { id: 'love',  emoji: '❤️', label: 'Love',  color: '#F43F5E' },
+      { id: 'care',  emoji: '🥰', label: 'Care',  color: '#F59E0B' },
+      { id: 'haha',  emoji: '😂', label: 'Haha',  color: '#EAB308' },
+      { id: 'wow',   emoji: '😮', label: 'Wow',   color: '#F59E0B' },
+      { id: 'sad',   emoji: '😢', label: 'Sad',   color: '#F59E0B' },
+      { id: 'angry', emoji: '😡', label: 'Angry', color: '#EF4444' }
+    ];
+    const RX_META = {};
+    RX_LIST.forEach(r => { RX_META[r.id] = r; });
+
+    let _rxViewerPostId = null;
+    let _rxViewerFilter = 'all';
+    let _lpTimer = null;
+    let _lpTriggered = false;
+
+    window.closeYsFloatingRx = function() {
+      const bd = document.getElementById('ys-rx-float-backdrop');
+      if (bd) bd.classList.add('hidden');
+    };
+
+    window.openYsFloatingRx = function(postId, anchorEl) {
+      const bd = document.getElementById('ys-rx-float-backdrop');
+      const bar = document.getElementById('ys-rx-float-bar');
+      if (!bd || !bar || !postId) return;
+
+      let topPx = Math.max(90, Math.round(window.innerHeight * 0.45));
+      if (anchorEl && anchorEl.getBoundingClientRect) {
+        const rect = anchorEl.getBoundingClientRect();
+        topPx = Math.max(76, Math.min(window.innerHeight - 140, Math.round(rect.top - 96)));
+      }
+      bar.style.top = topPx + 'px';
+      bar.innerHTML = `
+        <div class="ys-rx-pill">
+          ${RX_LIST.map(r => `
+            <button type="button" class="ys-rx-emoji-btn" title="${r.label}" aria-label="${r.label}" onclick="window.ysSelectFloatingRx('${String(postId).replace(/'/g, "\\'")}', '${r.id}')">
+              ${r.emoji}
+            </button>
+          `).join('')}
+        </div>
+        <div class="ys-rx-caption">Tap to select</div>
+      `;
+      bd.classList.remove('hidden');
+      try { if (typeof window.ysVibrate === 'function') window.ysVibrate(18); } catch (_) {}
+    };
+
+    window.ysSelectFloatingRx = function(postId, rxId) {
+      window.closeYsFloatingRx();
+      if (typeof window.reactPost === 'function') {
+        window.reactPost(postId, rxId);
+      }
+    };
+
+    // Hook existing toggleRxPopup (arrow button) to open the sleek Facebook-style floating picker too!
+    window.toggleRxPopup = function(postId, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (ev && ev.preventDefault) ev.preventDefault();
+      window.openYsFloatingRx(postId, ev ? ev.currentTarget : null);
+    };
+
+    // Extract postId from any Like button's onclick="reactPost('ID', ...)"
+    function _extractPostIdFromBtn(btn) {
+      if (!btn) return '';
+      const oc = btn.getAttribute('onclick') || '';
+      const m = oc.match(/reactPost\(['"]([^'"]+)['"]/);
+      return m ? m[1] : '';
+    }
+
+    // Long-press detection on ANY post Like button (touch + mouse!)
+    document.addEventListener('touchstart', function(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button[onclick*="reactPost("]') : null;
+      if (!btn) return;
+      const pid = _extractPostIdFromBtn(btn);
+      if (!pid) return;
+      _lpTriggered = false;
+      if (_lpTimer) clearTimeout(_lpTimer);
+      _lpTimer = setTimeout(() => {
+        _lpTriggered = true;
+        window.openYsFloatingRx(pid, btn);
+      }, 320);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function() {
+      if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; }
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e) {
+      if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; }
+      if (_lpTriggered) {
+        _lpTriggered = false;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // Prevent default mobile context menu while long-pressing Like button
+    document.addEventListener('contextmenu', function(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button[onclick*="reactPost("]') : null;
+      if (btn) {
+        e.preventDefault();
+        const pid = _extractPostIdFromBtn(btn);
+        if (pid) window.openYsFloatingRx(pid, btn);
+      }
+    });
+
+    // ------------------------------------------------------------
+    // Full-Screen Reactions Viewer (shows WHO gave WHICH reaction!)
+    // ------------------------------------------------------------
+    function _getReactorsForPost(post) {
+      if (!post) return [];
+      const rows = [];
+      const seen = new Set();
+      const map = (post.reactionsByUser && typeof post.reactionsByUser === 'object') ? post.reactionsByUser : {};
+      Object.keys(map).forEach(uid => {
+        const rx = String(map[uid] || '');
+        if (!rx || !RX_META[rx]) return;
+        const u = (state.users || []).find(x => x && String(x.id) === String(uid));
+        rows.push({
+          uid: String(uid),
+          user: u || { id: uid, name: 'Your Socially User', initials: 'YS', color: '#1877F2', idCode: '' },
+          rx: rx
+        });
+        seen.add(String(uid));
+      });
+      // Fallback: if current user reacted via legacy userReaction field without reactionsByUser entry
+      if (post.userReaction && RX_META[post.userReaction] && typeof loggedInUserId !== 'undefined' && loggedInUserId && !seen.has(String(loggedInUserId))) {
+        const me = (state.users || []).find(x => x && String(x.id) === String(loggedInUserId));
+        if (me) rows.push({ uid: String(me.id), user: me, rx: post.userReaction });
+      }
+      return rows;
+    }
+
+    window.openYsReactionsViewer = function(postId) {
+      const post = (state.posts || []).find(p => p && String(p.id) === String(postId));
+      if (!post) return;
+      _rxViewerPostId = String(post.id);
+      _rxViewerFilter = 'all';
+      const sw = document.getElementById('ys-rx-search-wrap');
+      const si = document.getElementById('ys-rx-search-input');
+      if (sw) sw.classList.add('hidden');
+      if (si) si.value = '';
+      window.renderYsReactionsList();
+      const modal = document.getElementById('ys-reactions-viewer');
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeYsReactionsViewer = function() {
+      const modal = document.getElementById('ys-reactions-viewer');
+      if (modal) modal.classList.add('hidden');
+      _rxViewerPostId = null;
+    };
+
+    window.toggleYsRxSearch = function() {
+      const sw = document.getElementById('ys-rx-search-wrap');
+      const si = document.getElementById('ys-rx-search-input');
+      if (!sw) return;
+      sw.classList.toggle('hidden');
+      if (!sw.classList.contains('hidden') && si) si.focus();
+    };
+
+    window.setYsRxFilter = function(rxId) {
+      _rxViewerFilter = rxId || 'all';
+      window.renderYsReactionsList();
+    };
+
+    window.ysOpenReactorProfile = function(uid) {
+      window.closeYsReactionsViewer();
+      if (!uid) return;
+      try {
+        if (typeof viewingUserId !== 'undefined') viewingUserId = uid;
+        window.viewingUserId = uid;
+        if (typeof activeTab !== 'undefined') {
+          activeTab = (typeof loggedInUserId !== 'undefined' && String(uid) === String(loggedInUserId)) ? 'profile' : 'userprofile';
+        }
+        if (typeof renderApp === 'function') renderApp();
+      } catch (_) {}
+    };
+
+    window.renderYsReactionsList = function() {
+      const post = (state.posts || []).find(p => p && String(p.id) === String(_rxViewerPostId));
+      const tabsEl = document.getElementById('ys-rx-tabs');
+      const listEl = document.getElementById('ys-rx-list');
+      if (!post || !tabsEl || !listEl) return;
+
+      const reactors = _getReactorsForPost(post);
+      const counts = {};
+      RX_LIST.forEach(r => { counts[r.id] = 0; });
+      reactors.forEach(row => { counts[row.rx] = (counts[row.rx] || 0) + 1; });
+
+      // Include legacy post.reactions numeric counts in total if higher than tracked reactors
+      const rxTotals = post.reactions || {};
+      let totalShown = reactors.length;
+      let sumLegacy = 0;
+      RX_LIST.forEach(r => { sumLegacy += Number(rxTotals[r.id] || 0); });
+      if (sumLegacy > totalShown) totalShown = sumLegacy;
+
+      tabsEl.innerHTML =
+        `<button type="button" class="ys-rx-tab ${_rxViewerFilter === 'all' ? 'ys-active' : ''}" onclick="window.setYsRxFilter('all')">All ${totalShown}</button>` +
+        RX_LIST.filter(r => (counts[r.id] || Number(rxTotals[r.id] || 0)) > 0).map(r => {
+          const c = Math.max(counts[r.id] || 0, Number(rxTotals[r.id] || 0));
+          return `<button type="button" class="ys-rx-tab ${_rxViewerFilter === r.id ? 'ys-active' : ''}" onclick="window.setYsRxFilter('${r.id}')">${r.emoji} ${c}</button>`;
+        }).join('');
+
+      const q = ((document.getElementById('ys-rx-search-input')?.value) || '').trim().toLowerCase();
+      const filtered = reactors.filter(row => {
+        if (_rxViewerFilter !== 'all' && row.rx !== _rxViewerFilter) return false;
+        if (!q) return true;
+        return String(row.user.name || '').toLowerCase().includes(q) || String(row.user.idCode || '').toLowerCase().includes(q);
+      });
+
+      const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s || ''));
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:#9ca3af;font-size:13.5px;padding:36px 16px;">${totalShown > 0 ? 'Reaction details will appear here as users react with this update.' : 'No reactions yet.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(row => {
+        const u = row.user;
+        const meta = RX_META[row.rx] || RX_META.like;
+        const avatar = (typeof avatarHtml === 'function')
+          ? avatarHtml(u, 'w-12 h-12 text-sm')
+          : `<div style="width:48px;height:48px;border-radius:999px;background:#1877F2;display:flex;align-items:center;justify-content:center;font-weight:800;">${esc((u.name || 'U').slice(0,2).toUpperCase())}</div>`;
+        const verified = (u.verified && typeof verifiedBadgeHtml === 'function') ? verifiedBadgeHtml(true) : '';
+        const pro = (typeof window.ysProBadgeHtml === 'function') ? window.ysProBadgeHtml(u) : '';
+        return `
+          <div role="button" tabindex="0" onclick="window.ysOpenReactorProfile('${esc(String(u.id)).replace(/'/g, "\\'")}')" style="display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:14px;cursor:pointer;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
+            <div style="position:relative;flex-shrink:0;">
+              ${avatar}
+              <span style="position:absolute;bottom:-2px;right:-2px;width:21px;height:21px;border-radius:999px;background:#242526;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 2px #18191a;">${meta.emoji}</span>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:4px;font-size:14.5px;font-weight:700;color:#fff;">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name || 'User')}</span>
+                ${verified}${pro}
+              </div>
+              <div style="font-size:11.5px;color:#9ca3af;">${meta.label}${u.idCode ? ' · ' + esc(u.idCode) : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // Route existing openReactorsModal(postId) calls to the new Facebook-style Reactions Viewer!
+    window.openReactorsModal = window.openYsReactionsViewer;
+    window.showReactors = window.openYsReactionsViewer;
   })();
 </script>
 
