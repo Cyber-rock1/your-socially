@@ -4228,7 +4228,7 @@
       if (idx !== -1) _ysModalStack.splice(idx, 1);
     };
 
-    window.addEventListener('popstate', function() {
+    window.addEventListener('__ys_disabled_popstate__', function() {
       if (window._ysPopHandledAt && (Date.now() - window._ysPopHandledAt) < 120) return;
       // 1) Close top-most tracked modal (e.g. Messenger, Pro, Admin, Comments, etc.)
       if (_ysModalStack.length > 0) {
@@ -4738,7 +4738,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.8';
+    const APP_BUILD_VERSION = 'v29.9';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6355,7 +6355,7 @@
       } catch (_) {}
     }
 
-    window.addEventListener('popstate', () => {
+    window.addEventListener('__ys_disabled_popstate__', () => {
       if (window._ysPopHandledAt && (Date.now() - window._ysPopHandledAt) < 120) return;
       // 1. If Chat Info sheet is open, close it first
       const infoModal = document.getElementById('chat-info-modal');
@@ -14133,7 +14133,7 @@
     }, 1000);
 
     // 4. Deterministic Phone Back Button handler (Chat Info -> Chat Pane -> Chat Inbox -> Profile -> Home)
-    window.addEventListener('popstate', function() {
+    window.addEventListener('__ys_disabled_popstate__', function() {
       const infoModal = document.getElementById('chat-info-modal');
       if (infoModal && !infoModal.classList.contains('hidden')) {
         infoModal.classList.add('hidden');
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-8';
+        const ACTIVE_CACHE = 'your-socially-v29-9';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -14312,7 +14312,7 @@
     } catch (_) {}
 
     // Capture phase listener with stopImmediatePropagation so NO conflicting older listener can fire!
-    window.addEventListener('popstate', function(ev) {
+    window.addEventListener('__ys_disabled_popstate__', function(ev) {
       try { ev.stopImmediatePropagation(); } catch (_) {}
 
       // 1) Active Call modal: keep alive (prevent accidental call drop)
@@ -15933,7 +15933,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
 
     // 3. Top-priority capture-phase Android Back Button handler (Facebook Messenger exact behavior):
     //    Delete Confirm -> Delete Mode -> HD/Doc Sheet -> Chat Info -> Chat Thread (back to Inbox List!) -> Inbox List (back to Home!)
-    window.addEventListener('popstate', function(ev) {
+    window.addEventListener('__ys_disabled_popstate__', function(ev) {
       // Stop if another overlay was already handled this exact millisecond
       if (window._ysV283BackTs && (Date.now() - window._ysV283BackTs) < 80) return;
 
@@ -17689,7 +17689,8 @@ setTimeout(updateInstallButtonsVisibility, 300);
 
     // 4. MASTER 3-STEP ANDROID BACK BUTTON CONTROLLER
     //    Chat Box -> Chat List -> Home -> Exit App (ZERO toast/popup text!)
-    function _pushNavState(layer) {
+    function _pushNavState(layer) { return; // disabled in V29.9
+
       try {
         history.pushState({ ysLayer: layer, ts: Date.now() }, '');
       } catch (_) {}
@@ -17719,7 +17720,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
     }
 
     // Capture-phase popstate handler runs FIRST and prevents all legacy conflicting popstate handlers!
-    window.addEventListener('popstate', function(ev) {
+    window.addEventListener('__ys_disabled_popstate__', function(ev) {
       // A) If inside Delete Sheet / Delete Mode / HD Sheet / Chat Info inside Messenger -> close sub-layer first
       const subSheets = [
         'ys-del-action-sheet',
@@ -17922,7 +17923,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
     }
 
     // Master capture-phase popstate listener (runs BEFORE every older listener!)
-    window.addEventListener('popstate', function(ev) {
+    window.addEventListener('__ys_disabled_popstate__', function(ev) {
       // 1) Close open sub-sheets inside chat first if any
       const sheets = ['ys-del-action-sheet', 'ys-hd-doc-sheet', 'ys-chat-info-modal', 'ys-msg-react-sheet', 'ys-call-info-sheet'];
       for (let i = 0; i < sheets.length; i++) {
@@ -17994,6 +17995,139 @@ setTimeout(updateInstallButtonsVisibility, 300);
     }, true);
 
     setTimeout(cleanAndTimestampNotifs, 400);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V29.9: THE ONE & ONLY Master Android Back Button Controller ===================== -->
+<script id="ys-v299-single-back-controller">
+  (function() {
+    let _ysIgnoreNextPop = false;
+
+    function _push(layer) {
+      try {
+        history.pushState({ ysLayer: layer, t: Date.now() }, '');
+      } catch (_) {}
+    }
+
+    function _isVisible(el) {
+      return !!(el && !el.classList.contains('hidden') && el.style.display !== 'none');
+    }
+
+    // Wrap Messenger open & Chat open ONCE (clean single history push per screen!)
+    const _baseOpenMsgModal = window.openMessagesModal;
+    if (typeof _baseOpenMsgModal === 'function' && !_baseOpenMsgModal.__ysV299) {
+      const fn = function() {
+        const mm = document.getElementById('messages-modal');
+        if (!_isVisible(mm)) _push('chat_list');
+        return _baseOpenMsgModal.apply(this, arguments);
+      };
+      fn.__ysV299 = true;
+      window.openMessagesModal = fn;
+    }
+
+    const _baseOpenMsgDrawer = window.openMessagesDrawer;
+    if (typeof _baseOpenMsgDrawer === 'function' && !_baseOpenMsgDrawer.__ysV299) {
+      const fn = function() {
+        const mm = document.getElementById('messages-modal');
+        if (!_isVisible(mm)) _push('chat_list');
+        return _baseOpenMsgDrawer.apply(this, arguments);
+      };
+      fn.__ysV299 = true;
+      window.openMessagesDrawer = fn;
+    }
+
+    const _baseOpenChatWith = window.openChatWith;
+    if (typeof _baseOpenChatWith === 'function' && !_baseOpenChatWith.__ysV299) {
+      const fn = function() {
+        _push('chat_box');
+        return _baseOpenChatWith.apply(this, arguments);
+      };
+      fn.__ysV299 = true;
+      window.openChatWith = fn;
+    }
+
+    const _baseSwitchTab = window.switchTab;
+    if (typeof _baseSwitchTab === 'function' && !_baseSwitchTab.__ysV299) {
+      const fn = function(tab) {
+        if (tab && tab !== 'feed' && (typeof activeTab === 'undefined' || activeTab !== tab)) {
+          _push('tab_' + tab);
+        }
+        return _baseSwitchTab.apply(this, arguments);
+      };
+      fn.__ysV299 = true;
+      window.switchTab = fn;
+    }
+
+    // THE ONLY ACTIVE `popstate` LISTENER IN THE ENTIRE APP!
+    window.addEventListener('popstate', function() {
+      if (_ysIgnoreNextPop) { _ysIgnoreNextPop = false; return; }
+
+      // 0) Sub-sheets inside Chat (Delete Sheet, HD/Doc Sheet, Chat Info, React Sheet, etc.)
+      const subSheets = ['ys-del-action-sheet', 'ys-hd-doc-sheet', 'ys-chat-info-modal', 'ys-msg-react-sheet', 'ys-call-info-sheet'];
+      for (let i = 0; i < subSheets.length; i++) {
+        const el = document.getElementById(subSheets[i]);
+        if (_isVisible(el)) {
+          el.classList.add('hidden');
+          return;
+        }
+      }
+      if (document.body.classList.contains('ys-del-mode') && typeof window.exitDeleteMode === 'function') {
+        try { window.exitDeleteMode(); } catch (_) {}
+        return;
+      }
+
+      const msgModal = document.getElementById('messages-modal');
+      const chatPane = document.getElementById('msg-chat-pane');
+      const inboxPane = document.getElementById('msg-inbox-pane');
+
+      const msgOpen = _isVisible(msgModal);
+      const chatBoxOpen = msgOpen && _isVisible(chatPane);
+
+      // STEP 1 -> STEP 2: Chat Box OPEN  ===>  Show Messenger Chat List (#msg-inbox-pane)!
+      if (chatBoxOpen) {
+        if (typeof window.openMobileChatPane === 'function') {
+          window.openMobileChatPane(false);
+        }
+        // Double-guarantee DOM classes so it can NEVER fail!
+        if (chatPane) {
+          chatPane.classList.add('hidden');
+          chatPane.classList.remove('flex');
+        }
+        if (inboxPane) {
+          inboxPane.classList.remove('hidden');
+        }
+        if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+        msgModal.classList.remove('hidden');
+        return;
+      }
+
+      // STEP 2 -> STEP 3: Messenger Chat List OPEN  ===>  Go to Home Feed!
+      if (msgOpen) {
+        msgModal.classList.add('hidden');
+        if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+        if (typeof activeTab !== 'undefined') activeTab = 'feed';
+        if (typeof renderApp === 'function') renderApp();
+        return;
+      }
+
+      // Other secondary modals (except required update modal)
+      const otherModal = Array.from(document.querySelectorAll('[id$="-modal"]:not(.hidden)'))
+        .find(el => el.id !== 'update-available-modal' && el.id !== 'messages-modal');
+      if (otherModal) {
+        otherModal.classList.add('hidden');
+        return;
+      }
+
+      // Other bottom nav tabs (Friends, Marketplace, Notifications, Profile, Menu) -> Home Feed
+      if (typeof activeTab !== 'undefined' && activeTab !== 'feed') {
+        activeTab = 'feed';
+        if (typeof renderApp === 'function') renderApp();
+        return;
+      }
+
+      // STEP 3 -> EXIT: Already on Home Feed -> Exit app silently (ZERO toast/popup text!)
+    });
   })();
 </script>
 
