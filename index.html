@@ -4738,7 +4738,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.9';
+    const APP_BUILD_VERSION = 'v30.0';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-9';
+        const ACTIVE_CACHE = 'your-socially-v30-0';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -18128,6 +18128,115 @@ setTimeout(updateInstallButtonsVisibility, 300);
 
       // STEP 3 -> EXIT: Already on Home Feed -> Exit app silently (ZERO toast/popup text!)
     });
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.0: True Facebook-Style Feed Refresh Rotation & Permanent Stable Baseline ===================== -->
+<script id="ys-v300-feed-rotation">
+  (function() {
+    let _lastTopPostId = '';
+    let _feedOrderMap = null; // Stores shuffled order for Home Feed ONLY (Profile stays Pinned -> Newest!)
+
+    function _shufflePostsForFeed() {
+      if (typeof state === 'undefined' || !Array.isArray(state.posts) || state.posts.length < 2) {
+        return;
+      }
+      // Build list of valid visible post IDs
+      const ids = state.posts.filter(p => p && p.id).map(p => String(p.id));
+      if (ids.length < 2) return;
+
+      // Fisher-Yates shuffle
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = ids[i];
+        ids[i] = ids[j];
+        ids[j] = tmp;
+      }
+
+      // GUARANTEE the same post NEVER stays stuck at position #1 after a Refresh!
+      if (_lastTopPostId && ids[0] === _lastTopPostId) {
+        const swapIdx = 1 + Math.floor(Math.random() * (ids.length - 1));
+        const tmp = ids[0];
+        ids[0] = ids[swapIdx];
+        ids[swapIdx] = tmp;
+      }
+
+      _lastTopPostId = ids[0];
+      _feedOrderMap = new Map();
+      ids.forEach((id, idx) => _feedOrderMap.set(id, idx));
+
+      // Apply the rotated order ONLY in memory for Home Feed rendering
+      // (Profile always sorts explicitly by pinned/createdAt!)
+      const origById = new Map(state.posts.map(p => [String(p.id), p]));
+      const reordered = [];
+      ids.forEach(id => {
+        const p = origById.get(id);
+        if (p) reordered.push(p);
+      });
+      // Append any post without id safety
+      state.posts.forEach(p => {
+        if (p && (!p.id || !origById.has(String(p.id)))) reordered.push(p);
+      });
+      state.posts = reordered;
+    }
+
+    // Wrap refreshNewsFeed so EVERY Pull-to-Refresh on Home Feed rotates new/different posts to the top!
+    const _v300PrevRefresh = window.refreshNewsFeed;
+    window.refreshNewsFeed = function(mode) {
+      const m = mode || ((typeof activeTab !== 'undefined' && activeTab) ? activeTab : 'feed');
+      if (m === 'feed') {
+        // Track current top post before shuffling
+        if (Array.isArray(state.posts) && state.posts[0] && state.posts[0].id && !_lastTopPostId) {
+          _lastTopPostId = String(state.posts[0].id);
+        }
+        _shufflePostsForFeed();
+      }
+      let res;
+      if (typeof _v300PrevRefresh === 'function') {
+        res = _v300PrevRefresh.apply(this, arguments);
+      }
+      if (m === 'feed') {
+        // Re-apply after render in case cloud sync briefly overwrote order
+        if (typeof renderApp === 'function') renderApp();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+      }
+      return res;
+    };
+
+    // Also allow tapping Home button while already on Home Feed to refresh & rotate posts (like Facebook!)
+    const _v300PrevSwitchTab = window.switchTab;
+    if (typeof _v300PrevSwitchTab === 'function') {
+      window.switchTab = function(tab) {
+        if (tab === 'feed' && typeof activeTab !== 'undefined' && activeTab === 'feed') {
+          const msgModal = document.getElementById('messages-modal');
+          const msgHidden = !msgModal || msgModal.classList.contains('hidden');
+          if (msgHidden && (window.scrollY || 0) <= 20) {
+            window.refreshNewsFeed('feed');
+            return;
+          }
+        }
+        return _v300PrevSwitchTab.apply(this, arguments);
+      };
+    }
+
+    // Remember current top post on initial load so the very first refresh ALWAYS swaps to a different post
+    setTimeout(function() {
+      if (typeof state !== 'undefined' && Array.isArray(state.posts) && state.posts[0] && state.posts[0].id) {
+        _lastTopPostId = String(state.posts[0].id);
+      }
+    }, 500);
+
+    // Expose V30.0 health check helper for quick debugging
+    window.ysHealthCheck = function() {
+      return {
+        version: typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'unknown',
+        posts: (state && Array.isArray(state.posts)) ? state.posts.length : 0,
+        users: (state && Array.isArray(state.users)) ? state.users.length : 0,
+        friends: (typeof window.ysGetFriendsList === 'function') ? window.ysGetFriendsList().length : 0,
+        online: navigator.onLine
+      };
+    };
   })();
 </script>
 
