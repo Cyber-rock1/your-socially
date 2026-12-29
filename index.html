@@ -4626,7 +4626,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.1';
+    const APP_BUILD_VERSION = 'v29.2';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14165,7 +14165,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-1';
+        const ACTIVE_CACHE = 'your-socially-v29-2';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -16042,7 +16042,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
 </script>
 
 
-<!-- ===================== Your Socially V29.1: Facebook-Style Step-by-Step Account Creation Wizard (Gmail Only + Bangla Audio Guide + CC Captions) ===================== -->
+<!-- ===================== Your Socially V29.2: Facebook-Style Step-by-Step Account Creation Wizard (Gmail Only + Bangla Audio Guide + CC Captions) ===================== -->
 <style id="ys-v29-wizard-styles">
   #ys-signup-wizard {
     position: fixed;
@@ -16212,12 +16212,12 @@ setTimeout(updateInstallButtonsVisibility, 300);
       'এখন আপনার আসল নাম লিখুন। প্রথম ঘরে First name এবং দ্বিতীয় ঘরে Last name লিখে Next বাটনে চাপ দিন।',
       'এবার আপনার জন্ম তারিখ বেছে নিন। সঠিক তারিখ দেওয়ার পর Next বাটনে চাপ দিন।',
       'আপনি পুরুষ নাকি নারী তা সিলেক্ট করুন। অন্য অপশন চাইলে More options চাপুন, তারপর Next চাপুন।',
-      'এখন আপনার আসল Gmail ঠিকানা লিখুন। ফোন নাম্বার দিয়ে আইডি খোলা যাবে না, শুধু আসল @gmail.com দিয়েই খুলতে হবে।',
-      'একটি শক্তিশালী পাসওয়ার্ড তৈরি করুন, কমপক্ষে ৬ অক্ষরের। এরপর Send Verification Email বাটনে চাপ দিন।',
-      'আপনার Gmail ইনবক্সে একটি ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। ইমেইলটি খুলে লিংকে ক্লিক করুন, তারপর ফিরে এসে নিচের নীল বাটনে চাপ দিন।'
+      'এখন কমপক্ষে ৮ অক্ষরের একটি শক্তিশালী পাসওয়ার্ড তৈরি করুন। এরপর Next বাটনে চাপ দিন।',
+      'এবার আপনার মোবাইলের আসল Gmail ঠিকানা লিখুন। ফোন নাম্বার দিয়ে আইডি খোলা যাবে না। Send Code বাটনে চাপ দিলে আপনার Gmail-এ ৬ সংখ্যার একটি কোড যাবে।',
+      'আপনার Gmail ইনবক্সে ৬ সংখ্যার একটি One Time কোড পাঠানো হয়েছে। কোডটি এখানে বসিয়ে Confirm & Open App বাটনে চাপ দিলেই আপনার অ্যাকাউন্ট খুলে যাবে।'
     ];
 
-    let wizStep = 0; // 0=welcome, 1=name, 2=dob, 3=gender, 4=gmail, 5=password, 6=verify
+    let wizStep = 0; // 0=welcome, 1=name, 2=dob, 3=gender, 4=password(min 8), 5=gmail, 6=otp_verify
     let wizAudioOn = false;
     let wizCcOn = false;
     let wizResendCd = 0;
@@ -16353,7 +16353,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
             b.textContent = `Send code again (${wizResendCd}s)`;
           } else {
             b.disabled = false;
-            b.textContent = 'Send Verification Email Again';
+            b.textContent = 'Send Code Again';
           }
         }
         if (wizResendCd <= 0) { clearInterval(wizResendTimer); wizResendTimer = null; }
@@ -16440,22 +16440,22 @@ setTimeout(updateInstallButtonsVisibility, 300);
         `;
       } else if (wizStep === 4) {
         body.innerHTML = `
-          <h2 class="text-2xl font-extrabold mb-1">What's your Gmail?</h2>
-          <p class="text-sm text-gray-400 mb-5">Enter your real <b>@gmail.com</b> address. Mobile number signup is disabled for security.</p>
+          <h2 class="text-2xl font-extrabold mb-1">Create a password</h2>
+          <p class="text-sm text-gray-400 mb-5">Create a password with at least <b>8 characters</b>.</p>
           ${errHtml}
-          <input id="ys-w-email" type="email" value="${escapeHtml(wizData.email)}" placeholder="example@gmail.com" class="ys-wiz-input mb-2" autofocus />
-          <p class="text-[11px] text-gray-500 mb-5">We'll send a real verification email to confirm this Gmail belongs to you.</p>
+          <div class="relative mb-5">
+            <input id="ys-w-pass" type="${wizData.showPass ? 'text' : 'password'}" value="${escapeHtml(wizData.pass)}" placeholder="Password (min 8 characters)" class="ys-wiz-input pr-12" autofocus />
+            <button type="button" onclick="ysWizTogglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 hover:text-white">${wizData.showPass ? 'Hide' : 'Show'}</button>
+          </div>
           <button type="button" class="ys-wiz-next" onclick="ysWizNext()">Next</button>
         `;
       } else if (wizStep === 5) {
         body.innerHTML = `
-          <h2 class="text-2xl font-extrabold mb-1">Create a password</h2>
-          <p class="text-sm text-gray-400 mb-5">Create a password with at least 6 characters.</p>
+          <h2 class="text-2xl font-extrabold mb-1">What's your Gmail?</h2>
+          <p class="text-sm text-gray-400 mb-5">Enter your mobile's real <b>@gmail.com</b> address. Mobile number signup is disabled for security.</p>
           ${errHtml}
-          <div class="relative mb-5">
-            <input id="ys-w-pass" type="${wizData.showPass ? 'text' : 'password'}" value="${escapeHtml(wizData.pass)}" placeholder="Password (min 6 characters)" class="ys-wiz-input pr-12" autofocus />
-            <button type="button" onclick="ysWizTogglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 hover:text-white">${wizData.showPass ? 'Hide' : 'Show'}</button>
-          </div>
+          <input id="ys-w-email" type="email" value="${escapeHtml(wizData.email)}" placeholder="example@gmail.com" class="ys-wiz-input mb-2" autofocus />
+          <p class="text-[11px] text-gray-500 mb-5">We'll send a real 6-digit one-time code to confirm this Gmail belongs to you.</p>
           <button id="ys-wiz-send-btn" type="button" class="ys-wiz-next" onclick="ysWizSendGmailOtp()">Send Code</button>
         `;
       } else if (wizStep === 6) {
@@ -16506,13 +16506,13 @@ setTimeout(updateInstallButtonsVisibility, 300);
       } else if (wizStep === 3) {
         wizStep = 4;
       } else if (wizStep === 4) {
-        const em = (document.getElementById('ys-w-email')?.value || '').trim().toLowerCase();
-        if (!isValidRealGmail(em)) {
-          wizData.error = 'Only real @gmail.com addresses are allowed! Fake or non-Gmail emails are blocked.';
+        const pass = (document.getElementById('ys-w-pass')?.value || '').trim();
+        wizData.pass = pass;
+        if (pass.length < 8) {
+          wizData.error = 'Password must be at least 8 characters.';
           renderWizStep();
           return;
         }
-        wizData.email = em;
         wizStep = 5;
       }
       renderWizStep();
@@ -16581,11 +16581,17 @@ setTimeout(updateInstallButtonsVisibility, 300);
     }
 
     window.ysWizSendGmailOtp = async function() {
-      const pass = (document.getElementById('ys-w-pass')?.value || '').trim();
-      wizData.pass = pass;
+      const em = (document.getElementById('ys-w-email')?.value || '').trim().toLowerCase();
+      wizData.email = em;
       wizData.error = '';
-      if (pass.length < 6) {
-        wizData.error = 'Password must be at least 6 characters.';
+      if (!isValidRealGmail(em)) {
+        wizData.error = 'Only real @gmail.com addresses are allowed! Fake or non-Gmail emails are blocked.';
+        renderWizStep();
+        return;
+      }
+      if (!wizData.pass || wizData.pass.length < 8) {
+        wizStep = 4;
+        wizData.error = 'Password must be at least 8 characters.';
         renderWizStep();
         return;
       }
