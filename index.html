@@ -643,9 +643,7 @@
             <i data-lucide="users" class="w-5 h-5"></i>
             <span id="badge-friends" class="hidden absolute top-2 right-2 min-w-[16px] h-[16px] px-1 text-[10px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center">0</span>
           </button>
-          <button data-tab="marketplace" id="nav-marketplace-btn" onclick="switchTab('marketplace')" class="nav-tab px-4 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3A3B3C] rounded-lg transition" title="Marketplace">
-            <i data-lucide="store" class="w-5 h-5"></i>
-          </button>
+          
           <button data-tab="notifications" onclick="switchTab('notifications')" class="nav-tab px-4 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3A3B3C] rounded-lg transition relative" title="Notifications">
             <i data-lucide="bell" class="w-5 h-5"></i>
             <span id="badge-notif" class="hidden absolute top-2 right-2 min-w-[16px] h-[16px] px-1 text-[10px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center">0</span>
@@ -710,10 +708,7 @@
             <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400"><i data-lucide="phone-call" class="w-4 h-4"></i></span>
             Inbox &amp; Calls
           </button>
-          <button id="side-marketplace-btn" onclick="switchTab('marketplace')" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-medium">
-            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400"><i data-lucide="store" class="w-4 h-4"></i></span>
-            Marketplace
-          </button>
+          
           <button onclick="switchTab('notifications')" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-medium">
             <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400"><i data-lucide="bell" class="w-4 h-4"></i></span>
             Notifications
@@ -784,7 +779,7 @@
         <i data-lucide="users" class="w-6 h-6"></i>
         <span id="mbadge-friends" class="hidden absolute top-1.5 right-3 min-w-[16px] h-[16px] px-1 text-[9px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center ring-2 ring-white dark:ring-[#1C1D1E]">0</span>
       </button>
-      <button data-mtab="marketplace" onclick="switchTab('marketplace')" class="mnav-tab flex items-center justify-center flex-1 h-full" title="Marketplace"><i data-lucide="store" class="w-6 h-6"></i></button>
+      
       <button data-mtab="notifications" onclick="switchTab('notifications')" class="mnav-tab flex items-center justify-center flex-1 h-full relative" title="Notifications">
         <i data-lucide="bell" class="w-6 h-6"></i>
         <span id="mbadge-notif" class="hidden absolute top-1.5 right-3 min-w-[16px] h-[16px] px-1 text-[9px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center ring-2 ring-white dark:ring-[#1C1D1E]">0</span>
@@ -2748,7 +2743,7 @@
                     <span>${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? ((typeof window.ysIsUserLifetimePro === 'function' && window.ysIsUserLifetimePro(me)) ? 'PRO Lifetime ∞' : 'PRO Active') : 'Pro Subscription'}</span>
                     <span id="ys-profile-pro-badge" class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full text-white" style="background: linear-gradient(135deg, #F59E0B, #E2136E);">${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'ACTIVE' : 'PRO'}</span>
                   </div>
-                  <div id="ys-profile-pro-sub" class="text-[11px] font-semibold ${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'text-amber-600 dark:text-amber-400' : 'text-[#E2136E] dark:text-pink-400'}">${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'Manage Pro perks & bKash status' : 'Upgrade with bKash Personal · ৳500/month'}</div>
+                  <div id="ys-profile-pro-sub" class="text-[11px] font-semibold ${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'text-amber-600 dark:text-amber-400' : 'text-[#E2136E] dark:text-pink-400'}">${(typeof window.ysIsUserPro === 'function' && window.ysIsUserPro(me)) ? 'View your Pro Subscription status' : 'Email YourSociallyApk@gmail.com to get Pro'}</div>
                 </div>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 shrink-0"></i>
               </button>
@@ -2926,11 +2921,7 @@
               <div class="font-bold text-sm">Inbox &amp; Calls</div>
               <div class="text-[11px] text-gray-500">Chat, photo &amp; video</div>
             </button>
-            <button onclick="switchTab('marketplace')" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
-              <i data-lucide="store" class="w-6 h-6 text-amber-600 mb-2"></i>
-              <div class="font-bold text-sm">Marketplace</div>
-              <div class="text-[11px] text-gray-500">Buy &amp; sell items</div>
-            </button>
+            
             <button onclick="switchTab('saved')" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="bookmark" class="w-6 h-6 text-indigo-600 mb-2"></i>
               <div class="font-bold text-sm">Saved Posts</div>
@@ -2941,11 +2932,7 @@
               <div class="font-bold text-sm">Check In</div>
               <div class="text-[11px] text-gray-500">Share location</div>
             </button>
-            <button onclick="openEventsModal()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
-              <i data-lucide="calendar" class="w-6 h-6 text-purple-500 mb-2"></i>
-              <div class="font-bold text-sm">Events</div>
-              <div class="text-[11px] text-gray-500">Upcoming events</div>
-            </button>
+            
             <button onclick="shareMyProfileIdCard()" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="qr-code" class="w-6 h-6 text-cyan-500 mb-2"></i>
               <div class="font-bold text-sm">Share ID</div>
@@ -4740,7 +4727,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v30.6';
+    const APP_BUILD_VERSION = 'v30.7';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -13006,10 +12993,10 @@
   <!-- Pro Subscription & bKash Personal Payment Modal -->
   <div id="ys-pro-modal" class="hidden fixed inset-0 z-[142] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('ys-pro-modal')">
     <div class="w-full sm:max-w-md bg-[#1C1D20] text-white rounded-t-3xl sm:rounded-3xl border border-white/10 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-      <div class="px-5 py-4 ys-bkash-grad flex items-center justify-between shrink-0">
+      <div class="px-5 py-4 flex items-center justify-between shrink-0" style="background:linear-gradient(135deg,#1877F2 0%,#4F46E5 55%,#7C3AED 100%);">
         <div>
           <div class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full w-fit mb-1">Your Socially PRO</div>
-          <h3 class="text-lg font-extrabold leading-tight">bKash Personal · ৳500/month</h3>
+          <h3 class="text-lg font-extrabold leading-tight">Pro Subscription</h3>
         </div>
         <button type="button" onclick="closeModal('ys-pro-modal')" class="w-8 h-8 rounded-full bg-black/25 flex items-center justify-center text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -13031,12 +13018,12 @@
   <script>
     // =========================================================================
     // Your Socially V24.0 — Real Lifetime Views Tracker + Pro Subscription
-    // (bKash Personal 01641048837 Send Money + TrxID Verification + Owner Approve)
+    // (Email-based Pro Subscription Request (YourSociallyApk@gmail.com) + Owner Approve)
     // + Exclusive Pro-Only Features (hidden for non-Pro users)
     // =========================================================================
     (function() {
-      const BKASH_PERSONAL_NUMBER = '01641048837';
-      const PRO_MONTHLY_FEE_BDT = 500;
+      const PRO_CONTACT_EMAIL = 'YourSociallyApk@gmail.com';
+      const PRO_MONTHLY_FEE_BDT = 0;
       const PRO_REQ_KEY = 'ys_pro_requests_v24';
       const VIEW_DEDUP_KEY = 'ys_viewed_posts_session_v24';
       let proStep = 1;
@@ -13219,7 +13206,7 @@
         });
       }
 
-      // ---- 2. Pro Subscription Modal (bKash Personal 01641048837 + TrxID Flow) ----
+      // ---- 2. Pro Subscription Modal (Email Request Flow) ----
       window.openProSubscriptionModal = function() {
         proStep = 1;
         renderProModal();
@@ -13467,7 +13454,7 @@
             if (labelSpan) labelSpan.textContent = isPro ? (isLife ? 'PRO Lifetime ∞' : 'PRO Active') : 'Pro Subscription';
           }
           if (badgeEl) badgeEl.textContent = isPro ? 'ACTIVE' : 'PRO';
-          if (subEl) subEl.textContent = isPro ? 'Manage Pro perks & bKash status' : 'Upgrade with bKash Personal · ৳500/month';
+          if (subEl) subEl.textContent = isPro ? 'View your Pro Subscription status' : 'Email YourSociallyApk@gmail.com to get Pro';
         }
         injectLifetimeViewsOnCards();
       }
@@ -14290,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v30-6';
+        const ACTIVE_CACHE = 'your-socially-v30-7';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -19491,6 +19478,184 @@ setTimeout(updateInstallButtonsVisibility, 300);
         return _v306PrevOpenNotif.apply(this, arguments);
       }
     };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.7: Remove Marketplace & Events + All-English Pro Subscription Email Flow ===================== -->
+<style id="ys-v307-styles">
+  #nav-marketplace-btn,
+  #side-marketplace-btn,
+  [data-mtab="marketplace"],
+  button[onclick*="marketplace"],
+  button[onclick*="openEventsModal"],
+  #events-modal,
+  #create-event-modal {
+    display: none !important;
+  }
+</style>
+
+<script id="ys-v307-clean-pro-email">
+  (function() {
+    const PRO_EMAIL = 'YourSociallyApk@gmail.com';
+
+    // Permanently disable Marketplace tab & Events modal
+    window.openEventsModal = function() {};
+    const _v307PrevSwitchTab = window.switchTab;
+    if (typeof _v307PrevSwitchTab === 'function') {
+      window.switchTab = function(tab) {
+        if (tab === 'marketplace' || tab === 'events') {
+          return _v307PrevSwitchTab.call(this, 'feed');
+        }
+        return _v307PrevSwitchTab.apply(this, arguments);
+      };
+    }
+
+    // Remove any leftover Events / Market shortcut buttons after every render
+    function _pruneMarketAndEvents() {
+      document.querySelectorAll('#nav-marketplace-btn, #side-marketplace-btn, [data-mtab="marketplace"], button[onclick*="marketplace"], button[onclick*="openEventsModal"]').forEach(el => {
+        el.remove();
+      });
+      // Also hide any Home Feed quick tool button labeled "Events" or "Market"
+      const mv = document.getElementById('main-view');
+      if (mv) {
+        mv.querySelectorAll('button').forEach(btn => {
+          const txt = (btn.textContent || '').trim().toLowerCase();
+          if (txt === 'events' || txt === 'market' || txt === 'marketplace' || txt === '🎉 events' || txt === '🛒 market') {
+            btn.style.display = 'none';
+          }
+        });
+      }
+      // Keep Pro card text strictly English without bKash
+      const proCard = document.getElementById('ys-profile-pro-card');
+      if (proCard) {
+        proCard.querySelectorAll('div, span').forEach(el => {
+          if (el.children.length === 0 && /bKash|৳500/i.test(el.textContent || '')) {
+            el.textContent = 'Email YourSociallyApk@gmail.com to get Pro';
+          }
+        });
+      }
+    }
+
+    const _v307PrevRenderApp = window.renderApp;
+    if (typeof _v307PrevRenderApp === 'function') {
+      window.renderApp = function() {
+        const res = _v307PrevRenderApp.apply(this, arguments);
+        try { _pruneMarketAndEvents(); } catch (_) {}
+        return res;
+      };
+    }
+    setTimeout(_pruneMarketAndEvents, 120);
+
+    // Helper: copy text cleanly
+    window.ysCopyText = function(text, okMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            if (typeof showToast === 'function') showToast(okMsg || 'Copied!', 'success');
+          }).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          if (typeof showToast === 'function') showToast(okMsg || 'Copied!', 'success');
+        }
+      } catch (_) {}
+    };
+
+    // Replace paid bKash Pro Subscription Modal with clean ALL-ENGLISH Email Request Modal
+    window.openProSubscriptionModal = function() {
+      const modal = document.getElementById('ys-pro-modal');
+      const body = document.getElementById('ys-pro-modal-body');
+      if (!modal || !body) return;
+
+      const me = (typeof currentUser === 'function') ? currentUser() : null;
+      const isPro = (typeof window.ysIsUserPro === 'function' && me) ? window.ysIsUserPro(me) : Boolean(me && (me.isPro || me.proLifetime));
+      const isLifetime = Boolean(me && me.proLifetime);
+      const userName = (me && me.name) ? String(me.name) : 'Your Socially User';
+      const userEmail = (me && me.email) ? String(me.email) : '';
+      const userIdCode = (me && me.idCode) ? String(me.idCode) : '';
+
+      const subject = encodeURIComponent('Pro Subscription Request - ' + userName);
+      const mailBody = encodeURIComponent(
+        'Hello Your Socially Team,\n\n' +
+        'I would like to request a Pro Subscription for my account.\n\n' +
+        'Name: ' + userName + '\n' +
+        'Email: ' + userEmail + '\n' +
+        'ID Code: ' + userIdCode + '\n\n' +
+        'Thank you!'
+      );
+      const mailtoHref = `mailto:${PRO_EMAIL}?subject=${subject}&body=${mailBody}`;
+      const detailsText = `Name: ${userName}\nEmail: ${userEmail}\nID Code: ${userIdCode}`;
+
+      const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s || ''));
+
+      if (isPro) {
+        body.innerHTML = `
+          <div class="rounded-2xl p-4 border border-amber-400/30 bg-amber-500/10 text-center space-y-2">
+            <div class="text-2xl">👑</div>
+            <div class="text-base font-extrabold text-amber-300">${isLifetime ? 'Lifetime Pro Active' : 'Pro Subscription Active'}</div>
+            <p class="text-xs text-gray-300 leading-relaxed">Your account already has active Pro Subscription perks. Thank you for being a valued Your Socially Pro member!</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-white/5 border border-white/10 space-y-2 text-center">
+            <p class="text-xs text-gray-300">Need help with your Pro Subscription? Contact us by email:</p>
+            <div class="text-sm font-extrabold text-sky-400 select-all">${PRO_EMAIL}</div>
+            <a href="mailto:${PRO_EMAIL}?subject=${encodeURIComponent('Pro Subscription Support - ' + userName)}" class="mt-2 inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#1877F2] hover:bg-[#1565D8] text-white text-sm font-extrabold transition">
+              Email Support
+            </a>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="rounded-2xl p-4 border border-sky-400/25 bg-sky-500/10 space-y-2 text-center">
+            <div class="text-3xl">👑</div>
+            <h4 class="text-base font-extrabold text-white">Get Your Socially Pro</h4>
+            <p class="text-xs text-gray-200 leading-relaxed">
+              To activate a <strong>Pro Subscription</strong> on your account, please email us with your account details. Our team will review your request and reply by email.
+            </p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-white/5 border border-white/10 space-y-2.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-gray-400">Official Pro Email</div>
+            <div class="text-sm sm:text-base font-extrabold text-sky-400 select-all break-all">${PRO_EMAIL}</div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a href="${mailtoHref}" class="col-span-2 py-3 rounded-xl bg-[#1877F2] hover:bg-[#1565D8] text-white text-sm font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                Email for Pro Subscription
+              </a>
+              <button type="button" onclick="ysCopyText('${PRO_EMAIL}', 'Email copied!')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-white transition">
+                Copy Email
+              </button>
+              <button type="button" onclick="ysCopyText(${JSON.stringify(detailsText).replace(/"/g, '&quot;')}, 'Account details copied!')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-white transition">
+                Copy My Details
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-white/5 border border-white/10 space-y-1.5 text-xs text-gray-300">
+            <div class="font-bold text-white mb-1">Please include in your email:</div>
+            <div>• <strong>Name:</strong> ${esc(userName)}</div>
+            <div>• <strong>Email:</strong> ${esc(userEmail || 'Your registered Gmail')}</div>
+            <div>• <strong>ID Code:</strong> ${esc(userIdCode || 'Your YS ID')}</div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-white/5 border border-white/10 space-y-1.5 text-xs text-gray-300">
+            <div class="font-bold text-white mb-1">Pro Subscription Perks:</div>
+            <div>• Official gold PRO badge on your profile, posts & chats</div>
+            <div>• Verified account support & priority review</div>
+            <div>• Enhanced profile visibility & exclusive Pro features</div>
+          </div>
+        `;
+      }
+
+      if (typeof openModal === 'function') openModal('ys-pro-modal');
+      else modal.classList.remove('hidden');
+      if (window.lucide) try { lucide.createIcons(); } catch (_) {}
+    };
+
+    window.renderProModal = window.openProSubscriptionModal;
   })();
 </script>
 
