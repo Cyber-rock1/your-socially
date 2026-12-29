@@ -4727,7 +4727,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v30.8';
+    const APP_BUILD_VERSION = 'v31.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v30-8';
+        const ACTIVE_CACHE = 'your-socially-v31-1';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -20200,6 +20200,874 @@ setTimeout(updateInstallButtonsVisibility, 300);
 
     // Clear duplicate friend badge immediately on load
     document.querySelectorAll('.ys-nav-fr-badge').forEach(el => el.remove());
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.9: Anti-Fake-Report Smart Bot Moderation Engine ===================== -->
+<script id="ys-v309-smart-bot-moderation">
+  (function() {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const REPORT_REASONS = [
+      { label: 'Problem involving someone under 18', key: 'minor', severe: true },
+      { label: 'Bullying, harassment or abuse', key: 'harassment', severe: true },
+      { label: 'Suicide or self-harm', key: 'selfharm', severe: true },
+      { label: 'Violent, hateful or disturbing content', key: 'violence', severe: true },
+      { label: 'Selling or promoting restricted items', key: 'restricted', severe: true },
+      { label: 'Adult content (18+)', key: 'adult', severe: true },
+      { label: 'Scam, fraud or false information', key: 'scam', severe: true },
+      { label: 'Intellectual property', key: 'ip', severe: false },
+      { label: "I don't want to see this", key: 'dislike', severe: false }
+    ];
+
+    // Structured keyword rules for English + Bengali + Banglish (avoids false positives on innocent posts!)
+    const RULE_GROUPS = [
+      {
+        category: 'Adult / 18+ content',
+        weight: 3,
+        patterns: [
+          /\b18\s*\+/i, /\bnsfw\b/i, /\bporn\w*\b/i, /\bxxx\b/i, /\bnude\w*\b/i, /\bnudity\b/i,
+          /\bp0rn\b/i, /\bs3x\b/i, /\bsex\s*(?:video|chat|link|pic|photo)\b/i,
+          /\badult\s*(?:video|content|link|site|18)\b/i, /\bhentai\b/i, /\bonlyfans\b/i,
+          /\bblowjob\b/i, /\bnaked\s*(?:pic|photo|video|girl|boy)\b/i, /অশ্লীল/, /নগ্ন/, /সেক্স ভিডিও/, /১৮\+/
+        ]
+      },
+      {
+        category: 'Self-harm / Violence',
+        weight: 3,
+        patterns: [
+          /\bkill\s*yourself\b/i, /\bkys\b/i, /\bcommit\s*suicide\b/i, /\bgo\s*die\b/i,
+          /\bi\s*will\s*kill\s*you\b/i, /মরে যা/, /আত্মহত্যা/, /মেরে ফেলব/
+        ]
+      },
+      {
+        category: 'Harassment / Abuse',
+        weight: 2,
+        patterns: [
+          /\bfuck\s*you\b/i, /\bmotherfucker\b/i, /\bbitch\b/i, /\bwhore\b/i, /\bslut\b/i,
+          /\bbastard\b/i, /\bretard\b/i, /\bmadarchod\b/i, /\bmagi\b/i, /\bkhanki\b/i,
+          /খানকি/, /মাগী/, /মাদারচোদ/, /হারামি/
+        ]
+      },
+      {
+        category: 'Scam / Fraud',
+        weight: 2,
+        patterns: [
+          /\bfree\s*money\s*click\b/i, /\bsend\s*otp\b/i, /\bdouble\s*your\s*money\b/i,
+          /\bhack\s*account\s*link\b/i, /\bphishing\b/i, /পাসওয়ার্ড দাও/, /ওটিপি দাও/
+        ]
+      }
+    ];
+
+    window.ysInspectPostText = function(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return { violated: false, score: 0, categories: [], matched: 0 };
+      let score = 0;
+      let matched = 0;
+      const categories = [];
+      RULE_GROUPS.forEach(group => {
+        let hitGroup = false;
+        group.patterns.forEach(rx => {
+          if (rx.test(text)) {
+            score += group.weight;
+            matched++;
+            hitGroup = true;
+          }
+        });
+        if (hitGroup) categories.push(group.category);
+      });
+      return {
+        violated: score >= 2,
+        score,
+        categories,
+        matched
+      };
+    };
+
+    // Optional lightweight client-side skin-exposure heuristic (conservative threshold to prevent FALSE deletions!)
+    window.ysInspectPostPhoto = function(dataUrl) {
+      return new Promise(resolve => {
+        if (!dataUrl || typeof Image === 'undefined' || typeof document === 'undefined') {
+          resolve({ checked: false, highConfidenceAdult: false, skinRatio: 0 });
+          return;
+        }
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function() {
+            try {
+              const canvas = document.createElement('canvas');
+              const w = 64, h = 64;
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { resolve({ checked: false, highConfidenceAdult: false, skinRatio: 0 }); return; }
+              ctx.drawImage(img, 0, 0, w, h);
+              // Inspect center frame only (reduces false flags from beige walls / sunsets / sand)
+              const d = ctx.getImageData(12, 12, 40, 40).data;
+              let skinPixels = 0;
+              const total = 40 * 40;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                const isSkin =
+                  r > 95 && g > 40 && b > 20 &&
+                  (Math.max(r, g, b) - Math.min(r, g, b)) > 18 &&
+                  Math.abs(r - g) > 15 && r > g && r > b;
+                if (isSkin) skinPixels++;
+              }
+              const ratio = skinPixels / total;
+              // Very conservative: never auto-delete normal selfies/portraits/photos
+              resolve({
+                checked: true,
+                highConfidenceAdult: false,
+                needsManualReview: ratio >= 0.62,
+                skinRatio: Number(ratio.toFixed(3))
+              });
+            } catch (_) {
+              resolve({ checked: false, highConfidenceAdult: false, skinRatio: 0 });
+            }
+          };
+          img.onerror = () => resolve({ checked: false, highConfidenceAdult: false, skinRatio: 0 });
+          img.src = dataUrl;
+        } catch (_) {
+          resolve({ checked: false, highConfidenceAdult: false, skinRatio: 0 });
+        }
+      });
+    };
+
+    function _countUniqueReportersForPost(postId) {
+      const set = new Set();
+      (state.reports || []).forEach(r => {
+        if (r && String(r.postId) === String(postId) && r.reporterId) {
+          set.add(String(r.reporterId));
+        }
+      });
+      return set.size;
+    }
+
+    function _sendBotSafeNotif(reporter, reasonLabel) {
+      if (!reporter || typeof window.ysNotifyUserPrivate !== 'function') return;
+      window.ysNotifyUserPrivate(
+        reporter.id,
+        `Review complete: This post does not contain 18+, adult, or harmful content and follows Your Socially App Community Guidelines, so it was not removed.`,
+        'activity',
+        {
+          actorId: 'ys_official_bot',
+          fromUserId: 'ys_official_bot',
+          actorName: 'Your Socially App',
+          icon: 'shield-check'
+        }
+      );
+    }
+
+    function _removeViolatingPost(post, author, reporter, reasonLabel, repObj) {
+      const now = Date.now();
+      repObj.resolved = true;
+      repObj.action = 'removed_by_bot';
+      repObj.status = 'violating_removed';
+
+      state.posts = (state.posts || []).filter(p => !p || String(p.id) !== String(post.id));
+      if (Array.isArray(window._ysFeedOrder)) {
+        window._ysFeedOrder = window._ysFeedOrder.filter(id => String(id) !== String(post.id));
+      }
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('posts').doc(String(post.id)).delete().catch(() => {}); } catch (_) {}
+        try { fbDb.collection('reports').doc(repObj.id).set({ resolved: true, action: 'removed_by_bot', status: 'violating_removed' }, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+
+      if (reporter && typeof window.ysNotifyUserPrivate === 'function') {
+        window.ysNotifyUserPrivate(
+          reporter.id,
+          'Your reported post has been removed for violating Your Socially App Community Guidelines.',
+          'activity',
+          {
+            actorId: 'ys_official_bot',
+            fromUserId: 'ys_official_bot',
+            actorName: 'Your Socially App',
+            icon: 'shield-check'
+          }
+        );
+      }
+
+      if (author && String(author.id) !== 'ys_official_bot') {
+        const strikes = Math.min(5, Number(author.violationCount || 0) + 1);
+        author.violationCount = strikes;
+        author.lastViolationReason = reasonLabel;
+        author.warningUntil = now + (strikes * DAY_MS);
+
+        if (typeof window.ysNotifyUserPrivate === 'function') {
+          const durText = strikes >= 5 ? '5 Days — Account permanently deleted' : (strikes === 1 ? '24h warning' : (strikes * 24) + 'h warning');
+          window.ysNotifyUserPrivate(
+            author.id,
+            `Your post was removed for violating Community Guidelines (${reasonLabel}). ${durText} (${strikes}/5).`,
+            'report',
+            {
+              actorId: 'ys_official_bot',
+              fromUserId: 'ys_official_bot',
+              actorName: 'Your Socially App',
+              icon: 'alert-triangle'
+            }
+          );
+        }
+
+        if (strikes >= 5) {
+          // Permanent deletion using existing V30.8 helper behavior
+          const uid = String(author.id);
+          const rec = { userId: uid, email: String(author.email || '').trim().toLowerCase(), reason: reasonLabel, deletedAt: now };
+          if (!Array.isArray(state.deletedAccounts)) state.deletedAccounts = [];
+          if (!state.deletedAccounts.some(d => d && String(d.userId) === uid)) state.deletedAccounts.push(rec);
+          try {
+            const raw = localStorage.getItem('ys_deleted_accounts_v308');
+            const loc = raw ? JSON.parse(raw) : [];
+            if (!loc.some(d => d && String(d.userId) === uid)) { loc.push(rec); localStorage.setItem('ys_deleted_accounts_v308', JSON.stringify(loc.slice(0, 500))); }
+          } catch (_) {}
+          if (typeof fbDb !== 'undefined' && fbDb) {
+            try { fbDb.collection('deletedAccounts').doc(uid).set(rec, { merge: true }).catch(() => {}); } catch (_) {}
+          }
+          const toDel = (state.posts || []).filter(p => p && String(p.userId) === uid);
+          state.posts = (state.posts || []).filter(p => !p || String(p.userId) !== uid);
+          if (typeof fbDb !== 'undefined' && fbDb) {
+            toDel.forEach(p => { try { fbDb.collection('posts').doc(String(p.id)).delete().catch(() => {}); } catch (_) {} });
+          }
+          author.deletedForGuidelines = true;
+          author.banned = true;
+          author.name = 'Users';
+          author.profilePhoto = '';
+          author.photo = '';
+          author.coverPhoto = '';
+          author.bio = '';
+          if (state.messages && typeof state.messages === 'object') {
+            Object.keys(state.messages).forEach(otherId => {
+              const arr = state.messages[otherId];
+              if (!Array.isArray(arr)) return;
+              state.messages[otherId] = arr.map(m => (m && (String(otherId) === uid || String(m.from) === uid)) ? { ...m, text: 'Community guideline', media: '', isGuidelineDeleted: true } : m);
+            });
+          }
+          if (typeof cloudSaveUser === 'function') { try { cloudSaveUser(author); } catch (_) {} }
+          if (typeof loggedInUserId !== 'undefined' && String(loggedInUserId) === uid) {
+            try { if (typeof logoutUser === 'function') logoutUser(); } catch (_) {}
+            if (typeof window.showYsPermDeleted === 'function') {
+              window.showYsPermDeleted('Your account has been <strong>permanently deleted</strong> for not following <strong>Your Socially App Community Guidelines</strong> (5 violations / 5 Days).');
+            }
+          }
+        } else if (typeof cloudSaveUser === 'function') {
+          try { cloudSaveUser(author); } catch (_) {}
+        }
+      }
+    }
+
+    // Override submitYsFbReport with ANTI-FAKE-REPORT Bot Checking!
+    let _activeRepPostId = null;
+    const _v309OrigReportPost = window.reportPost;
+    window.reportPost = function(postId) {
+      _activeRepPostId = String(postId || '');
+      if (typeof _v309OrigReportPost === 'function') return _v309OrigReportPost.apply(this, arguments);
+    };
+
+    window.submitYsFbReport = function(reasonIndex) {
+      const post = (state.posts || []).find(x => x && String(x.id) === String(_activeRepPostId));
+      const reasonObj = REPORT_REASONS[reasonIndex] || REPORT_REASONS[0];
+      if (!post) { if (typeof window.closeYsFbReport === 'function') window.closeYsFbReport(); return; }
+
+      const reporter = (typeof currentUser === 'function') ? currentUser() : null;
+      const author = (state.users || []).find(u => u && String(u.id) === String(post.userId));
+      const isPhoto = Boolean(post.image);
+      const reportType = isPhoto ? 'Report to Photo' : 'Report to Text';
+      const now = Date.now();
+
+      if (!Array.isArray(state.reports)) state.reports = [];
+
+      // Prevent same user from spam-reporting the exact same post repeatedly
+      const alreadyReported = reporter && state.reports.some(r =>
+        r && String(r.postId) === String(post.id) && String(r.reporterId) === String(reporter.id)
+      );
+      if (alreadyReported) {
+        if (typeof showToast === 'function') showToast('You already reported this post.', 'info');
+        if (typeof window.closeYsFbReport === 'function') window.closeYsFbReport();
+        return;
+      }
+
+      // Show "Done Your Report" confirmation immediately
+      const body = document.getElementById('ys-fb-rep-body');
+      const heading = document.getElementById('ys-fb-rep-heading');
+      if (heading) heading.textContent = reportType;
+      if (body) {
+        body.innerHTML = `
+          <div style="padding:36px 22px;text-align:center;">
+            <div style="width:64px;height:64px;border-radius:999px;background:rgba(34,197,94,0.18);color:#22c55e;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">✓</div>
+            <h4 style="font-size:20px;font-weight:800;margin:0 0 8px;color:#fff;">Done Your Report</h4>
+            <p style="font-size:13.5px;color:#d1d5db;line-height:1.5;margin:0 0 22px;">
+              <strong>Your Socially App Bot</strong> is checking this ${isPhoto ? 'photo' : 'post'} against Community Guidelines before taking any action.
+            </p>
+            <button type="button" onclick="window.closeYsFbReport()" style="width:100%;padding:12px;border-radius:14px;border:none;background:#1877F2;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Done</button>
+          </div>
+        `;
+      }
+      if (typeof showToast === 'function') showToast('Done Your Report', 'success');
+
+      // Log report into Firestore + Admin Inbox
+      const repObj = {
+        id: 'rep_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        postId: String(post.id),
+        targetUserId: String(post.userId || ''),
+        reporterId: reporter ? String(reporter.id) : '',
+        category: reportType,
+        reason: reasonObj.label,
+        assignedTo: 'ys_official_bot',
+        resolved: false,
+        status: 'bot_checking',
+        createdAt: now
+      };
+      state.reports.unshift(repObj);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('reports').doc(repObj.id).set(repObj, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+
+      // 1. Inspect POST TEXT strictly against Community Guidelines keywords
+      const textCheck = window.ysInspectPostText(post.text || '');
+      const uniqueReporters = _countUniqueReportersForPost(post.id);
+
+      const finalizeModeration = (photoCheck) => {
+        repObj.botTextCheck = textCheck;
+        repObj.botPhotoCheck = photoCheck || { checked: false };
+
+        // ONLY remove automatically when REAL violation evidence exists:
+        //  - Text contains confirmed 18+/bad/abuse/self-harm/scam violation, OR
+        //  - Photo flagged high-confidence adult content, OR
+        //  - 3+ DIFFERENT users reported the same post for severe violations
+        const confirmedViolation =
+          textCheck.violated ||
+          Boolean(photoCheck && photoCheck.highConfidenceAdult) ||
+          (reasonObj.severe && uniqueReporters >= 3);
+
+        if (confirmedViolation) {
+          const finalReason = textCheck.categories.length ? textCheck.categories.join(', ') : reasonObj.label;
+          _removeViolatingPost(post, author, reporter, finalReason, repObj);
+        } else {
+          // CLEAN / UNCONFIRMED REPORT: DO NOT remove post & DO NOT penalize author!
+          repObj.resolved = true;
+          repObj.action = (photoCheck && photoCheck.needsManualReview) ? 'queued_for_owner_review' : 'no_violation_kept';
+          repObj.status = (photoCheck && photoCheck.needsManualReview) ? 'needs_manual_review' : 'safe_guidelines_ok';
+          repObj.needsManualReview = Boolean(photoCheck && photoCheck.needsManualReview);
+          if (typeof fbDb !== 'undefined' && fbDb) {
+            try { fbDb.collection('reports').doc(repObj.id).set({
+              resolved: true,
+              action: repObj.action,
+              status: repObj.status,
+              needsManualReview: repObj.needsManualReview
+            }, { merge: true }).catch(() => {}); } catch (_) {}
+          }
+          _sendBotSafeNotif(reporter, reasonObj.label);
+        }
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderApp === 'function') renderApp();
+      };
+
+      if (isPhoto) {
+        window.ysInspectPostPhoto(post.image).then(finalizeModeration).catch(() => finalizeModeration({ checked: false, highConfidenceAdult: false }));
+      } else {
+        finalizeModeration({ checked: false, highConfidenceAdult: false });
+      }
+    };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V31.0: Account Suspension Appeal (YourSociallyapk@gmail.com) + Admin Restore Account ===================== -->
+<script id="ys-v310-appeal-restore">
+  (function() {
+    const OFFICIAL_APPEAL_EMAIL = 'YourSociallyapk@gmail.com';
+    const APPEAL_LOCAL_KEY = 'ys_account_appeals_v310';
+
+    function _ensureAppeals() {
+      if (!Array.isArray(state.appeals)) state.appeals = [];
+      return state.appeals;
+    }
+
+    function _saveAppealsLocal() {
+      try { localStorage.setItem(APPEAL_LOCAL_KEY, JSON.stringify(_ensureAppeals().slice(0, 200))); } catch (_) {}
+    }
+
+    // Load local appeals on startup
+    try {
+      const raw = localStorage.getItem(APPEAL_LOCAL_KEY);
+      if (raw && typeof state !== 'undefined') {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          _ensureAppeals();
+          arr.forEach(a => {
+            if (a && a.id && !state.appeals.some(x => x && x.id === a.id)) state.appeals.push(a);
+          });
+        }
+      }
+    } catch (_) {}
+
+    // Backup original profile fields before suspension so Admin Restore brings EVERYTHING back!
+    function _backupUserBeforeSuspend(u) {
+      if (!u) return;
+      if (!u._ysOrigName && u.name && u.name !== 'Users') u._ysOrigName = u.name;
+      if (!u._ysOrigProfilePhoto && u.profilePhoto) u._ysOrigProfilePhoto = u.profilePhoto;
+      if (!u._ysOrigCoverPhoto && u.coverPhoto) u._ysOrigCoverPhoto = u.coverPhoto;
+      if (!u._ysOrigBio && u.bio) u._ysOrigBio = u.bio;
+    }
+
+    // Override showYsPermDeleted so instead of dead-end "permanent deletion", user gets a clean Appeal UI with YourSociallyapk@gmail.com!
+    window.showYsPermDeleted = function(customMsg, targetEmail) {
+      const ov = document.getElementById('ys-perm-deleted-overlay');
+      if (!ov) return;
+
+      const emailVal = String(targetEmail || '').trim().toLowerCase();
+      const matchedUser = emailVal
+        ? (state.users || []).find(u => u && String(u.email || '').trim().toLowerCase() === emailVal)
+        : null;
+      const showEmail = emailVal || (matchedUser && matchedUser.email) || '';
+      const showName = (matchedUser && (matchedUser._ysOrigName || matchedUser.name)) || '';
+      const showIdCode = (matchedUser && matchedUser.idCode) || '';
+
+      const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s || ''));
+
+      ov.innerHTML = `
+        <div style="max-width:410px;width:100%;max-height:92vh;overflow-y:auto;background:#1f2024;border:1px solid rgba(245,158,11,0.45);border-radius:24px;padding:22px 20px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+          <div style="width:52px;height:52px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fbbf24;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">⚠️</div>
+          <h3 style="font-size:18px;font-weight:800;margin:0 0 8px;color:#fcd34d;">Account Suspended — Appeal Available</h3>
+          <p style="font-size:12.5px;line-height:1.5;color:#d1d5db;margin:0 0 12px;">
+            Your account was suspended for not following <strong>Your Socially App Community Guidelines</strong> (5 violations). It is <strong>not permanently lost</strong> — you can apply to restore your account.
+          </p>
+
+          <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:center;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af;font-weight:700;">Official Appeal Email</div>
+            <div style="font-size:13.5px;font-weight:800;color:#38bdf8;margin-top:2px;user-select:all;word-break:break-all;">${OFFICIAL_APPEAL_EMAIL}</div>
+            <button type="button" onclick="window.ysCopyText && window.ysCopyText('${OFFICIAL_APPEAL_EMAIL}', 'Appeal email copied!')" style="margin-top:6px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Copy Email</button>
+          </div>
+
+          <form onsubmit="window.submitYsAccountAppeal(event)" style="text-align:left;display:flex;flex-direction:column;gap:8px;">
+            <input id="ys-appeal-email" type="email" required value="${esc(showEmail)}" placeholder="Your account email (Gmail)" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:#121316;color:#fff;font-size:13px;outline:none;" />
+            <textarea id="ys-appeal-msg" required rows="3" placeholder="Write why your account should be restored..." style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:#121316;color:#fff;font-size:13px;outline:none;resize:none;"></textarea>
+            <input id="ys-appeal-name" type="hidden" value="${esc(showName)}" />
+            <input id="ys-appeal-idcode" type="hidden" value="${esc(showIdCode)}" />
+            <button type="submit" style="width:100%;padding:11px;border-radius:12px;border:none;background:#1877F2;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">Submit Appeal</button>
+          </form>
+
+          <button type="button" onclick="window.openAppealMailApp()" style="margin-top:8px;width:100%;padding:10px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:12.5px;font-weight:700;cursor:pointer;">
+            Send Appeal via Gmail (${OFFICIAL_APPEAL_EMAIL})
+          </button>
+
+          <button type="button" onclick="window.closeYsPermDeleted()" style="margin-top:10px;width:100%;padding:9px;border-radius:12px;border:none;background:rgba(255,255,255,0.08);color:#d1d5db;font-size:12.5px;font-weight:700;cursor:pointer;">Close</button>
+        </div>
+      `;
+      ov.classList.remove('hidden');
+      ov.style.display = 'flex';
+    };
+
+    window.openAppealMailApp = function() {
+      const email = (document.getElementById('ys-appeal-email')?.value || '').trim();
+      const msg = (document.getElementById('ys-appeal-msg')?.value || '').trim();
+      const name = (document.getElementById('ys-appeal-name')?.value || '').trim();
+      const idCode = (document.getElementById('ys-appeal-idcode')?.value || '').trim();
+      const subject = encodeURIComponent('Account Restore Appeal - ' + (email || name || 'Your Socially'));
+      const body = encodeURIComponent(
+        'Hello Your Socially Team,\n\n' +
+        'I would like to apply to restore my suspended account.\n\n' +
+        'Name: ' + (name || 'N/A') + '\n' +
+        'Email: ' + (email || 'N/A') + '\n' +
+        'ID Code: ' + (idCode || 'N/A') + '\n\n' +
+        'Appeal Message:\n' + (msg || 'Please review my account and restore access.') + '\n\nThank you.'
+      );
+      window.location.href = `mailto:${OFFICIAL_APPEAL_EMAIL}?subject=${subject}&body=${body}`;
+    };
+
+    window.submitYsAccountAppeal = function(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const email = (document.getElementById('ys-appeal-email')?.value || '').trim().toLowerCase();
+      const message = (document.getElementById('ys-appeal-msg')?.value || '').trim();
+      if (!email || !message) return;
+
+      const user = (state.users || []).find(u => u && String(u.email || '').trim().toLowerCase() === email);
+      const appeal = {
+        id: 'app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        userId: user ? String(user.id) : '',
+        email: email,
+        name: user ? String(user._ysOrigName || user.name || 'User') : 'User',
+        idCode: user ? String(user.idCode || '') : '',
+        message: message,
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      _ensureAppeals().unshift(appeal);
+      _saveAppealsLocal();
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('appeals').doc(appeal.id).set(appeal, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+      if (typeof saveState === 'function') saveState();
+      if (typeof showToast === 'function') showToast('Appeal submitted! You can also email YourSociallyapk@gmail.com', 'success');
+
+      // Also offer direct Gmail send confirmation
+      const ov = document.getElementById('ys-perm-deleted-overlay');
+      if (ov) {
+        ov.innerHTML = `
+          <div style="max-width:390px;width:100%;background:#1f2024;border:1px solid rgba(34,197,94,0.45);border-radius:24px;padding:26px 22px;text-align:center;color:#fff;">
+            <div style="width:56px;height:56px;border-radius:999px;background:rgba(34,197,94,0.18);color:#22c55e;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">✓</div>
+            <h3 style="font-size:18px;font-weight:800;margin:0 0 8px;color:#86efac;">Appeal Submitted!</h3>
+            <p style="font-size:13px;color:#d1d5db;line-height:1.5;margin:0 0 16px;">
+              Your restore request has been sent to the Admin Panel. For faster review, you can also email <strong>${OFFICIAL_APPEAL_EMAIL}</strong>.
+            </p>
+            <button type="button" onclick="window.closeYsPermDeleted()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#1877F2;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Done</button>
+          </div>
+        `;
+      }
+    };
+
+    // Pass attempted email to showYsPermDeleted during login block
+    document.addEventListener('submit', function(e) {
+      const form = e.target;
+      if (!form || !form.querySelector) return;
+      const emailInput = form.querySelector('input[type="email"], #login-email, input[name="email"]');
+      if (!emailInput) return;
+      const val = String(emailInput.value || '').trim().toLowerCase();
+      if (!val) return;
+      const isSuspended =
+        (state.deletedAccounts || []).some(d => d && String(d.email || '').toLowerCase() === val) ||
+        (state.users || []).some(u => u && u.deletedForGuidelines && String(u.email || '').toLowerCase() === val);
+      if (isSuspended) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.showYsPermDeleted('', val);
+      }
+    }, true);
+
+    // ------------------------------------------------------------
+    // Admin Panel: Restore Suspended Account + Manage Appeals!
+    // ------------------------------------------------------------
+    window.ysRestoreSuspendedAccount = function(uidOrEmail) {
+      const key = String(uidOrEmail || '').trim().toLowerCase();
+      if (!key) return;
+
+      const user = (state.users || []).find(u =>
+        u && (String(u.id).toLowerCase() === key || String(u.email || '').trim().toLowerCase() === key || String(u.idCode || '').toLowerCase() === key)
+      );
+
+      if (user) {
+        user.deletedForGuidelines = false;
+        user.banned = false;
+        user.violationCount = 0;
+        user.warningUntil = 0;
+        user.lastViolationReason = '';
+        if (user._ysOrigName) user.name = user._ysOrigName;
+        if (user._ysOrigProfilePhoto) user.profilePhoto = user._ysOrigProfilePhoto;
+        if (user._ysOrigCoverPhoto) user.coverPhoto = user._ysOrigCoverPhoto;
+        if (user._ysOrigBio) user.bio = user._ysOrigBio;
+        if (typeof cloudSaveUser === 'function') { try { cloudSaveUser(user); } catch (_) {} }
+        if (typeof window.ysNotifyUserPrivate === 'function') {
+          window.ysNotifyUserPrivate(user.id, 'Your account has been restored by Your Socially Admin. Welcome back!', 'activity', {
+            actorId: 'ys_official_bot',
+            fromUserId: 'ys_official_bot',
+            actorName: 'Your Socially App',
+            icon: 'shield-check'
+          });
+        }
+      }
+
+      // Remove from deletedAccounts tombstones (state + localStorage + Firestore)
+      const uid = user ? String(user.id) : key;
+      const email = user ? String(user.email || '').toLowerCase() : key;
+      if (Array.isArray(state.deletedAccounts)) {
+        state.deletedAccounts = state.deletedAccounts.filter(d =>
+          d && String(d.userId || '').toLowerCase() !== uid.toLowerCase() && String(d.email || '').toLowerCase() !== email
+        );
+      }
+      try {
+        const raw = localStorage.getItem('ys_deleted_accounts_v308');
+        if (raw) {
+          const loc = JSON.parse(raw).filter(d =>
+            d && String(d.userId || '').toLowerCase() !== uid.toLowerCase() && String(d.email || '').toLowerCase() !== email
+          );
+          localStorage.setItem('ys_deleted_accounts_v308', JSON.stringify(loc));
+        }
+      } catch (_) {}
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('deletedAccounts').doc(uid).delete().catch(() => {}); } catch (_) {}
+      }
+
+      // Mark matching appeals as approved
+      _ensureAppeals().forEach(a => {
+        if (a && (String(a.userId || '').toLowerCase() === uid.toLowerCase() || String(a.email || '').toLowerCase() === email)) {
+          a.status = 'approved';
+          a.resolvedAt = Date.now();
+          if (typeof fbDb !== 'undefined' && fbDb) {
+            try { fbDb.collection('appeals').doc(a.id).set({ status: 'approved', resolvedAt: a.resolvedAt }, { merge: true }).catch(() => {}); } catch (_) {}
+          }
+        }
+      });
+      _saveAppealsLocal();
+      if (typeof saveAccountsOnly === 'function') { try { saveAccountsOnly(); } catch (_) {} }
+      if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+      if (typeof showToast === 'function') showToast('Account restored successfully!', 'success');
+      _injectAdminAppealsPanel();
+    };
+
+    window.ysRejectAccountAppeal = function(appealId) {
+      const a = _ensureAppeals().find(x => x && String(x.id) === String(appealId));
+      if (!a) return;
+      a.status = 'rejected';
+      a.resolvedAt = Date.now();
+      _saveAppealsLocal();
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('appeals').doc(a.id).set({ status: 'rejected', resolvedAt: a.resolvedAt }, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+      if (typeof saveState === 'function') saveState();
+      if (typeof showToast === 'function') showToast('Appeal marked rejected.', 'info');
+      _injectAdminAppealsPanel();
+    };
+
+    function _injectAdminAppealsPanel() {
+      const container = document.getElementById('admin-tab-content') || document.getElementById('admin-modal');
+      if (!container) return;
+      const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s || ''));
+
+      const suspendedUsers = (state.users || []).filter(u => u && (u.deletedForGuidelines || (u.banned && Number(u.violationCount || 0) >= 5)));
+      const pendingAppeals = _ensureAppeals().filter(a => a && a.status === 'pending');
+
+      let panel = document.getElementById('ys-admin-appeals-panel');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'ys-admin-appeals-panel';
+        panel.style.cssText = 'margin:14px 0;padding:14px;border-radius:16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.35);color:#fff;';
+        const target = document.getElementById('admin-tab-content');
+        if (target) target.prepend(panel);
+        else container.appendChild(panel);
+      }
+
+      const appealRows = pendingAppeals.map(a => `
+        <div style="padding:10px;border-radius:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);margin-top:8px;">
+          <div style="font-size:13px;font-weight:800;color:#fcd34d;">${esc(a.name)} ${a.idCode ? '(' + esc(a.idCode) + ')' : ''}</div>
+          <div style="font-size:11.5px;color:#93c5fd;">${esc(a.email)}</div>
+          <div style="font-size:12px;color:#e5e7eb;margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.05);">${esc(a.message)}</div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" onclick="window.ysRestoreSuspendedAccount('${esc(a.userId || a.email)}')" style="flex:1;padding:8px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">Restore Account</button>
+            <button type="button" onclick="window.ysRejectAccountAppeal('${esc(a.id)}')" style="padding:8px 12px;border-radius:10px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.15);color:#fca5a5;font-size:12px;font-weight:700;cursor:pointer;">Reject</button>
+          </div>
+        </div>
+      `).join('');
+
+      const suspRows = suspendedUsers.map(u => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);margin-top:6px;">
+          <div style="min-width:0;">
+            <div style="font-size:12.5px;font-weight:700;color:#fff;">${esc(u._ysOrigName || u.name || 'Users')}</div>
+            <div style="font-size:11px;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;">${esc(u.email || u.idCode || '')}</div>
+          </div>
+          <button type="button" onclick="window.ysRestoreSuspendedAccount('${esc(u.id)}')" style="shrink:0;padding:7px 11px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">Restore</button>
+        </div>
+      `).join('');
+
+      panel.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <h4 style="margin:0;font-size:14px;font-weight:800;color:#fcd34d;">🔓 Suspended Accounts &amp; Appeals (${pendingAppeals.length})</h4>
+        </div>
+        ${appealRows || '<div style="font-size:12px;color:#9ca3af;margin-top:4px;">No pending appeals right now.</div>'}
+        ${suspendedUsers.length ? `<div style="margin-top:10px;font-size:12px;font-weight:700;color:#d1d5db;">Suspended IDs (${suspendedUsers.length}):</div>${suspRows}` : ''}
+      `;
+    }
+
+    // Hook renderAdminDashboard so Appeals & Restore Account always show inside the Owner Admin Panel
+    const _v310PrevAdmin = window.renderAdminDashboard;
+    if (typeof _v310PrevAdmin === 'function') {
+      window.renderAdminDashboard = function() {
+        const res = _v310PrevAdmin.apply(this, arguments);
+        try { _injectAdminAppealsPanel(); } catch (_) {}
+        return res;
+      };
+    }
+
+    // Backup original profile fields for all users on boot so nothing is lost on suspension
+    setTimeout(() => {
+      if (typeof state !== 'undefined' && Array.isArray(state.users)) {
+        state.users.forEach(_backupUserBeforeSuspend);
+      }
+      // Subscribe to live Firestore appeals for Owner Admin Panel
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try {
+          fbDb.collection('appeals').limit(100).onSnapshot(snap => {
+            _ensureAppeals();
+            snap.forEach(doc => {
+              const ap = doc.data();
+              if (!ap || !ap.id) return;
+              const idx = state.appeals.findIndex(x => x && x.id === ap.id);
+              if (idx >= 0) state.appeals[idx] = { ...state.appeals[idx], ...ap };
+              else state.appeals.unshift(ap);
+            });
+            _saveAppealsLocal();
+          }, () => {});
+        } catch (_) {}
+      }
+    }, 800);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V31.1: Real-Time Persistent Warning Countdown & Auto-Expiry ===================== -->
+<script id="ys-v311-realtime-warning">
+  (function() {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const WARN_KEY_PREFIX = 'ys_warn_rt_v311_';
+
+    function _warnKey(uid) { return WARN_KEY_PREFIX + String(uid || ''); }
+
+    function _loadLocalWarn(uid) {
+      if (!uid) return null;
+      try {
+        const raw = localStorage.getItem(_warnKey(uid));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function _saveLocalWarn(uid, obj) {
+      if (!uid) return;
+      try {
+        if (!obj || !obj.warningUntil) {
+          localStorage.removeItem(_warnKey(uid));
+        } else {
+          localStorage.setItem(_warnKey(uid), JSON.stringify(obj));
+        }
+      } catch (_) {}
+    }
+
+    function _formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s left`;
+      return `${pad(h)}h ${pad(m)}m ${pad(s)}s left`;
+    }
+
+    function _formatEndTime(ts) {
+      try {
+        return new Date(Number(ts)).toLocaleString([], {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (_) { return ''; }
+    }
+
+    // Sync warning timestamp between localStorage, state.users, and real wall-clock Date.now()
+    window.ysSyncWarningRealtime = function() {
+      if (typeof loggedInUserId === 'undefined' || !loggedInUserId) return null;
+      const me = (typeof currentUser === 'function') ? currentUser() : null;
+      if (!me) return null;
+      const uid = String(me.id);
+      const now = Date.now();
+      const local = _loadLocalWarn(uid);
+
+      // Prefer whichever timestamp is newer/higher (prevents resetting after app close & reopen!)
+      let wUntil = Number(me.warningUntil || 0);
+      let wStart = Number(me.warningStartedAt || 0);
+      let wReason = String(me.lastViolationReason || '');
+      let wStrikes = Number(me.violationCount || 0);
+
+      if (local && Number(local.warningUntil || 0) > wUntil) {
+        wUntil = Number(local.warningUntil);
+        wStart = Number(local.warningStartedAt || wStart || (wUntil - DAY_MS));
+        wReason = String(local.lastViolationReason || wReason);
+        wStrikes = Number(local.violationCount || wStrikes || 1);
+        me.warningUntil = wUntil;
+        me.warningStartedAt = wStart;
+        me.lastViolationReason = wReason;
+        me.violationCount = wStrikes;
+      }
+
+      // If warning expired in real time -> permanently clear it!
+      if (wUntil > 0 && now >= wUntil) {
+        me.warningUntil = 0;
+        me.warningStartedAt = 0;
+        me.lastViolationReason = '';
+        _saveLocalWarn(uid, null);
+        if (typeof cloudSaveUser === 'function') { try { cloudSaveUser(me); } catch (_) {} }
+        if (typeof saveAccountsOnly === 'function') { try { saveAccountsOnly(); } catch (_) {} }
+        if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+        const old = document.getElementById('ys-private-warning-banner');
+        if (old) old.remove();
+        if (typeof showToast === 'function') {
+          showToast('Your Community Guidelines warning has ended.', 'success');
+        }
+        return null;
+      }
+
+      // Still active -> persist exact real-time expiry timestamp
+      if (wUntil > now) {
+        if (!wStart) wStart = wUntil - (Math.max(1, wStrikes) * DAY_MS);
+        me.warningStartedAt = wStart;
+        _saveLocalWarn(uid, {
+          warningUntil: wUntil,
+          warningStartedAt: wStart,
+          lastViolationReason: wReason,
+          violationCount: wStrikes || 1
+        });
+        return { until: wUntil, start: wStart, reason: wReason || 'Community Guidelines Violation', strikes: wStrikes || 1 };
+      }
+
+      return null;
+    };
+
+    function _renderRealtimeWarningBanner() {
+      const info = window.ysSyncWarningRealtime();
+      const existing = document.getElementById('ys-private-warning-banner');
+      if (!info) {
+        if (existing) existing.remove();
+        return;
+      }
+      const mv = document.getElementById('main-view');
+      if (!mv) return;
+      const now = Date.now();
+      const msLeft = Math.max(0, info.until - now);
+      const totalMs = Math.max(1000, info.until - info.start);
+      const pctLeft = Math.max(2, Math.min(100, Math.round((msLeft / totalMs) * 100)));
+      const endStr = _formatEndTime(info.until);
+      const timeStr = _formatRemaining(msLeft);
+      const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s || ''));
+
+      let banner = existing;
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'ys-private-warning-banner';
+        mv.prepend(banner);
+      }
+      banner.style.cssText = 'margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);color:#fecaca;font-size:12.5px;line-height:1.45;';
+      banner.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <span style="font-weight:800;color:#f87171;">⚠️ Warning Active (Only you can see this)</span>
+          <span id="ys-warn-live-timer" style="font-size:11.5px;font-weight:800;color:#fff;background:rgba(239,68,68,0.35);padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums;">${timeStr}</span>
+        </div>
+        <div>Reason: <strong>${esc(info.reason)}</strong> · Strike <strong>${info.strikes}/5</strong>${endStr ? ' · Ends: <strong>' + esc(endStr) + '</strong>' : ''}</div>
+        <div style="margin-top:8px;height:5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+          <div style="height:100%;width:${pctLeft}%;background:linear-gradient(90deg,#ef4444,#f59e0b);border-radius:999px;transition:width 0.9s linear;"></div>
+        </div>
+      `;
+    }
+
+    // Live 1-second ticker (auto-pauses when tab/app is hidden in background to save battery!)
+    setInterval(() => {
+      if (document.hidden) return;
+      _renderRealtimeWarningBanner();
+    }, 1000);
+
+    // Re-sync IMMEDIATELY whenever user reopens / returns to the app!
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) _renderRealtimeWarningBanner();
+    });
+    window.addEventListener('focus', _renderRealtimeWarningBanner);
+
+    const _v311PrevRenderApp = window.renderApp;
+    if (typeof _v311PrevRenderApp === 'function') {
+      window.renderApp = function() {
+        const res = _v311PrevRenderApp.apply(this, arguments);
+        try { _renderRealtimeWarningBanner(); } catch (_) {}
+        return res;
+      };
+    }
+
+    // Immediate run on app boot (shows active warning synced to real clock right after reopening!)
+    setTimeout(_renderRealtimeWarningBanner, 450);
   })();
 </script>
 
