@@ -4727,7 +4727,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v30.7';
+    const APP_BUILD_VERSION = 'v30.8';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v30-7';
+        const ACTIVE_CACHE = 'your-socially-v30-8';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -17284,19 +17284,14 @@ setTimeout(updateInstallButtonsVisibility, 300);
     function updateFriendsNavBadge() {
       const incCount = window.ysGetIncomingRequests().length;
       const frCount = window.ysGetFriendsList().length;
-      // Update bottom nav & desktop nav Friends tab badges
-      document.querySelectorAll('[data-mtab="friends"], [data-tab="friends"]').forEach(btn => {
-        btn.style.position = 'relative';
-        let b = btn.querySelector('.ys-nav-fr-badge');
-        if (incCount > 0) {
-          if (!b) {
-            b = document.createElement('span');
-            b.className = 'ys-nav-fr-badge';
-            btn.appendChild(b);
-          }
-          b.textContent = incCount > 99 ? '99+' : String(incCount);
-        } else if (b) {
-          b.remove();
+      // Update ONLY the existing single badge (#badge-friends / #mbadge-friends) and remove any duplicate .ys-nav-fr-badge!
+      document.querySelectorAll('.ys-nav-fr-badge').forEach(el => el.remove());
+      const badgeLabel = incCount > 99 ? '99+' : String(incCount);
+      ['badge-friends', 'mbadge-friends'].forEach(bid => {
+        const el = document.getElementById(bid);
+        if (el) {
+          el.textContent = badgeLabel;
+          el.classList.toggle('hidden', incCount === 0);
         }
       });
       // Update Menu Friends card subtitle if visible
@@ -19597,8 +19592,9 @@ setTimeout(updateInstallButtonsVisibility, 300);
         body.innerHTML = `
           <div class="rounded-2xl p-4 border border-amber-400/30 bg-amber-500/10 text-center space-y-2">
             <div class="text-2xl">👑</div>
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">100% FREE · NO PAYMENT</div>
             <div class="text-base font-extrabold text-amber-300">${isLifetime ? 'Lifetime Pro Active' : 'Pro Subscription Active'}</div>
-            <p class="text-xs text-gray-300 leading-relaxed">Your account already has active Pro Subscription perks. Thank you for being a valued Your Socially Pro member!</p>
+            <p class="text-xs text-gray-300 leading-relaxed">Your Socially Pro is <strong>completely FREE</strong>! Thank you for being a valued Your Socially Pro member.</p>
           </div>
           <div class="rounded-2xl p-4 bg-white/5 border border-white/10 space-y-2 text-center">
             <p class="text-xs text-gray-300">Need help with your Pro Subscription? Contact us by email:</p>
@@ -19612,9 +19608,10 @@ setTimeout(updateInstallButtonsVisibility, 300);
         body.innerHTML = `
           <div class="rounded-2xl p-4 border border-sky-400/25 bg-sky-500/10 space-y-2 text-center">
             <div class="text-3xl">👑</div>
-            <h4 class="text-base font-extrabold text-white">Get Your Socially Pro</h4>
+            <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black uppercase tracking-wider">100% FREE · NO CHARGE</div>
+            <h4 class="text-base font-extrabold text-white">Get Your Socially Pro — FREE!</h4>
             <p class="text-xs text-gray-200 leading-relaxed">
-              To activate a <strong>Pro Subscription</strong> on your account, please email us with your account details. Our team will review your request and reply by email.
+              Your Socially <strong>Pro Subscription is completely FREE</strong> — no payment needed! Email us with your account details and our team will activate it for you at zero cost.
             </p>
           </div>
 
@@ -19656,6 +19653,553 @@ setTimeout(updateInstallButtonsVisibility, 300);
     };
 
     window.renderProModal = window.openProSubscriptionModal;
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.8: Single Friend Badge + FREE Pro + Auto Country + Community Guidelines Report & Bot Moderation ===================== -->
+<style id="ys-v308-styles">
+  .ys-nav-fr-badge { display: none !important; }
+  #ys-fb-report-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99995;
+    background: rgba(15, 16, 18, 0.96);
+    color: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  #ys-fb-report-modal.hidden { display: none !important; }
+  .ys-rep-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #f3f4f6;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .ys-rep-row:active, .ys-rep-row:hover {
+    background: rgba(255,255,255,0.07);
+  }
+  .ys-deleted-bubble {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+    padding: 10px 14px !important;
+    text-align: center !important;
+  }
+</style>
+
+<!-- Facebook-Style Report Modal -->
+<div id="ys-fb-report-modal" class="hidden" role="dialog" aria-modal="true">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.1);background:#18191a;position:sticky;top:0;z-index:2;">
+    <div style="width:32px;"></div>
+    <h3 id="ys-fb-rep-heading" style="font-size:17px;font-weight:800;margin:0;color:#fff;">Report</h3>
+    <button type="button" onclick="window.closeYsFbReport()" style="width:32px;height:32px;border-radius:999px;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">✕</button>
+  </div>
+  <div id="ys-fb-rep-body" style="max-width:520px;width:100%;margin:0 auto;padding:16px 0 32px;"></div>
+</div>
+
+<!-- Permanently Deleted Account Screen -->
+<div id="ys-perm-deleted-overlay" class="hidden" style="position:fixed;inset:0;z-index:999999;background:rgba(10,12,16,0.97);display:none;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:390px;width:100%;background:#1f2024;border:1px solid rgba(239,68,68,0.45);border-radius:24px;padding:26px 22px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+    <div style="width:56px;height:56px;border-radius:999px;background:rgba(239,68,68,0.18);color:#f87171;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">⚠️</div>
+    <h3 style="font-size:18px;font-weight:800;margin:0 0 10px;color:#fca5a5;">Account Permanently Deleted</h3>
+    <p id="ys-perm-deleted-msg" style="font-size:13.5px;line-height:1.55;color:#d1d5db;margin:0 0 18px;">
+      Your account has been permanently deleted because it did not follow <strong>Your Socially App Community Guidelines</strong>.
+    </p>
+    <button type="button" onclick="window.closeYsPermDeleted()" style="width:100%;padding:12px;border-radius:14px;border:none;background:#1877F2;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">OK</button>
+  </div>
+</div>
+
+<script id="ys-v308-master-engine">
+  (function() {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const REPORT_REASONS = [
+      { label: 'Problem involving someone under 18', severe: true },
+      { label: 'Bullying, harassment or abuse', severe: true },
+      { label: 'Suicide or self-harm', severe: true },
+      { label: 'Violent, hateful or disturbing content', severe: true },
+      { label: 'Selling or promoting restricted items', severe: true },
+      { label: 'Adult content (18+)', severe: true },
+      { label: 'Scam, fraud or false information', severe: true },
+      { label: 'Intellectual property', severe: false },
+      { label: "I don't want to see this", severe: false }
+    ];
+    const BAD_KEYWORDS = [
+      '18+', 'nude', 'nudity', 'porn', 'xxx', 'sex video', 'nsfw', 'kill yourself',
+      'hate speech', 'scam link', 'adult content', 'explicit', 'harass'
+    ];
+
+    let _pendingPostReportId = null;
+
+    // ------------------------------------------------------------
+    // 1. Auto-detect Country / Location on Account Creation
+    // ------------------------------------------------------------
+    function _countryFromTimezone() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const map = {
+          'Asia/Dhaka': 'Bangladesh', 'Asia/Kolkata': 'India', 'Asia/Calcutta': 'India',
+          'Asia/Karachi': 'Pakistan', 'Asia/Kathmandu': 'Nepal', 'Asia/Colombo': 'Sri Lanka',
+          'Asia/Dubai': 'UAE', 'Asia/Riyadh': 'Saudi Arabia', 'Asia/Doha': 'Qatar',
+          'Asia/Kuwait': 'Kuwait', 'Asia/Muscat': 'Oman', 'Asia/Singapore': 'Singapore',
+          'Asia/Kuala_Lumpur': 'Malaysia', 'Asia/Bangkok': 'Thailand', 'Asia/Jakarta': 'Indonesia',
+          'Asia/Manila': 'Philippines', 'Asia/Tokyo': 'Japan', 'Asia/Seoul': 'South Korea',
+          'Europe/London': 'United Kingdom', 'Europe/Paris': 'France', 'Europe/Berlin': 'Germany',
+          'Europe/Rome': 'Italy', 'Europe/Madrid': 'Spain', 'Europe/Istanbul': 'Turkey',
+          'America/New_York': 'United States', 'America/Chicago': 'United States',
+          'America/Denver': 'United States', 'America/Los_Angeles': 'United States',
+          'America/Toronto': 'Canada', 'Australia/Sydney': 'Australia'
+        };
+        if (map[tz]) return map[tz];
+        if (tz.includes('/')) {
+          return tz.split('/').pop().replace(/_/g, ' ');
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    async function _detectCountryAsync() {
+      const tzCountry = _countryFromTimezone();
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3000);
+        const res = await fetch('https://get.geojs.io/v1/ip/country.json', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && data.name) return String(data.name).trim();
+        }
+      } catch (_) {}
+      return tzCountry || 'Bangladesh';
+    }
+
+    window.ysAutoSetUserLocation = function(userObj) {
+      if (!userObj) return;
+      const immediate = _countryFromTimezone();
+      if (immediate && !userObj.location) {
+        userObj.location = immediate;
+        userObj.country = immediate;
+      }
+      _detectCountryAsync().then(country => {
+        if (!country) return;
+        const target = (state.users || []).find(u => u && String(u.id) === String(userObj.id)) || userObj;
+        target.country = country;
+        if (!target.location || target.location === immediate || target.location === 'Unknown') {
+          target.location = country;
+        }
+        if (typeof cloudSaveUser === 'function') { try { cloudSaveUser(target); } catch (_) {} }
+        if (typeof saveAccountsOnly === 'function') { try { saveAccountsOnly(); } catch (_) {} }
+        if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+      }).catch(() => {});
+    };
+
+    // Detect & set country whenever a new user logs in without a location set
+    const _v308KnownUserIds = new Set();
+    function _checkNewUsersLocation() {
+      if (typeof state === 'undefined' || !Array.isArray(state.users)) return;
+      state.users.forEach(u => {
+        if (!u || !u.id || String(u.id) === 'ys_official_bot') return;
+        if (!_v308KnownUserIds.has(String(u.id))) {
+          _v308KnownUserIds.add(String(u.id));
+          if (!u.location && !u.country) {
+            if (typeof loggedInUserId !== 'undefined' && String(u.id) === String(loggedInUserId)) {
+              window.ysAutoSetUserLocation(u);
+            }
+          }
+        }
+      });
+    }
+    setInterval(_checkNewUsersLocation, 2500);
+    setTimeout(_checkNewUsersLocation, 600);
+
+    // ------------------------------------------------------------
+    // 2. Deleted Accounts Tombstone & Login Guard
+    // ------------------------------------------------------------
+    function _ensureDeletedList() {
+      if (!Array.isArray(state.deletedAccounts)) state.deletedAccounts = [];
+      return state.deletedAccounts;
+    }
+
+    function _loadDeletedLocal() {
+      try {
+        const raw = localStorage.getItem('ys_deleted_accounts_v308');
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) { return []; }
+    }
+
+    function _saveDeletedLocal(list) {
+      try { localStorage.setItem('ys_deleted_accounts_v308', JSON.stringify(list.slice(0, 500))); } catch (_) {}
+    }
+
+    function _isEmailDeletedForGuidelines(email) {
+      if (!email) return false;
+      const norm = String(email).trim().toLowerCase();
+      const inState = _ensureDeletedList().some(d => d && String(d.email || '').toLowerCase() === norm);
+      const inLocal = _loadDeletedLocal().some(d => d && String(d.email || '').toLowerCase() === norm);
+      const inUsers = (state.users || []).some(u => u && u.deletedForGuidelines && String(u.email || '').toLowerCase() === norm);
+      return inState || inLocal || inUsers;
+    }
+
+    window.showYsPermDeleted = function(customMsg) {
+      const ov = document.getElementById('ys-perm-deleted-overlay');
+      const msg = document.getElementById('ys-perm-deleted-msg');
+      if (msg && customMsg) msg.innerHTML = customMsg;
+      if (ov) {
+        ov.classList.remove('hidden');
+        ov.style.display = 'flex';
+      }
+    };
+
+    window.closeYsPermDeleted = function() {
+      const ov = document.getElementById('ys-perm-deleted-overlay');
+      if (ov) {
+        ov.classList.add('hidden');
+        ov.style.display = 'none';
+      }
+    };
+
+    // Intercept login forms if email was permanently deleted for Community Guidelines
+    document.addEventListener('submit', function(e) {
+      const form = e.target;
+      if (!form || !form.querySelector) return;
+      const emailInput = form.querySelector('input[type="email"], #login-email, input[name="email"]');
+      if (!emailInput) return;
+      const val = String(emailInput.value || '').trim().toLowerCase();
+      if (val && _isEmailDeletedForGuidelines(val)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.showYsPermDeleted(
+          'Your account has been <strong>permanently deleted</strong> for not following <strong>Your Socially App Community Guidelines</strong>.'
+        );
+      }
+    }, true);
+
+    // ------------------------------------------------------------
+    // 3. Facebook-Style Report Modal + Automated Bot Moderation
+    // ------------------------------------------------------------
+    window.closeYsFbReport = function() {
+      const m = document.getElementById('ys-fb-report-modal');
+      if (m) m.classList.add('hidden');
+      _pendingPostReportId = null;
+    };
+
+    window.reportPost = function(postId) {
+      const p = (state.posts || []).find(x => x && String(x.id) === String(postId));
+      if (!p) return;
+      if (String(p.userId) === 'ys_official_bot') {
+        if (typeof showToast === 'function') showToast('Official app account cannot be reported.', 'info');
+        return;
+      }
+      _pendingPostReportId = String(p.id);
+      const isPhoto = Boolean(p.image);
+      const heading = document.getElementById('ys-fb-rep-heading');
+      const body = document.getElementById('ys-fb-rep-body');
+      const modal = document.getElementById('ys-fb-report-modal');
+      if (!heading || !body || !modal) return;
+
+      heading.textContent = isPhoto ? 'Report to Photo' : 'Report to Text';
+      body.innerHTML = `
+        <div style="padding:0 16px 14px;">
+          <h4 style="font-size:18px;font-weight:800;margin:0 0 6px;color:#fff;">
+            ${isPhoto ? 'Why are you reporting this photo?' : 'Why are you reporting this post?'}
+          </h4>
+          <p style="font-size:13px;color:#9ca3af;margin:0;line-height:1.45;">
+            Your report goes to <strong>Your Socially App Bot</strong> for immediate Community Guidelines review.
+          </p>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.08);">
+          ${REPORT_REASONS.map((r, i) => `
+            <button type="button" class="ys-rep-row" onclick="window.submitYsFbReport(${i})">
+              <span>${r.label}</span>
+              <span style="color:#9ca3af;font-size:18px;font-weight:700;">›</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    };
+
+    function _shouldAutoRemovePost(post, reasonObj) {
+      if (reasonObj && reasonObj.severe) return true;
+      const txt = String((post && post.text) || '').toLowerCase();
+      return BAD_KEYWORDS.some(k => txt.includes(k));
+    }
+
+    function _permanentlyDeleteUserForGuidelines(author, reasonLabel) {
+      if (!author || !author.id) return;
+      const uid = String(author.id);
+      const origEmail = String(author.email || '').trim().toLowerCase();
+
+      // 1. Save deletion tombstone (so login shows permanent deletion notice!)
+      const rec = {
+        userId: uid,
+        email: origEmail,
+        reason: reasonLabel || 'Community Guidelines Violation (5 strikes)',
+        deletedAt: Date.now()
+      };
+      const list = _ensureDeletedList();
+      if (!list.some(d => d && String(d.userId) === uid)) list.push(rec);
+      const loc = _loadDeletedLocal();
+      if (!loc.some(d => d && String(d.userId) === uid)) { loc.push(rec); _saveDeletedLocal(loc); }
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('deletedAccounts').doc(uid).set(rec, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+
+      // 2. Delete ALL posts (text & photos) by this user
+      const toDeletePosts = (state.posts || []).filter(p => p && String(p.userId) === uid);
+      state.posts = (state.posts || []).filter(p => !p || String(p.userId) !== uid);
+      if (Array.isArray(window._ysFeedOrder)) {
+        const delSet = new Set(toDeletePosts.map(p => String(p.id)));
+        window._ysFeedOrder = window._ysFeedOrder.filter(id => !delSet.has(String(id)));
+      }
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        toDeletePosts.forEach(p => {
+          try { fbDb.collection('posts').doc(String(p.id)).delete().catch(() => {}); } catch (_) {}
+        });
+      }
+
+      // 3. Anonymize user profile into "Users" with NO photo (so existing chats show Users + white Community guideline cards)
+      author.deletedForGuidelines = true;
+      author.banned = true;
+      author.name = 'Users';
+      author.profilePhoto = '';
+      author.photo = '';
+      author.coverPhoto = '';
+      author.bio = '';
+      author.warningUntil = Date.now() + 5 * DAY_MS;
+      author.violationCount = 5;
+      author.lastViolationReason = reasonLabel || 'Community Guidelines Violation';
+
+      // Rewrite all messages with this deleted user into white "Community guideline" notices
+      if (state.messages && typeof state.messages === 'object') {
+        Object.keys(state.messages).forEach(otherId => {
+          const arr = state.messages[otherId];
+          if (!Array.isArray(arr)) return;
+          state.messages[otherId] = arr.map(m => {
+            if (!m) return m;
+            if (String(otherId) === uid || String(m.from) === uid) {
+              return { ...m, text: 'Community guideline', media: '', isGuidelineDeleted: true };
+            }
+            return m;
+          });
+        });
+      }
+
+      if (typeof cloudSaveUser === 'function') { try { cloudSaveUser(author); } catch (_) {} }
+      if (typeof saveAccountsOnly === 'function') { try { saveAccountsOnly(); } catch (_) {} }
+      if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+
+      // 4. If deleted user is currently logged in, sign them out immediately & show notice
+      if (typeof loggedInUserId !== 'undefined' && String(loggedInUserId) === uid) {
+        try { if (typeof logoutUser === 'function') logoutUser(); } catch (_) {}
+        window.showYsPermDeleted(
+          'Your account has been <strong>permanently deleted</strong> for not following <strong>Your Socially App Community Guidelines</strong> (5 violations / 5 Days).'
+        );
+      }
+    }
+
+    window.submitYsFbReport = function(reasonIndex) {
+      const post = (state.posts || []).find(x => x && String(x.id) === String(_pendingPostReportId));
+      const reasonObj = REPORT_REASONS[reasonIndex] || REPORT_REASONS[0];
+      if (!post) { window.closeYsFbReport(); return; }
+
+      const isPhoto = Boolean(post.image);
+      const reportType = isPhoto ? 'Report to Photo' : 'Report to Text';
+      const reporter = (typeof currentUser === 'function') ? currentUser() : null;
+      const author = (state.users || []).find(u => u && String(u.id) === String(post.userId));
+      const now = Date.now();
+
+      // Save report for ys_official_bot / Admin Inbox
+      if (!Array.isArray(state.reports)) state.reports = [];
+      const repObj = {
+        id: 'rep_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        postId: String(post.id),
+        targetUserId: String(post.userId || ''),
+        reporterId: reporter ? String(reporter.id) : '',
+        category: reportType,
+        reason: reasonObj.label,
+        assignedTo: 'ys_official_bot',
+        resolved: false,
+        createdAt: now
+      };
+      state.reports.unshift(repObj);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('reports').doc(repObj.id).set(repObj, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+
+      // Show "Done Your Report" confirmation screen right away
+      const body = document.getElementById('ys-fb-rep-body');
+      const heading = document.getElementById('ys-fb-rep-heading');
+      if (heading) heading.textContent = reportType;
+      if (body) {
+        body.innerHTML = `
+          <div style="padding:36px 22px;text-align:center;">
+            <div style="width:64px;height:64px;border-radius:999px;background:rgba(34,197,94,0.18);color:#22c55e;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">✓</div>
+            <h4 style="font-size:20px;font-weight:800;margin:0 0 8px;color:#fff;">Done Your Report</h4>
+            <p style="font-size:13.5px;color:#d1d5db;line-height:1.5;margin:0 0 22px;">
+              Your report (<strong>${reasonObj.label}</strong>) has been sent to <strong>Your Socially App Bot</strong> for review.
+            </p>
+            <button type="button" onclick="window.closeYsFbReport()" style="width:100%;padding:12px;border-radius:14px;border:none;background:#1877F2;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Done</button>
+          </div>
+        `;
+      }
+      if (typeof showToast === 'function') showToast('Done Your Report', 'success');
+
+      // Automated Your Socially App Bot moderation!
+      if (_shouldAutoRemovePost(post, reasonObj)) {
+        repObj.resolved = true;
+        repObj.action = 'removed_by_bot';
+
+        // Remove the violating post from app + Firestore
+        state.posts = (state.posts || []).filter(p => !p || String(p.id) !== String(post.id));
+        if (Array.isArray(window._ysFeedOrder)) {
+          window._ysFeedOrder = window._ysFeedOrder.filter(id => String(id) !== String(post.id));
+        }
+        if (typeof fbDb !== 'undefined' && fbDb) {
+          try { fbDb.collection('posts').doc(String(post.id)).delete().catch(() => {}); } catch (_) {}
+          try { fbDb.collection('reports').doc(repObj.id).set({ resolved: true, action: 'removed_by_bot' }, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+
+        // Notify the REPORTER that the reported post was removed
+        if (reporter && typeof window.ysNotifyUserPrivate === 'function') {
+          window.ysNotifyUserPrivate(reporter.id, 'Your reported post has been removed by Your Socially App.', 'activity', {
+            actorId: 'ys_official_bot',
+            fromUserId: 'ys_official_bot',
+            actorName: 'Your Socially App',
+            icon: 'shield-check'
+          });
+        }
+
+        // Apply 24h warning strike to AUTHOR
+        if (author && String(author.id) !== 'ys_official_bot') {
+          const strikes = Math.min(5, Number(author.violationCount || 0) + 1);
+          author.violationCount = strikes;
+          author.lastViolationReason = reasonObj.label;
+          author.warningUntil = now + (strikes * DAY_MS);
+
+          if (typeof window.ysNotifyUserPrivate === 'function') {
+            const durText = strikes >= 5 ? '5 Days — Account permanently deleted' : (strikes === 1 ? '24h warning' : (strikes * 24) + 'h warning');
+            window.ysNotifyUserPrivate(
+              author.id,
+              `Your post was removed for violating Community Guidelines (${reasonObj.label}). ${durText} (${strikes}/5).`,
+              'report',
+              {
+                actorId: 'ys_official_bot',
+                fromUserId: 'ys_official_bot',
+                actorName: 'Your Socially App',
+                icon: 'alert-triangle'
+              }
+            );
+          }
+
+          if (strikes >= 5) {
+            _permanentlyDeleteUserForGuidelines(author, reasonObj.label);
+          } else {
+            if (typeof cloudSaveUser === 'function') { try { cloudSaveUser(author); } catch (_) {} }
+          }
+        }
+      }
+
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+    };
+
+    // ------------------------------------------------------------
+    // 4. Private 24h Warning Countdown Banner (ONLY visible to offending author!)
+    // ------------------------------------------------------------
+    function _renderPrivateWarningBanner() {
+      const existing = document.getElementById('ys-private-warning-banner');
+      if (typeof loggedInUserId === 'undefined' || !loggedInUserId) {
+        if (existing) existing.remove();
+        return;
+      }
+      const me = (typeof currentUser === 'function') ? currentUser() : null;
+      if (!me || !me.warningUntil || Date.now() >= Number(me.warningUntil)) {
+        if (existing) existing.remove();
+        return;
+      }
+      const mv = document.getElementById('main-view');
+      if (!mv) return;
+      const msLeft = Math.max(0, Number(me.warningUntil) - Date.now());
+      const days = Math.floor(msLeft / DAY_MS);
+      const hrs = Math.floor((msLeft % DAY_MS) / (60 * 60 * 1000));
+      const mins = Math.floor((msLeft % (60 * 60 * 1000)) / 60000);
+      const strikes = Number(me.violationCount || 1);
+      const timeStr = days > 0 ? `${days}d ${hrs}h ${mins}m left` : `${hrs}h ${mins}m left`;
+
+      let banner = existing;
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'ys-private-warning-banner';
+        mv.prepend(banner);
+      }
+      banner.style.cssText = 'margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);color:#fecaca;font-size:12.5px;line-height:1.45;';
+      banner.innerHTML = `
+        <div style="font-weight:800;color:#f87171;margin-bottom:3px;">⚠️ Community Guidelines Warning (Only you can see this)</div>
+        <div>Post removed (${me.lastViolationReason || 'Violation'}) · Strike <strong>${strikes}/5</strong> · <strong>${timeStr}</strong></div>
+        <div style="font-size:11px;color:#fca5a5;margin-top:2px;">5 violating posts = 5 Days warning &amp; permanent account deletion.</div>
+      `;
+    }
+
+    // ------------------------------------------------------------
+    // 5. Mask Deleted Users in Messenger ("Users", no photo, white "Community guideline" bubbles)
+    // ------------------------------------------------------------
+    function _maskDeletedUsersInChats() {
+      if (typeof state === 'undefined' || !Array.isArray(state.users)) return;
+      const deletedIds = new Set(
+        state.users.filter(u => u && u.deletedForGuidelines).map(u => String(u.id))
+      );
+      if (deletedIds.size === 0) return;
+
+      const modal = document.getElementById('messages-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      // Replace chat bubbles inside deleted conversation with white "Community guideline" card
+      const activeChatId = (typeof activeChatUserId !== 'undefined') ? String(activeChatUserId || '') : '';
+      if (activeChatId && deletedIds.has(activeChatId)) {
+        const hdrName = modal.querySelector('h3, h4, .chat-header-name');
+        if (hdrName) hdrName.textContent = 'Users';
+        modal.querySelectorAll('.msg-bubble, [data-msg-bubble]').forEach(b => {
+          b.classList.add('ys-deleted-bubble');
+          b.textContent = 'Community guideline';
+        });
+      }
+    }
+
+    // Hook renderApp cleanly
+    const _v308PrevRenderApp = window.renderApp;
+    if (typeof _v308PrevRenderApp === 'function') {
+      window.renderApp = function() {
+        const res = _v308PrevRenderApp.apply(this, arguments);
+        try {
+          document.querySelectorAll('.ys-nav-fr-badge').forEach(el => el.remove());
+          _renderPrivateWarningBanner();
+          _maskDeletedUsersInChats();
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    setInterval(() => {
+      document.querySelectorAll('.ys-nav-fr-badge').forEach(el => el.remove());
+      _renderPrivateWarningBanner();
+      _maskDeletedUsersInChats();
+    }, 30000);
+
+    // Clear duplicate friend badge immediately on load
+    document.querySelectorAll('.ys-nav-fr-badge').forEach(el => el.remove());
   })();
 </script>
 
