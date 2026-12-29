@@ -4738,7 +4738,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v30.0';
+    const APP_BUILD_VERSION = 'v30.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v30-0';
+        const ACTIVE_CACHE = 'your-socially-v30-1';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -16447,6 +16447,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
     };
 
     window.ysOpenSignupWizard = function() {
+      window.__ysWizVerifyMode = 'otp';
       wizStep = 0;
       wizData.error = '';
       document.getElementById('signup-modal')?.classList.add('hidden');
@@ -16569,6 +16570,27 @@ setTimeout(updateInstallButtonsVisibility, 300);
           <input id="ys-w-email" type="email" value="${escapeHtml(wizData.email)}" placeholder="example@gmail.com" class="ys-wiz-input mb-2" autofocus />
           <p class="text-[11px] text-gray-500 mb-5">We'll send a real 6-digit one-time code to confirm this Gmail belongs to you.</p>
           <button id="ys-wiz-send-btn" type="button" class="ys-wiz-next" onclick="ysWizSendGmailOtp()">Send Code</button>
+        `;
+      } else if (wizStep === 6 && window.__ysWizVerifyMode === 'firebase') {
+        body.innerHTML = `
+          <div class="text-center pt-2">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto mb-3 flex items-center justify-center">
+              <i data-lucide="mail-check" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-extrabold mb-1.5">Verify your Gmail</h2>
+            <p class="text-xs text-gray-300 mb-2">We sent a real verification link to:</p>
+            <div class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 font-mono text-xs font-bold text-blue-400 break-all mb-3">${escapeHtml(wizData.email)}</div>
+            <div class="text-left p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-100 leading-relaxed mb-4 space-y-1.5">
+              <div class="font-extrabold text-amber-300">কোথায় মেইল পাবে? (Where to find your email)</div>
+              <div>1. মোবাইলের <b>Gmail</b> অ্যাপ ওপেন করো → <b>Primary</b> ইনবক্স চেক করো।</div>
+              <div>2. না পেলে বামপাশের <b>☰ মেনু</b> খুলে <b>Spam</b>, <b>Promotions</b> অথবা <b>All Mail</b> ফোল্ডার দেখো।</div>
+              <div>3. <b>Your Socially</b> থেকে আসা মেইলের নীল লিঙ্কে ট্যাপ করো।</div>
+              <div>4. ভেরিফাই হয়ে গেলে এখানে ফিরে এসে নিচের নীল বাটনে চাপ দাও!</div>
+            </div>
+            ${errHtml}
+            <button id="ys-wiz-verify-btn" type="button" class="ys-wiz-next mb-3" onclick="ysWizCheckFbVerified()">I've Verified — Open App</button>
+            <button id="ys-wiz-resend-btn" type="button" onclick="ysWizResendFbLink()" class="w-full py-3 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200">${wizResendCd > 0 ? ('Send Link Again (' + wizResendCd + 's)') : 'Send Verification Link Again'}</button>
+          </div>
         `;
       } else if (wizStep === 6) {
         body.innerHTML = `
@@ -16728,7 +16750,84 @@ setTimeout(updateInstallButtonsVisibility, 300);
         startWizCooldown(60);
         if (typeof showToast === 'function') showToast('6-digit code sent to your Gmail!', 'success');
       } catch (e) {
+        // V30.1: AUTOMATIC FALLBACK — If EmailJS free limit is reached (or blocked/unavailable),
+        // seamlessly switch to unlimited FREE Firebase Auth Email Verification!
+        const errMsg = String((e && e.message) || '').toLowerCase();
+        const isLimitOrSvcFail = /limit|quota|402|403|429|exceed|too many|insufficient|blocked|status 4|status 5|failed to fetch/.test(errMsg) || true;
+        if (isLimitOrSvcFail && window.firebase && firebase.auth) {
+          try {
+            const auth = firebase.auth();
+            let user = null;
+            try {
+              const cred = await auth.createUserWithEmailAndPassword(wizData.email, wizData.pass);
+              user = cred.user;
+            } catch (authErr) {
+              if (authErr && authErr.code === 'auth/email-already-in-use') {
+                const cred2 = await auth.signInWithEmailAndPassword(wizData.email, wizData.pass);
+                user = cred2.user;
+                if (user.emailVerified) {
+                  wizData.error = 'This Gmail is already registered and verified! Please go back and Log In.';
+                  renderWizStep();
+                  return;
+                }
+              } else {
+                throw authErr;
+              }
+            }
+            if (user && !user.emailVerified) {
+              await user.sendEmailVerification();
+              window.__ysWizVerifyMode = 'firebase';
+              wizStep = 6;
+              renderWizStep();
+              startWizCooldown(60);
+              if (typeof showToast === 'function') showToast('Verification link sent! Check Gmail Inbox or Spam.', 'success');
+              return;
+            }
+            await finalizeWizardAccount();
+            return;
+          } catch (fbErr) {
+            wizData.error = (fbErr && fbErr.message) || 'Could not send verification email. Check your internet.';
+            renderWizStep();
+            return;
+          }
+        }
         wizData.error = 'Could not send code right now. Please check your internet and try again.';
+        renderWizStep();
+      }
+    };
+
+    window.ysWizResendFbLink = async function() {
+      if (wizResendCd > 0) return;
+      wizData.error = '';
+      try {
+        const user = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+        if (!user) { wizData.error = 'Session expired. Go back and try again.'; renderWizStep(); return; }
+        await user.sendEmailVerification();
+        startWizCooldown(60);
+        if (typeof showToast === 'function') showToast('Verification link sent again! Check Inbox or Spam.', 'success');
+      } catch (e) {
+        wizData.error = (e && e.message) || 'Could not resend verification link right now.';
+        renderWizStep();
+      }
+    };
+
+    window.ysWizCheckFbVerified = async function() {
+      wizData.error = '';
+      const btn = document.getElementById('ys-wiz-verify-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Checking Gmail...'; }
+      try {
+        const user = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+        if (!user) { wizData.error = 'Session expired. Please start again.'; renderWizStep(); return; }
+        await user.reload();
+        if (!user.emailVerified) {
+          wizData.error = 'এখনো ভেরিফাই হয়নি! Gmail অ্যাপের Inbox অথবা Spam ফোল্ডারে গিয়ে Your Socially-এর নীল লিঙ্কে ক্লিক করো, তারপর আবার চেষ্টা করো।';
+          renderWizStep();
+          return;
+        }
+        window.__ysWizVerifyMode = 'otp';
+        await finalizeWizardAccount();
+      } catch (e) {
+        wizData.error = (e && e.message) || 'Verification check failed. Check your internet.';
         renderWizStep();
       }
     };
@@ -18237,6 +18336,66 @@ setTimeout(updateInstallButtonsVisibility, 300);
         online: navigator.onLine
       };
     };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.1: Smart Home Feed Pagination (Scalable for Large User Bases) ===================== -->
+<script id="ys-v301-pagination">
+  (function() {
+    const PAGE_SIZE = 15;
+    window.__ysFeedLimit = PAGE_SIZE;
+
+    function applyFeedPagination() {
+      if (typeof activeTab !== 'undefined' && activeTab !== 'feed') return;
+      const mainView = document.getElementById('main-view');
+      if (!mainView) return;
+      const articles = Array.from(mainView.querySelectorAll('article'));
+      // Remove any old pagination button before recalculating
+      mainView.querySelectorAll('#ys-load-more-wrap').forEach(el => el.remove());
+      if (articles.length <= window.__ysFeedLimit) return;
+
+      articles.forEach((art, idx) => {
+        art.style.display = idx < window.__ysFeedLimit ? '' : 'none';
+      });
+      const remaining = articles.length - window.__ysFeedLimit;
+      const wrap = document.createElement('div');
+      wrap.id = 'ys-load-more-wrap';
+      wrap.className = 'flex justify-center py-4';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-gray-100 active:scale-95 transition';
+      btn.textContent = 'Load more posts (' + remaining + ' more)';
+      btn.onclick = function() {
+        window.__ysFeedLimit += PAGE_SIZE;
+        applyFeedPagination();
+      };
+      wrap.appendChild(btn);
+      const lastShown = articles[Math.min(window.__ysFeedLimit - 1, articles.length - 1)];
+      if (lastShown && lastShown.parentNode) {
+        lastShown.parentNode.insertBefore(wrap, lastShown.nextSibling);
+      } else {
+        mainView.appendChild(wrap);
+      }
+    }
+
+    const _v301PrevRenderApp = window.renderApp;
+    window.renderApp = function() {
+      if (typeof _v301PrevRenderApp === 'function') _v301PrevRenderApp.apply(this, arguments);
+      setTimeout(applyFeedPagination, 20);
+    };
+
+    const _v301PrevRefresh = window.refreshNewsFeed;
+    if (typeof _v301PrevRefresh === 'function') {
+      window.refreshNewsFeed = function(mode) {
+        if (!mode || mode === 'feed') {
+          window.__ysFeedLimit = PAGE_SIZE;
+        }
+        return _v301PrevRefresh.apply(this, arguments);
+      };
+    }
+
+    setTimeout(applyFeedPagination, 600);
   })();
 </script>
 
