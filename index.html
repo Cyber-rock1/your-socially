@@ -12,16 +12,16 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <script>
-    tailwind.config = {
+    if (typeof tailwind !== 'undefined') tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -145,8 +145,139 @@
   body:has(#auth-screen:not(.hidden)) #ys-pro-fab { display: none !important; }
   /* Hide legacy duplicate footer Download App link if needed, keep clean */
 </style>
+
+  <style id="ys-v294-boot-css">
+    html, body { background-color: #18191A; }
+    #ys-instant-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      background: #18191A;
+      color: #F3F4F6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    #ys-instant-boot.ys-boot-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .ys-boot-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #1877F2, #06B6D4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(24, 119, 242, 0.35);
+      margin-bottom: 16px;
+      animation: ysBootPulse 1.3s ease-in-out infinite;
+    }
+    .ys-boot-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+    }
+    .ys-boot-spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #1877F2;
+      border-radius: 50%;
+      animation: ysBootSpin 0.75s linear infinite;
+    }
+    #ys-boot-retry {
+      display: none;
+      margin-top: 20px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      border: none;
+      background: #1877F2;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #ys-boot-status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+    @keyframes ysBootSpin { to { transform: rotate(360deg); } }
+    @keyframes ysBootPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  </style>
+
 </head>
 <body class="bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] min-h-screen transition-colors duration-200">
+<div id="ys-instant-boot" aria-label="Loading Your Socially">
+  <div class="ys-boot-logo">YS</div>
+  <div class="ys-boot-title">Your Socially</div>
+  <div class="ys-boot-spinner"></div>
+  <div id="ys-boot-status">Opening app...</div>
+  <button id="ys-boot-retry" type="button" onclick="window.location.reload()">Slow network — Tap to Retry</button>
+</div>
+<script id="ys-v294-boot-js">
+  (function() {
+    var hidden = false;
+    function dismissBoot() {
+      if (hidden) return;
+      var el = document.getElementById('ys-instant-boot');
+      if (!el) return;
+      hidden = true;
+      el.classList.add('ys-boot-done');
+      setTimeout(function() { if (el && el.parentNode) el.parentNode.removeChild(el); }, 320);
+    }
+    function isAppVisible() {
+      var auth = document.getElementById('auth-screen');
+      var shell = document.getElementById('app-shell');
+      var authOk = auth && !auth.classList.contains('hidden');
+      var shellOk = shell && !shell.classList.contains('hidden');
+      return !!(authOk || shellOk);
+    }
+    var ticks = 0;
+    var timer = setInterval(function() {
+      ticks++;
+      if (isAppVisible()) {
+        clearInterval(timer);
+        setTimeout(dismissBoot, 90);
+        return;
+      }
+      if (ticks === 16) { // ~4s slow net hint
+        var st = document.getElementById('ys-boot-status');
+        if (st) st.textContent = 'Connecting... slow internet detected';
+      }
+      if (ticks >= 32) { // ~8s show Retry button so user is NEVER stuck!
+        var btn = document.getElementById('ys-boot-retry');
+        if (btn) btn.style.display = 'inline-block';
+      }
+      if (ticks >= 60) {
+        clearInterval(timer);
+      }
+    }, 250);
+    // Recover gracefully if an unexpected error happens before boot finishes
+    window.addEventListener('error', function() {
+      var btn = document.getElementById('ys-boot-retry');
+      var st = document.getElementById('ys-boot-status');
+      if (st && !hidden) st.textContent = 'Loading had an issue. Tap retry to reload cleanly.';
+      if (btn && !hidden) btn.style.display = 'inline-block';
+    });
+    // Also dismiss right after DOMContentLoaded + app init if already visible
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function() { if (isAppVisible()) dismissBoot(); }, 180);
+    });
+  })();
+</script>
+
 
 
   <!-- Facebook-Style Opening Splash / Loading Screen -->
@@ -1437,18 +1568,12 @@
     // ---- Internet / Online Check ----
     let v12NetBannerTimer = null;
     function showNetBanner(isOnline) {
+      // V29.5: Remove duplicate Bengali orange/green banner — single clean "No Internet" / "Online" pill handles status!
       const b = document.getElementById('ys-net-banner');
-      if (!b) return;
-      if (v12NetBannerTimer) { clearTimeout(v12NetBannerTimer); v12NetBannerTimer = null; }
-      if (!isOnline) {
-        b.className = 'fixed top-14 left-1/2 -translate-x-1/2 z-[120] px-4 py-1.5 rounded-full bg-amber-600/95 text-white text-xs font-bold shadow-lg flex items-center gap-2 backdrop-blur transition-all';
-        b.innerHTML = '<span class="w-2 h-2 rounded-full bg-white/80"></span> Offline · সেভ করা পোস্ট ও ছবি দেখা যাচ্ছে';
-        b.classList.remove('hidden');
-      } else {
-        b.className = 'fixed top-14 left-1/2 -translate-x-1/2 z-[120] px-4 py-1.5 rounded-full bg-emerald-600/95 text-white text-xs font-bold shadow-lg flex items-center gap-2 backdrop-blur transition-all';
-        b.innerHTML = '<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Online · আপনি এখন Online হয়েছেন!';
-        b.classList.remove('hidden');
-        v12NetBannerTimer = setTimeout(() => { b.classList.add('hidden'); }, 3800);
+      if (b) {
+        b.classList.add('hidden');
+        b.style.display = 'none';
+        b.innerHTML = '';
       }
     }
 
@@ -1465,7 +1590,7 @@
       const off = document.getElementById('offline-screen');
       if (off) off.classList.add('hidden');
       showNetBanner(true);
-      showToast('আপনি এখন Online হয়েছেন!', 'success');
+      showToast('Online', 'success');
       if (typeof updatePresenceInCloud === 'function') updatePresenceInCloud(true);
       if (typeof checkForAppUpdate === 'function') checkForAppUpdate(false);
     });
@@ -4613,7 +4738,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.3';
+    const APP_BUILD_VERSION = 'v29.5';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14152,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-3';
+        const ACTIVE_CACHE = 'your-socially-v29-5';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -17184,6 +17309,93 @@ setTimeout(updateInstallButtonsVisibility, 300);
       attachRealtimeSocialSync();
     }, 600);
     setInterval(attachRealtimeSocialSync, 3500);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V29.5: Remove Bengali Offline Banner + Stable Offline Guard ===================== -->
+<style id="ys-v295-offline-css">
+  #ys-net-banner {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="ys-v295-offline-guard">
+  (function() {
+    function hideLegacyBanner() {
+      const b = document.getElementById('ys-net-banner');
+      if (b) {
+        b.classList.add('hidden');
+        b.style.display = 'none';
+        b.innerHTML = '';
+      }
+    }
+    function notifyNoInternet() {
+      if (typeof showToast === 'function') {
+        showToast('No Internet', 'error');
+      }
+    }
+    function isOffline() {
+      return typeof navigator !== 'undefined' && navigator.onLine === false;
+    }
+
+    // Wrap online-only actions so offline clicks NEVER glitch, freeze, or create broken state
+    const ONLINE_ONLY_FNS = [
+      'startCall',
+      'startVideoCall',
+      'startAudioCall',
+      'initiateCall',
+      'sendFriendRequest',
+      'acceptFriend',
+      'declineFriend',
+      'cancelFriendRequest',
+      'unfriendUser',
+      'sendChatMessage',
+      'submitChatMessage',
+      'sendMessage'
+    ];
+    function wrapOfflineGuards() {
+      ONLINE_ONLY_FNS.forEach(fnName => {
+        const orig = window[fnName];
+        if (typeof orig === 'function' && !orig.__ysV295Guarded) {
+          const wrapped = function() {
+            if (isOffline()) {
+              notifyNoInternet();
+              return false;
+            }
+            return orig.apply(this, arguments);
+          };
+          wrapped.__ysV295Guarded = true;
+          window[fnName] = wrapped;
+        }
+      });
+    }
+
+    // Also cleanly update offline state on network events & guard chat form submits
+    window.addEventListener('offline', () => {
+      hideLegacyBanner();
+      document.body.classList.add('ys-is-offline');
+    });
+    window.addEventListener('online', () => {
+      hideLegacyBanner();
+      document.body.classList.remove('ys-is-offline');
+    });
+
+    // Guard any message form submission inside #messages-modal when offline
+    document.addEventListener('submit', function(e) {
+      if (!isOffline()) return;
+      const form = e.target;
+      if (form && form.closest && form.closest('#messages-modal')) {
+        e.preventDefault();
+        e.stopPropagation();
+        notifyNoInternet();
+      }
+    }, true);
+
+    setTimeout(() => { hideLegacyBanner(); wrapOfflineGuards(); }, 400);
+    setTimeout(() => { hideLegacyBanner(); wrapOfflineGuards(); }, 1800);
   })();
 </script>
 
