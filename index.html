@@ -4738,7 +4738,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.5';
+    const APP_BUILD_VERSION = 'v29.6';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-5';
+        const ACTIVE_CACHE = 'your-socially-v29-6';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -17396,6 +17396,157 @@ setTimeout(updateInstallButtonsVisibility, 300);
 
     setTimeout(() => { hideLegacyBanner(); wrapOfflineGuards(); }, 400);
     setTimeout(() => { hideLegacyBanner(); wrapOfflineGuards(); }, 1800);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V29.6: Anti-Lag Engine (No GPU Blur Stall, Debounced Icons, Smart Timers) & Update Loop Fix ===================== -->
+<style id="ys-v296-antilag-css">
+  /* Disable GPU-heavy backdrop-filter blur on mobile so scrolling, Messenger & modals run silky smooth at 60-120fps */
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* Keep overlays dark & crisp without expensive GPU blur passes */
+  .backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-lg, .backdrop-blur-xl {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* Smooth native mobile touch scrolling & GPU layer containment */
+  html, body, #app-shell, #messages-modal, #msg-threads, #msg-thread-list, .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Isolate feed cards so scrolling doesn't repaint the entire document */
+  #main-view article, .digital-card {
+    contain: layout style;
+  }
+  /* Pause idle CSS animations when tab/app is hidden or user prefers reduced motion */
+  body.ys-tab-hidden *, body.ys-tab-hidden *::before, body.ys-tab-hidden *::after {
+    animation-play-state: paused !important;
+  }
+  /* Keep call ringing / important buttons snappy */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+</style>
+<script id="ys-v296-antilag-and-update-fix">
+  (function() {
+    // 1. Clean update query params (?ys_upd_v= / ?updated=1 / ?t=) after reload so reopen never loops
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('ys_upd_v') || u.searchParams.has('updated') || u.searchParams.has('t')) {
+        u.searchParams.delete('ys_upd_v');
+        u.searchParams.delete('updated');
+        u.searchParams.delete('t');
+        history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+      }
+      // Record current running build version as installed so stale checks never re-prompt
+      if (typeof APP_BUILD_VERSION !== 'undefined' && APP_BUILD_VERSION) {
+        localStorage.setItem('ys_installed_ver', String(APP_BUILD_VERSION));
+        localStorage.setItem('ys_last_applied_ver', String(APP_BUILD_VERSION));
+      }
+    } catch (_) {}
+
+    // 2. Smart Visibility Pause: stops wasting CPU & battery when app is minimized/backgrounded
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        document.body.classList.add('ys-tab-hidden');
+      } else {
+        document.body.classList.remove('ys-tab-hidden');
+      }
+    });
+
+    // 3. Wrap setInterval so heavy background polls (>= 1000ms) automatically skip work while app is hidden
+    const _ysOrigSetInterval = window.setInterval;
+    window.setInterval = function(fn, delay) {
+      const args = Array.prototype.slice.call(arguments, 2);
+      const ms = Number(delay) || 0;
+      if (typeof fn === 'function' && ms >= 1000) {
+        const wrapped = function() {
+          if (document.hidden) return;
+          return fn.apply(this, args);
+        };
+        return _ysOrigSetInterval.call(window, wrapped, ms);
+      }
+      return _ysOrigSetInterval.apply(window, arguments);
+    };
+
+    // 4. Coalesce / debounce lucide.createIcons() so it never thrashes the DOM multiple times per second
+    let _ysLucideTimer = null;
+    function wrapLucide() {
+      if (!window.lucide || typeof window.lucide.createIcons !== 'function' || window.lucide.createIcons.__ysDebounced) return;
+      const _origCreate = window.lucide.createIcons.bind(window.lucide);
+      const debounced = function(opts) {
+        if (opts && opts.root) {
+          return _origCreate(opts);
+        }
+        if (_ysLucideTimer) return;
+        _ysLucideTimer = setTimeout(function() {
+          _ysLucideTimer = null;
+          try { _origCreate(); } catch (_) {}
+        }, 120);
+      };
+      debounced.__ysDebounced = true;
+      window.lucide.createIcons = debounced;
+    }
+    wrapLucide();
+    document.addEventListener('DOMContentLoaded', wrapLucide);
+    setTimeout(wrapLucide, 500);
+
+    // 5. Hardened Update-Now handler: clears ALL caches + unregisters old SW + forces fresh download ONCE
+    window.applyAppUpdateNow = async function() {
+      const targetVer = String((typeof latestServerVersion !== 'undefined' && latestServerVersion) || 'latest');
+      try {
+        localStorage.setItem('ys_last_applied_ver', targetVer);
+        localStorage.setItem('ys_last_applied_ts', String(Date.now()));
+      } catch (_) {}
+
+      const btn = document.getElementById('upd-now-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+      const later = document.getElementById('upd-later-btn');
+      if (later) later.classList.add('hidden');
+      const wrap = document.getElementById('upd-progress-wrap');
+      if (wrap) wrap.classList.remove('hidden');
+      const sz = (typeof latestUpdateSizeBytes !== 'undefined' && latestUpdateSizeBytes) || 1008000;
+      if (typeof setUpdateProgressUI === 'function') {
+        setUpdateProgressUI(35, Math.round(sz * 0.35), sz, 'Clearing old version...');
+      }
+
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (_) {}
+
+      if (typeof setUpdateProgressUI === 'function') {
+        setUpdateProgressUI(85, Math.round(sz * 0.85), sz, 'Opening latest version...');
+      }
+      const basePath = window.location.origin + window.location.pathname;
+      const nextUrl = basePath + '?ys_upd_v=' + encodeURIComponent(targetVer) + '&t=' + Date.now();
+      setTimeout(function() {
+        window.location.replace(nextUrl);
+      }, 220);
+    };
+
+    // 6. Suppress duplicate update modal if server version === current running APP_BUILD_VERSION
+    const _v296OrigOpenModal = window.openModal;
+    if (typeof _v296OrigOpenModal === 'function') {
+      window.openModal = function(id) {
+        if (id === 'update-modal') {
+          const cur = String(typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : '').toLowerCase().replace(/^v/, '');
+          const srv = String(typeof latestServerVersion !== 'undefined' ? latestServerVersion : '').toLowerCase().replace(/^v/, '');
+          if (cur && srv && cur === srv) {
+            return; // Already running the exact latest version!
+          }
+        }
+        return _v296OrigOpenModal.apply(this, arguments);
+      };
+    }
   })();
 </script>
 
