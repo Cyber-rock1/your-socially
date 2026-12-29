@@ -4626,7 +4626,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v28.4';
+    const APP_BUILD_VERSION = 'v29.1';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -6230,7 +6230,7 @@
     // Ensure Service Worker is registered for offline reload support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=28.4').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=29.0').catch(() => {});
       });
     }
 
@@ -14165,7 +14165,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v28-4';
+        const ACTIVE_CACHE = 'your-socially-v29-1';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -16038,6 +16038,714 @@ setTimeout(updateInstallButtonsVisibility, 300);
         } catch (_) {}
       }, 4500);
     });
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V29.1: Facebook-Style Step-by-Step Account Creation Wizard (Gmail Only + Bangla Audio Guide + CC Captions) ===================== -->
+<style id="ys-v29-wizard-styles">
+  #ys-signup-wizard {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    background: #1C1C1E;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #ys-signup-wizard.hidden { display: none !important; }
+  .ys-wiz-top {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    flex-shrink: 0;
+  }
+  .ys-wiz-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background: rgba(255,255,255,0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    transition: background 0.15s;
+  }
+  .ys-wiz-icon-btn.active {
+    background: #1877F2;
+    color: #FFFFFF;
+  }
+  .ys-wiz-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 20px 28px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ys-wiz-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #242526;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    color: #FFFFFF;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .ys-wiz-input:focus { border-color: #1877F2; }
+  .ys-wiz-next {
+    width: 100%;
+    padding: 14px;
+    border-radius: 9999px;
+    background: #1877F2;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .ys-wiz-next:active { transform: scale(0.98); }
+  .ys-wiz-next:disabled { opacity: 0.55; }
+  .ys-wiz-radio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+  }
+  .ys-wiz-radio-row:last-child { border-bottom: none; }
+  .ys-wiz-radio-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    border: 2px solid #9CA3AF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ys-wiz-radio-dot.checked { border-color: #1877F2; }
+  .ys-wiz-radio-dot.checked::after {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    background: #1877F2;
+  }
+  #ys-wiz-cc-bar {
+    margin: 0 20px 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(24, 119, 242, 0.16);
+    border: 1px solid rgba(24, 119, 242, 0.4);
+    color: #E4E6EB;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  #ys-wiz-cc-bar.hidden { display: none !important; }
+  .ys-wiz-progress {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    margin: 0 20px 10px;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .ys-wiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1877F2, #38BDF8);
+    transition: width 0.25s ease;
+  }
+</style>
+
+<div id="ys-signup-wizard" class="hidden" role="dialog" aria-modal="true">
+  <div class="ys-wiz-top">
+    <button type="button" class="ys-wiz-icon-btn" onclick="ysWizBack()" title="Back">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="flex items-center gap-2">
+      <button id="ys-wiz-audio-btn" type="button" class="ys-wiz-icon-btn" onclick="ysWizToggleAudio()" title="Bangla Audio Guide">
+        <i data-lucide="volume-2" class="w-5 h-5"></i>
+      </button>
+      <button id="ys-wiz-cc-btn" type="button" class="ys-wiz-icon-btn px-2.5 w-auto text-xs font-black tracking-wide" onclick="ysWizToggleCc()" title="Bangla Subtitles">CC</button>
+    </div>
+  </div>
+  <div id="ys-wiz-progress-wrap" class="ys-wiz-progress hidden">
+    <div id="ys-wiz-progress-fill" class="ys-wiz-progress-fill" style="width: 16%;"></div>
+  </div>
+  <div id="ys-wiz-cc-bar" class="hidden"></div>
+  <div id="ys-wiz-body" class="ys-wiz-body"></div>
+</div>
+
+<!-- Pronoun Selection Bottom Sheet -->
+<div id="ys-wiz-pronoun-sheet" class="hidden fixed inset-0 z-[220] bg-black/75 backdrop-blur-xs flex items-end justify-center" onclick="this.classList.add('hidden')">
+  <div class="w-full max-w-md bg-[#242526] text-white rounded-t-3xl border-t border-white/10 p-5 pb-7 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-lg font-extrabold">Select your pronoun</h3>
+      <button type="button" onclick="document.getElementById('ys-wiz-pronoun-sheet').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">✕</button>
+    </div>
+    <p class="text-xs text-gray-400 mb-3">Your pronoun is visible to everyone.</p>
+    <div class="rounded-2xl border border-white/10 overflow-hidden bg-[#1C1C1E]">
+      <button type="button" class="ys-wiz-radio-row" onclick="ysWizPickPronoun('She')">
+        <div><div class="text-sm font-bold">She</div><div class="text-xs text-gray-400">"Wish her a happy birthday!"</div></div>
+      </button>
+      <button type="button" class="ys-wiz-radio-row" onclick="ysWizPickPronoun('He')">
+        <div><div class="text-sm font-bold">He</div><div class="text-xs text-gray-400">"Wish him a happy birthday!"</div></div>
+      </button>
+      <button type="button" class="ys-wiz-radio-row" onclick="ysWizPickPronoun('They')">
+        <div><div class="text-sm font-bold">They</div><div class="text-xs text-gray-400">"Wish them a happy birthday!"</div></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const WIZ_AUDIO_SCRIPTS = [
+      'স্বাগতম! Your Socially-তে নতুন অ্যাকাউন্ট খুলতে নিচের Get started বাটনে চাপ দিন।',
+      'এখন আপনার আসল নাম লিখুন। প্রথম ঘরে First name এবং দ্বিতীয় ঘরে Last name লিখে Next বাটনে চাপ দিন।',
+      'এবার আপনার জন্ম তারিখ বেছে নিন। সঠিক তারিখ দেওয়ার পর Next বাটনে চাপ দিন।',
+      'আপনি পুরুষ নাকি নারী তা সিলেক্ট করুন। অন্য অপশন চাইলে More options চাপুন, তারপর Next চাপুন।',
+      'এখন আপনার আসল Gmail ঠিকানা লিখুন। ফোন নাম্বার দিয়ে আইডি খোলা যাবে না, শুধু আসল @gmail.com দিয়েই খুলতে হবে।',
+      'একটি শক্তিশালী পাসওয়ার্ড তৈরি করুন, কমপক্ষে ৬ অক্ষরের। এরপর Send Verification Email বাটনে চাপ দিন।',
+      'আপনার Gmail ইনবক্সে একটি ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। ইমেইলটি খুলে লিংকে ক্লিক করুন, তারপর ফিরে এসে নিচের নীল বাটনে চাপ দিন।'
+    ];
+
+    let wizStep = 0; // 0=welcome, 1=name, 2=dob, 3=gender, 4=gmail, 5=password, 6=verify
+    let wizAudioOn = false;
+    let wizCcOn = false;
+    let wizResendCd = 0;
+    let wizResendTimer = null;
+    const wizData = {
+      firstName: '',
+      lastName: '',
+      dob: '2002-01-01',
+      gender: 'Male',
+      pronoun: 'He',
+      email: '',
+      pass: '',
+      showPass: false,
+      error: ''
+    };
+
+    const BLOCKED_DOMAINS = [
+      'tempmail', 'mailinator', 'guerrillamail', '10minutemail', 'yopmail',
+      'throwaway', 'fakeinbox', 'trashmail', 'sharklasers', 'getnada', 'maildrop',
+      'dispostable', 'fake', 'temp-mail', 'mohmal', 'emailondeck', 'mintemail'
+    ];
+
+    function isValidRealGmail(em) {
+      const s = String(em || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return false;
+      const dom = s.split('@')[1] || '';
+      if (BLOCKED_DOMAINS.some(d => dom.includes(d))) return false;
+      return dom === 'gmail.com';
+    }
+
+    function calcAge(dobStr) {
+      if (!dobStr) return 0;
+      const d = new Date(dobStr);
+      if (isNaN(d.getTime())) return 0;
+      const now = new Date();
+      let age = now.getFullYear() - d.getFullYear();
+      const m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+      return Math.max(0, age);
+    }
+
+    function speakBangla(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        if (!wizAudioOn || !text) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'bn-BD';
+        u.rate = 0.96;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const bn = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('bn'));
+        if (bn) u.voice = bn;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function updateCcAndAudioUi() {
+      const aBtn = document.getElementById('ys-wiz-audio-btn');
+      const cBtn = document.getElementById('ys-wiz-cc-btn');
+      const ccBar = document.getElementById('ys-wiz-cc-bar');
+      if (aBtn) aBtn.classList.toggle('active', wizAudioOn);
+      if (cBtn) cBtn.classList.toggle('active', wizCcOn);
+      if (ccBar) {
+        ccBar.classList.toggle('hidden', !wizCcOn);
+        ccBar.textContent = WIZ_AUDIO_SCRIPTS[wizStep] || '';
+      }
+      if (wizAudioOn) speakBangla(WIZ_AUDIO_SCRIPTS[wizStep] || '');
+    }
+
+    window.ysWizToggleAudio = function() {
+      wizAudioOn = !wizAudioOn;
+      if (!wizAudioOn && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      updateCcAndAudioUi();
+    };
+
+    window.ysWizToggleCc = function() {
+      wizCcOn = !wizCcOn;
+      updateCcAndAudioUi();
+    };
+
+    window.ysWizPickPronoun = function(p) {
+      wizData.pronoun = p;
+      wizData.gender = 'Custom';
+      document.getElementById('ys-wiz-pronoun-sheet')?.classList.add('hidden');
+      renderWizStep();
+    };
+
+    window.ysWizOpenPronounSheet = function() {
+      document.getElementById('ys-wiz-pronoun-sheet')?.classList.remove('hidden');
+    };
+
+    window.ysWizSetGender = function(g) {
+      wizData.gender = g;
+      if (g === 'Male') wizData.pronoun = 'He';
+      else if (g === 'Female') wizData.pronoun = 'She';
+      renderWizStep();
+    };
+
+    window.ysWizBack = function() {
+      wizData.error = '';
+      if (wizStep <= 0) {
+        window.ysCloseSignupWizard();
+        return;
+      }
+      wizStep--;
+      renderWizStep();
+    };
+
+    window.ysCloseSignupWizard = function() {
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      if (wizResendTimer) { clearInterval(wizResendTimer); wizResendTimer = null; }
+      document.getElementById('ys-signup-wizard')?.classList.add('hidden');
+    };
+
+    window.ysOpenSignupWizard = function() {
+      wizStep = 0;
+      wizData.error = '';
+      document.getElementById('signup-modal')?.classList.add('hidden');
+      document.getElementById('ys-signup-wizard')?.classList.remove('hidden');
+      renderWizStep();
+    };
+
+    function startWizCooldown(sec) {
+      wizResendCd = sec || 60;
+      if (wizResendTimer) clearInterval(wizResendTimer);
+      const tick = () => {
+        const b = document.getElementById('ys-wiz-resend-btn');
+        if (b) {
+          if (wizResendCd > 0) {
+            b.disabled = true;
+            b.textContent = `Send code again (${wizResendCd}s)`;
+          } else {
+            b.disabled = false;
+            b.textContent = 'Send Verification Email Again';
+          }
+        }
+        if (wizResendCd <= 0) { clearInterval(wizResendTimer); wizResendTimer = null; }
+        else wizResendCd--;
+      };
+      tick();
+      wizResendTimer = setInterval(tick, 1000);
+    }
+
+    function renderWizStep() {
+      const body = document.getElementById('ys-wiz-body');
+      const pWrap = document.getElementById('ys-wiz-progress-wrap');
+      const pFill = document.getElementById('ys-wiz-progress-fill');
+      if (!body) return;
+
+      if (pWrap && pFill) {
+        pWrap.classList.toggle('hidden', wizStep === 0);
+        pFill.style.width = Math.min(100, Math.round((wizStep / 6) * 100)) + '%';
+      }
+
+      const errHtml = wizData.error
+        ? `<div class="mb-3 px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-xs font-bold">${escapeHtml(wizData.error)}</div>`
+        : '';
+
+      if (wizStep === 0) {
+        body.innerHTML = `
+          <div class="flex-1 flex flex-col justify-center items-center text-center px-2 py-4">
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#1877F2] via-[#3B82F6] to-[#06B6D4] flex items-center justify-center shadow-2xl mb-6 text-white text-5xl font-black">∞</div>
+            <h1 class="text-2xl font-extrabold leading-snug mb-2">Get started on Your Socially</h1>
+            <p class="text-sm text-gray-400 leading-relaxed max-w-xs">
+              Create your Your Socially account step by step to connect with friends, share photos, and chat securely.
+            </p>
+          </div>
+          <div class="mt-auto flex flex-col gap-2.5 pt-4">
+            <button type="button" class="ys-wiz-next" onclick="ysWizNext()">Get started</button>
+            <button type="button" onclick="ysCloseSignupWizard()" class="w-full py-3.5 rounded-full bg-white/10 text-sm font-bold text-gray-200 hover:bg-white/15">I already have an account</button>
+          </div>
+        `;
+      } else if (wizStep === 1) {
+        body.innerHTML = `
+          <h2 class="text-2xl font-extrabold mb-1">What's your name?</h2>
+          <p class="text-sm text-gray-400 mb-5">Enter the name you use in real life.</p>
+          ${errHtml}
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <input id="ys-w-fn" type="text" value="${escapeHtml(wizData.firstName)}" placeholder="First name" class="ys-wiz-input" autofocus />
+            <input id="ys-w-ln" type="text" value="${escapeHtml(wizData.lastName)}" placeholder="Last name" class="ys-wiz-input" />
+          </div>
+          <button type="button" class="ys-wiz-next" onclick="ysWizNext()">Next</button>
+        `;
+      } else if (wizStep === 2) {
+        const age = calcAge(wizData.dob);
+        body.innerHTML = `
+          <h2 class="text-2xl font-extrabold mb-1">What's your birthday?</h2>
+          <p class="text-sm text-gray-400 mb-5">Choose your date of birth. You can always make this private later.</p>
+          ${errHtml}
+          <div class="mb-5">
+            <label class="text-xs font-bold text-gray-400 block mb-1.5">Birthday (${age} years old)</label>
+            <input id="ys-w-dob" type="date" value="${escapeHtml(wizData.dob)}" oninput="this.previousElementSibling.textContent='Birthday (' + (${calcAge.toString()})(this.value) + ' years old)'" class="ys-wiz-input" />
+          </div>
+          <button type="button" class="ys-wiz-next" onclick="ysWizNext()">Next</button>
+        `;
+      } else if (wizStep === 3) {
+        body.innerHTML = `
+          <h2 class="text-2xl font-extrabold mb-1">What's your gender?</h2>
+          <p class="text-sm text-gray-400 mb-5">You can change who sees your gender on your profile later.</p>
+          <div class="rounded-2xl border border-white/15 overflow-hidden bg-[#242526] mb-5">
+            <button type="button" class="ys-wiz-radio-row" onclick="ysWizSetGender('Female')">
+              <span class="text-sm font-bold">Female</span>
+              <span class="ys-wiz-radio-dot ${wizData.gender === 'Female' ? 'checked' : ''}"></span>
+            </button>
+            <button type="button" class="ys-wiz-radio-row" onclick="ysWizSetGender('Male')">
+              <span class="text-sm font-bold">Male</span>
+              <span class="ys-wiz-radio-dot ${wizData.gender === 'Male' ? 'checked' : ''}"></span>
+            </button>
+            <button type="button" class="ys-wiz-radio-row" onclick="ysWizOpenPronounSheet()">
+              <div>
+                <div class="text-sm font-bold">More options</div>
+                <div class="text-xs text-gray-400">${wizData.gender === 'Custom' ? ('Pronoun: ' + escapeHtml(wizData.pronoun)) : 'Select More options to choose another gender.'}</div>
+              </div>
+              <span class="ys-wiz-radio-dot ${wizData.gender === 'Custom' ? 'checked' : ''}"></span>
+            </button>
+          </div>
+          <button type="button" class="ys-wiz-next" onclick="ysWizNext()">Next</button>
+        `;
+      } else if (wizStep === 4) {
+        body.innerHTML = `
+          <h2 class="text-2xl font-extrabold mb-1">What's your Gmail?</h2>
+          <p class="text-sm text-gray-400 mb-5">Enter your real <b>@gmail.com</b> address. Mobile number signup is disabled for security.</p>
+          ${errHtml}
+          <input id="ys-w-email" type="email" value="${escapeHtml(wizData.email)}" placeholder="example@gmail.com" class="ys-wiz-input mb-2" autofocus />
+          <p class="text-[11px] text-gray-500 mb-5">We'll send a real verification email to confirm this Gmail belongs to you.</p>
+          <button type="button" class="ys-wiz-next" onclick="ysWizNext()">Next</button>
+        `;
+      } else if (wizStep === 5) {
+        body.innerHTML = `
+          <h2 class="text-2xl font-extrabold mb-1">Create a password</h2>
+          <p class="text-sm text-gray-400 mb-5">Create a password with at least 6 characters.</p>
+          ${errHtml}
+          <div class="relative mb-5">
+            <input id="ys-w-pass" type="${wizData.showPass ? 'text' : 'password'}" value="${escapeHtml(wizData.pass)}" placeholder="Password (min 6 characters)" class="ys-wiz-input pr-12" autofocus />
+            <button type="button" onclick="ysWizTogglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 hover:text-white">${wizData.showPass ? 'Hide' : 'Show'}</button>
+          </div>
+          <button id="ys-wiz-send-btn" type="button" class="ys-wiz-next" onclick="ysWizSendGmailOtp()">Send Code</button>
+        `;
+      } else if (wizStep === 6) {
+        body.innerHTML = `
+          <div class="text-center pt-2">
+            <div class="w-16 h-16 rounded-full bg-[#1877F2]/20 text-[#1877F2] mx-auto mb-4 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold mb-2">Enter the confirmation code</h2>
+            <p class="text-sm text-gray-300 mb-2">To confirm your account, enter the 6-digit code we sent to:</p>
+            <div class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs font-bold text-blue-400 break-all mb-4">${escapeHtml(wizData.email)}</div>
+            ${errHtml}
+            <input id="ys-w-otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------" class="ys-wiz-input text-center text-2xl font-extrabold tracking-[0.55em] font-mono mb-2" autofocus oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" />
+            <p class="text-[11px] text-gray-400 mb-5">Check your <b>Gmail</b> inbox (and <b>Spam / Promotions</b>). The code expires in 10 minutes.</p>
+            <button id="ys-wiz-verify-btn" type="button" class="ys-wiz-next mb-3" onclick="ysWizVerifyOtp()">Confirm &amp; Open App</button>
+            <button id="ys-wiz-resend-btn" type="button" onclick="ysWizResendOtp()" class="w-full py-3 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200">${wizResendCd > 0 ? ('Send Code Again (' + wizResendCd + 's)') : 'Send Code Again'}</button>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+      updateCcAndAudioUi();
+    }
+
+    window.ysWizTogglePass = function() {
+      const pEl = document.getElementById('ys-w-pass');
+      if (pEl) wizData.pass = pEl.value;
+      wizData.showPass = !wizData.showPass;
+      renderWizStep();
+    };
+
+    window.ysWizNext = function() {
+      wizData.error = '';
+      if (wizStep === 0) {
+        wizStep = 1;
+      } else if (wizStep === 1) {
+        const fn = (document.getElementById('ys-w-fn')?.value || '').trim();
+        const ln = (document.getElementById('ys-w-ln')?.value || '').trim();
+        if (!fn) { wizData.error = 'Please enter your first name.'; renderWizStep(); return; }
+        wizData.firstName = fn;
+        wizData.lastName = ln;
+        wizStep = 2;
+      } else if (wizStep === 2) {
+        const dob = (document.getElementById('ys-w-dob')?.value || '').trim();
+        if (!dob || calcAge(dob) < 10) { wizData.error = 'Please select a valid birthday (at least 10 years old).'; renderWizStep(); return; }
+        wizData.dob = dob;
+        wizStep = 3;
+      } else if (wizStep === 3) {
+        wizStep = 4;
+      } else if (wizStep === 4) {
+        const em = (document.getElementById('ys-w-email')?.value || '').trim().toLowerCase();
+        if (!isValidRealGmail(em)) {
+          wizData.error = 'Only real @gmail.com addresses are allowed! Fake or non-Gmail emails are blocked.';
+          renderWizStep();
+          return;
+        }
+        wizData.email = em;
+        wizStep = 5;
+      }
+      renderWizStep();
+    };
+
+    // ---- V29.1 Real EmailJS 6-Digit One-Time Password (OTP) Engine ----
+    const YS_EMAILJS_SERVICE_ID = 'service_ryt7y5k';
+    const YS_EMAILJS_TEMPLATE_ID = 'template_vm3vuos';
+    const YS_EMAILJS_PUBLIC_KEY = 'UL6kMW3kDqEbE79cU';
+    let ysPendingOtpHash = null; // In-memory only; never shown in DOM or localStorage
+    let ysPendingOtpEmail = '';
+    let ysPendingOtpExpires = 0;
+
+    function ysGenerateSixDigitOtp() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return String(100000 + (arr[0] % 900000));
+      }
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    async function ysHashOtp(email, code) {
+      const text = 'YS_OTP_V1:' + String(email || '').toLowerCase() + ':' + String(code || '');
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Simple fallback hash
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return String(h >>> 0);
+    }
+
+    async function ysDispatchEmailJsOtp(toEmail, toName, otpCode) {
+      const expiryDate = new Date(Date.now() + 10 * 60 * 1000);
+      const timeStr = expiryDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' (10 minutes)';
+      const payload = {
+        service_id: YS_EMAILJS_SERVICE_ID,
+        template_id: YS_EMAILJS_TEMPLATE_ID,
+        user_id: YS_EMAILJS_PUBLIC_KEY,
+        template_params: {
+          email: toEmail,
+          to_email: toEmail,
+          to_name: toName || 'User',
+          name: toName || 'User',
+          passcode: otpCode,
+          otp_code: otpCode,
+          code: otpCode,
+          time: timeStr,
+          app_name: 'Your Socially'
+        }
+      };
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || ('Email service returned status ' + res.status));
+      }
+    }
+
+    window.ysWizSendGmailOtp = async function() {
+      const pass = (document.getElementById('ys-w-pass')?.value || '').trim();
+      wizData.pass = pass;
+      wizData.error = '';
+      if (pass.length < 6) {
+        wizData.error = 'Password must be at least 6 characters.';
+        renderWizStep();
+        return;
+      }
+      const normEmail = typeof normalizeEmail === 'function' ? normalizeEmail(wizData.email) : wizData.email.toLowerCase();
+      const dup = (state.users || []).find(u => u && String(u.email || '').toLowerCase() === normEmail && u.emailVerified);
+      if (dup) {
+        wizData.error = 'This Gmail is already registered! Please go back and Log In.';
+        renderWizStep();
+        return;
+      }
+      const btn = document.getElementById('ys-wiz-send-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending code...'; }
+      try {
+        const fullName = (wizData.firstName + ' ' + wizData.lastName).trim() || 'User';
+        const code = ysGenerateSixDigitOtp();
+        await ysDispatchEmailJsOtp(wizData.email, fullName, code);
+        ysPendingOtpHash = await ysHashOtp(wizData.email, code);
+        ysPendingOtpEmail = wizData.email.toLowerCase();
+        ysPendingOtpExpires = Date.now() + 10 * 60 * 1000;
+        wizStep = 6;
+        renderWizStep();
+        startWizCooldown(60);
+        if (typeof showToast === 'function') showToast('6-digit code sent to your Gmail!', 'success');
+      } catch (e) {
+        wizData.error = 'Could not send code right now. Please check your internet and try again.';
+        renderWizStep();
+      }
+    };
+
+    window.ysWizResendOtp = async function() {
+      if (wizResendCd > 0) return;
+      wizData.error = '';
+      const btn = document.getElementById('ys-wiz-resend-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending new code...'; }
+      try {
+        const fullName = (wizData.firstName + ' ' + wizData.lastName).trim() || 'User';
+        const code = ysGenerateSixDigitOtp();
+        await ysDispatchEmailJsOtp(wizData.email, fullName, code);
+        ysPendingOtpHash = await ysHashOtp(wizData.email, code);
+        ysPendingOtpEmail = wizData.email.toLowerCase();
+        ysPendingOtpExpires = Date.now() + 10 * 60 * 1000;
+        startWizCooldown(60);
+        if (typeof showToast === 'function') showToast('A new 6-digit code was sent to your Gmail!', 'success');
+      } catch (e) {
+        wizData.error = 'Could not resend code right now. Please try again in a moment.';
+        renderWizStep();
+      }
+    };
+
+    window.ysWizVerifyOtp = async function() {
+      wizData.error = '';
+      const entered = (document.getElementById('ys-w-otp')?.value || '').trim().replace(/\D/g, '');
+      if (entered.length !== 6) {
+        wizData.error = 'Please enter the 6-digit code sent to your Gmail.';
+        renderWizStep();
+        return;
+      }
+      if (!ysPendingOtpHash || ysPendingOtpEmail !== wizData.email.toLowerCase()) {
+        wizData.error = 'No active code found. Tap "Send Code Again" to get a fresh code.';
+        renderWizStep();
+        return;
+      }
+      if (Date.now() > ysPendingOtpExpires) {
+        ysPendingOtpHash = null;
+        wizData.error = 'This code has expired. Tap "Send Code Again" for a new code.';
+        renderWizStep();
+        return;
+      }
+      const btn = document.getElementById('ys-wiz-verify-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+      try {
+        const enteredHash = await ysHashOtp(wizData.email, entered);
+        if (enteredHash !== ysPendingOtpHash) {
+          wizData.error = 'Incorrect code! Please check your Gmail inbox and try again.';
+          renderWizStep();
+          return;
+        }
+        // Clear used OTP immediately so it cannot be reused
+        ysPendingOtpHash = null;
+        ysPendingOtpEmail = '';
+        ysPendingOtpExpires = 0;
+        // Also ensure Firebase Auth account exists silently if available
+        try {
+          const auth = window.firebase && firebase.auth ? firebase.auth() : null;
+          if (auth) {
+            await auth.createUserWithEmailAndPassword(wizData.email, wizData.pass);
+          }
+        } catch (authErr) {
+          try {
+            const auth = window.firebase && firebase.auth ? firebase.auth() : null;
+            if (auth && authErr && authErr.code === 'auth/email-already-in-use') {
+              await auth.signInWithEmailAndPassword(wizData.email, wizData.pass);
+            }
+          } catch (_) {}
+        }
+        await finalizeWizardAccount();
+      } catch (e) {
+        wizData.error = 'Verification failed. Please try again.';
+        renderWizStep();
+      }
+    };
+
+    async function finalizeWizardAccount() {
+      const fullName = (wizData.firstName + ' ' + wizData.lastName).trim() || 'User';
+      const normEmail = typeof normalizeEmail === 'function' ? normalizeEmail(wizData.email) : wizData.email.toLowerCase();
+      let existing = (state.users || []).find(u => u && String(u.email || '').toLowerCase() === normEmail);
+      if (!existing) {
+        const parts = fullName.split(/\s+/).filter(Boolean);
+        const initials = (((parts[0] && parts[0][0]) || 'U') + ((parts[1] && parts[1][0]) || '')).toUpperCase();
+        const colors = ['#1877F2', '#059669', '#7C3AED', '#E11D48', '#D97706', '#0EA5E9'];
+        existing = {
+          id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6),
+          idCode: typeof generateUniqueIdCode === 'function' ? generateUniqueIdCode() : ('YS-' + Math.floor(10000 + Math.random() * 90000)),
+          email: wizData.email,
+          normEmail,
+          pass: wizData.pass,
+          dob: wizData.dob,
+          gender: wizData.gender,
+          pronoun: wizData.pronoun,
+          name: fullName,
+          handle: '@' + fullName.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          initials,
+          color: colors[(state.users || []).length % colors.length],
+          bio: 'New on Your Socially!',
+          verified: false,
+          emailVerified: true,
+          online: true,
+          banned: false,
+          isFriend: false,
+          friends: [],
+          role: 'Member',
+          location: 'Bangladesh',
+          createdAt: Date.now()
+        };
+        if (!Array.isArray(state.users)) state.users = [];
+        state.users.push(existing);
+        if (typeof cloudSaveUser === 'function') cloudSaveUser(existing);
+      }
+      loggedInUserId = existing.id;
+      try { localStorage.setItem(SESSION_KEY, existing.id); } catch (_) {}
+      try { localStorage.setItem('ys_verified_email_' + wizData.email, '1'); } catch (_) {}
+      if (typeof saveState === 'function') saveState();
+      window.ysCloseSignupWizard();
+      document.getElementById('auth-screen')?.classList.add('hidden');
+      document.getElementById('app-shell')?.classList.remove('hidden');
+      if (typeof renderApp === 'function') renderApp();
+      if (typeof showToast === 'function') showToast('Welcome to Your Socially, ' + existing.name + '!', 'success');
+    }
+
+    // Intercept any button that opens the old single-page #signup-modal and open the NEW step-by-step wizard!
+    const _v29OrigOpenModal = window.openModal;
+    if (typeof _v29OrigOpenModal === 'function') {
+      window.openModal = function(id) {
+        if (id === 'signup-modal') {
+          window.ysOpenSignupWizard();
+          return;
+        }
+        return _v29OrigOpenModal.apply(this, arguments);
+      };
+    }
   })();
 </script>
 

@@ -1,9 +1,8 @@
 {
-  "version": "v28.4",
-  "title": "Your Socially V28.4",
-  "notes": "নতুন অ্যাকাউন্টের খালি চ্যাট লিস্ট ফিক্স (শুধু Friend বা চ্যাট থাকলেই দেখাবে), ডান পাশের ভাসমান স্ক্রল আইকন ও স্ক্রলবার সরানো হয়েছে, অ্যাপ ওপেনিং স্পিড অনেক দ্রুত করা হয়েছে, Facebook-স্টাইল Continue সাইনআপ এবং ব্যাকগ্রাউন্ডে কল এলে ফুল-স্ক্রিন নোটিফিকেশন (Answer/Decline)।",
-  "sizeBytes": 976472,
-  "sizeKB": 954,
-  "sizeLabel": "954 KB",
+  "version": "v29.1",
+  "title": "Your Socially V29.1",
+  "sizeBytes": 1007956,
+  "sizeKB": 984,
+  "sizeLabel": "984 KB",
   "forceUpdate": true
 }
