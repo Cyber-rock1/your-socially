@@ -512,9 +512,6 @@
             <i data-lucide="users" class="w-5 h-5"></i>
             <span id="badge-friends" class="hidden absolute top-2 right-2 min-w-[16px] h-[16px] px-1 text-[10px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center">0</span>
           </button>
-          <button data-tab="watch" id="nav-watch-btn" onclick="switchTab('watch')" class="nav-tab px-4 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3A3B3C] rounded-lg transition" title="Pages">
-            <i data-lucide="flag" class="w-5 h-5"></i>
-          </button>
           <button data-tab="marketplace" id="nav-marketplace-btn" onclick="switchTab('marketplace')" class="nav-tab px-4 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[#3A3B3C] rounded-lg transition" title="Marketplace">
             <i data-lucide="store" class="w-5 h-5"></i>
           </button>
@@ -581,10 +578,6 @@
           <button onclick="openMessagesDrawer()" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-medium">
             <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400"><i data-lucide="phone-call" class="w-4 h-4"></i></span>
             Inbox &amp; Calls
-          </button>
-          <button id="side-watch-btn" onclick="switchTab('watch')" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-medium">
-            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400"><i data-lucide="play-square" class="w-4 h-4"></i></span>
-            Watch &amp; Reels
           </button>
           <button id="side-marketplace-btn" onclick="switchTab('marketplace')" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E4E6EB]/70 dark:hover:bg-[#3A3B3C] transition text-sm font-medium">
             <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400"><i data-lucide="store" class="w-4 h-4"></i></span>
@@ -656,7 +649,6 @@
     <!-- Mobile Bottom Navigation (Authentic Facebook 6-Icon Bar) -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-[#1C1D1E]/95 backdrop-blur border-t border-gray-200 dark:border-[#3E4042] flex items-center justify-around px-1">
       <button data-mtab="feed" onclick="switchTab('feed')" class="mnav-tab flex items-center justify-center flex-1 h-full" title="Home"><i data-lucide="home" class="w-6 h-6"></i></button>
-      <button data-mtab="watch" onclick="switchTab('watch')" class="mnav-tab flex items-center justify-center flex-1 h-full" title="Pages"><i data-lucide="flag" class="w-6 h-6"></i></button>
       <button data-mtab="friends" onclick="switchTab('friends')" class="mnav-tab flex items-center justify-center flex-1 h-full relative" title="Friends">
         <i data-lucide="users" class="w-6 h-6"></i>
         <span id="mbadge-friends" class="hidden absolute top-1.5 right-3 min-w-[16px] h-[16px] px-1 text-[9px] font-bold rounded-full bg-red-500 text-white flex items-center justify-center ring-2 ring-white dark:ring-[#1C1D1E]">0</span>
@@ -1958,7 +1950,7 @@
 
       if (activeTab === 'feed') view.innerHTML = renderFeedHtml();
       else if (activeTab === 'friends') view.innerHTML = renderFriendsHtml();
-      else if (activeTab === 'watch') view.innerHTML = renderWatchHtml();
+      else if (activeTab === 'watch' || activeTab === 'pages' || activeTab === 'reels') { activeTab = 'feed'; view.innerHTML = renderFeedHtml(); }
       else if (activeTab === 'marketplace') view.innerHTML = renderMarketplaceHtml();
       else if (activeTab === 'notifications') view.innerHTML = renderNotificationsHtml();
       else if (activeTab === 'profile') view.innerHTML = renderProfileHtml('posts');
@@ -2797,11 +2789,6 @@
           </button>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="switchTab('watch')" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
-              <i data-lucide="play-square" class="w-6 h-6 text-purple-600 mb-2"></i>
-              <div class="font-bold text-sm">Reels &amp; Watch</div>
-              <div class="text-[11px] text-gray-500">Watch videos</div>
-            </button>
             <button onclick="switchTab('friends')" class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] text-left digital-card">
               <i data-lucide="users" class="w-6 h-6 text-blue-600 mb-2"></i>
               <div class="font-bold text-sm">Friends</div>
@@ -3216,7 +3203,7 @@
     };
 
     // ---- Feed & Social Interactions ----
-    window.switchTab = function(tab) { activeTab = tab; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    window.switchTab = function(tab) { if (tab === 'watch' || tab === 'pages' || tab === 'reels') tab = 'feed'; activeTab = tab; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     window.handleSearch = function(val) {
       searchQuery = val;
       if (activeTab !== 'feed') activeTab = 'feed';
@@ -4626,7 +4613,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.2';
+    const APP_BUILD_VERSION = 'v29.3';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -14165,7 +14152,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-2';
+        const ACTIVE_CACHE = 'your-socially-v29-3';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -16752,6 +16739,451 @@ setTimeout(updateInstallButtonsVisibility, 300);
         return _v29OrigOpenModal.apply(this, arguments);
       };
     }
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V29.3: Real Two-Way Friend Requests (Firestore Sync), Accurate Friend Counts, Clean Chat List & Removed Reels/Pages ===================== -->
+<style id="ys-v293-styles">
+  #nav-watch-btn, #side-watch-btn, [data-mtab="watch"], [data-tab="watch"], [data-mtab="pages"], [data-tab="pages"] {
+    display: none !important;
+  }
+  .ys-nav-fr-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 18px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background: #EF4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 17px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(239,68,68,.45);
+    pointer-events: none;
+  }
+</style>
+
+<script id="ys-v293-script">
+  (function() {
+    function _normId(v) { return String(v || '').trim(); }
+    function _arr(a) { return Array.isArray(a) ? a.map(_normId).filter(Boolean) : []; }
+    function _uniq(a) { return Array.from(new Set(_arr(a))); }
+    function _meObj() {
+      if (typeof loggedInUserId === 'undefined' || !loggedInUserId) return null;
+      return (state.users || []).find(u => u && _normId(u.id) === _normId(loggedInUserId)) || null;
+    }
+    function _userObj(uid) {
+      const id = _normId(uid);
+      if (!id) return null;
+      return (state.users || []).find(u => u && _normId(u.id) === id) || null;
+    }
+    function _firestoreArrUnion(val) {
+      try {
+        if (window.firebase && firebase.firestore && firebase.firestore.FieldValue && firebase.firestore.FieldValue.arrayUnion) {
+          return firebase.firestore.FieldValue.arrayUnion(val);
+        }
+      } catch (_) {}
+      return null;
+    }
+    function _firestoreArrRemove(val) {
+      try {
+        if (window.firebase && firebase.firestore && firebase.firestore.FieldValue && firebase.firestore.FieldValue.arrayRemove) {
+          return firebase.firestore.FieldValue.arrayRemove(val);
+        }
+      } catch (_) {}
+      return null;
+    }
+    function _syncUserSocialFields(u) {
+      if (!u || !u.id) return;
+      if (typeof cloudSaveUser === 'function') {
+        try { cloudSaveUser(u); } catch (_) {}
+      }
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try {
+          fbDb.collection('users').doc(_normId(u.id)).set({
+            friends: _uniq(u.friends),
+            incomingRequests: _uniq(u.incomingRequests),
+            sentRequests: _uniq(u.sentRequests)
+          }, { merge: true }).catch(() => {});
+        } catch (_) {}
+      }
+    }
+    function _pushCloudNotif(targetUid, text, icon, fromUid) {
+      const n = {
+        id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+        userId: _normId(targetUid),
+        targetUserId: _normId(targetUid),
+        fromUserId: _normId(fromUid || loggedInUserId),
+        text: text,
+        time: 'Just now',
+        timestamp: Date.now(),
+        read: false,
+        icon: icon || 'user-plus'
+      };
+      if (!Array.isArray(state.notifications)) state.notifications = [];
+      state.notifications.unshift(n);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('notifications').doc(n.id).set(n, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+    }
+
+    // ---- Real Per-User Social Relationship Helpers ----
+    window.ysGetFriendsList = function(uid) {
+      const targetId = _normId(uid || (typeof loggedInUserId !== 'undefined' ? loggedInUserId : ''));
+      const u = _userObj(targetId);
+      if (!u) return [];
+      const set = new Set(_arr(u.friends));
+      // Mutual safety: also include any user whose own `friends` list contains targetId
+      (state.users || []).forEach(other => {
+        if (!other || _normId(other.id) === targetId) return;
+        if (_arr(other.friends).includes(targetId)) set.add(_normId(other.id));
+      });
+      return Array.from(set).filter(id => {
+        const o = _userObj(id);
+        return o && !o.banned && !(typeof isBlockedByMe === 'function' && targetId === _normId(loggedInUserId) && isBlockedByMe(id));
+      });
+    };
+
+    window.ysGetIncomingRequests = function() {
+      const me = _meObj();
+      if (!me) return [];
+      const myId = _normId(me.id);
+      const myFriends = new Set(window.ysGetFriendsList(myId));
+      const reqSet = new Set(_arr(me.incomingRequests));
+      // Also pick up any user whose `sentRequests` contains myId (even if my doc hasn't refreshed yet!)
+      (state.users || []).forEach(other => {
+        if (!other || _normId(other.id) === myId) return;
+        if (_arr(other.sentRequests).includes(myId)) reqSet.add(_normId(other.id));
+      });
+      return Array.from(reqSet).filter(id => {
+        if (myFriends.has(id)) return false;
+        const o = _userObj(id);
+        return o && !o.banned && !(typeof isBlockedByMe === 'function' && isBlockedByMe(id));
+      });
+    };
+
+    window.ysGetSentRequests = function() {
+      const me = _meObj();
+      if (!me) return [];
+      const myId = _normId(me.id);
+      const myFriends = new Set(window.ysGetFriendsList(myId));
+      const sentSet = new Set(_arr(me.sentRequests));
+      (state.users || []).forEach(other => {
+        if (!other || _normId(other.id) === myId) return;
+        if (_arr(other.incomingRequests).includes(myId)) sentSet.add(_normId(other.id));
+      });
+      return Array.from(sentSet).filter(id => {
+        if (myFriends.has(id)) return false;
+        const o = _userObj(id);
+        return o && !o.banned && !(typeof isBlockedByMe === 'function' && isBlockedByMe(id));
+      });
+    };
+
+    window.ysAreFriends = function(uidA, uidB) {
+      return window.ysGetFriendsList(uidA).includes(_normId(uidB));
+    };
+
+    // Sync legacy boolean flags inside state.users for `loggedInUserId` so every older UI piece stays accurate
+    function syncLegacyFlagsForMe() {
+      const me = _meObj();
+      if (!me) return;
+      const myId = _normId(me.id);
+      const frSet = new Set(window.ysGetFriendsList(myId));
+      const inSet = new Set(window.ysGetIncomingRequests());
+      const outSet = new Set(window.ysGetSentRequests());
+      (state.users || []).forEach(u => {
+        if (!u || _normId(u.id) === myId) return;
+        const id = _normId(u.id);
+        u.isFriend = frSet.has(id);
+        u.requestIncoming = inSet.has(id);
+        u.requestSent = outSet.has(id);
+      });
+    }
+
+    // ---- Real Two-Way Friend Actions (Synced to Firestore!) ----
+    window.sendFriendRequest = function(uid) {
+      const me = _meObj();
+      const target = _userObj(uid);
+      if (!me || !target) return;
+      if (typeof isOfficialBotUser === 'function' && isOfficialBotUser(target)) {
+        if (typeof showToast === 'function') showToast('Your Socially App একটি অফিসিয়াল বট — Friend Request পাঠানো যাবে না।', 'info');
+        return;
+      }
+      const myId = _normId(me.id);
+      const tId = _normId(target.id);
+      if (myId === tId) return;
+      if (window.ysAreFriends(myId, tId)) {
+        if (typeof showToast === 'function') showToast('You are already friends!', 'info');
+        return;
+      }
+      me.sentRequests = _uniq([..._arr(me.sentRequests), tId]);
+      target.incomingRequests = _uniq([..._arr(target.incomingRequests), myId]);
+      target.requestIncoming = true;
+      target.requestSent = false;
+
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        const uAddT = _firestoreArrUnion(tId);
+        const uAddM = _firestoreArrUnion(myId);
+        try {
+          if (uAddT && uAddM) {
+            fbDb.collection('users').doc(myId).set({ sentRequests: uAddT }, { merge: true }).catch(() => {});
+            fbDb.collection('users').doc(tId).set({ incomingRequests: uAddM }, { merge: true }).catch(() => {});
+          } else {
+            _syncUserSocialFields(me);
+            _syncUserSocialFields(target);
+          }
+        } catch (_) {
+          _syncUserSocialFields(me);
+          _syncUserSocialFields(target);
+        }
+      }
+      _pushCloudNotif(tId, `${me.name} sent you a friend request.`, 'user-plus', myId);
+      syncLegacyFlagsForMe();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+      if (typeof showToast === 'function') showToast(`Friend request sent to ${target.name}!`, 'success');
+    };
+
+    window.cancelFriendRequest = function(uid) {
+      const me = _meObj();
+      const target = _userObj(uid);
+      if (!me || !target) return;
+      const myId = _normId(me.id);
+      const tId = _normId(target.id);
+      me.sentRequests = _arr(me.sentRequests).filter(x => x !== tId);
+      target.incomingRequests = _arr(target.incomingRequests).filter(x => x !== myId);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        const rT = _firestoreArrRemove(tId);
+        const rM = _firestoreArrRemove(myId);
+        try {
+          if (rT && rM) {
+            fbDb.collection('users').doc(myId).set({ sentRequests: rT }, { merge: true }).catch(() => {});
+            fbDb.collection('users').doc(tId).set({ incomingRequests: rM }, { merge: true }).catch(() => {});
+          } else {
+            _syncUserSocialFields(me);
+            _syncUserSocialFields(target);
+          }
+        } catch (_) {}
+      }
+      syncLegacyFlagsForMe();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+      if (typeof showToast === 'function') showToast('Friend request cancelled.', 'info');
+    };
+
+    window.acceptFriend = function(uid) {
+      const me = _meObj();
+      const sender = _userObj(uid);
+      if (!me || !sender) return;
+      const myId = _normId(me.id);
+      const sId = _normId(sender.id);
+      me.friends = _uniq([..._arr(me.friends), sId]);
+      sender.friends = _uniq([..._arr(sender.friends), myId]);
+      me.incomingRequests = _arr(me.incomingRequests).filter(x => x !== sId);
+      me.sentRequests = _arr(me.sentRequests).filter(x => x !== sId);
+      sender.sentRequests = _arr(sender.sentRequests).filter(x => x !== myId);
+      sender.incomingRequests = _arr(sender.incomingRequests).filter(x => x !== myId);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try {
+          fbDb.collection('users').doc(myId).set({
+            friends: _uniq(me.friends),
+            incomingRequests: _uniq(me.incomingRequests),
+            sentRequests: _uniq(me.sentRequests)
+          }, { merge: true }).catch(() => {});
+          fbDb.collection('users').doc(sId).set({
+            friends: _uniq(sender.friends),
+            incomingRequests: _uniq(sender.incomingRequests),
+            sentRequests: _uniq(sender.sentRequests)
+          }, { merge: true }).catch(() => {});
+        } catch (_) {}
+      }
+      _pushCloudNotif(sId, `${me.name} accepted your friend request!`, 'user-check', myId);
+      syncLegacyFlagsForMe();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+      if (typeof showToast === 'function') showToast(`You and ${sender.name} are now friends!`, 'success');
+    };
+
+    window.declineFriend = function(uid) {
+      const me = _meObj();
+      const sender = _userObj(uid);
+      if (!me || !sender) return;
+      const myId = _normId(me.id);
+      const sId = _normId(sender.id);
+      me.incomingRequests = _arr(me.incomingRequests).filter(x => x !== sId);
+      sender.sentRequests = _arr(sender.sentRequests).filter(x => x !== myId);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try {
+          fbDb.collection('users').doc(myId).set({ incomingRequests: _uniq(me.incomingRequests) }, { merge: true }).catch(() => {});
+          fbDb.collection('users').doc(sId).set({ sentRequests: _uniq(sender.sentRequests) }, { merge: true }).catch(() => {});
+        } catch (_) {}
+      }
+      syncLegacyFlagsForMe();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+      if (typeof showToast === 'function') showToast('Friend request removed.', 'info');
+    };
+
+    window.unfriendUser = function(uid) {
+      const me = _meObj();
+      const other = _userObj(uid);
+      if (!me || !other) return;
+      const myId = _normId(me.id);
+      const oId = _normId(other.id);
+      me.friends = _arr(me.friends).filter(x => x !== oId);
+      other.friends = _arr(other.friends).filter(x => x !== myId);
+      _syncUserSocialFields(me);
+      _syncUserSocialFields(other);
+      syncLegacyFlagsForMe();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+      if (typeof showToast === 'function') showToast(`Removed ${other.name} from friends.`, 'info');
+    };
+
+    // ---- Enhanced Friends Badge & Live Count Updater ----
+    function updateFriendsNavBadge() {
+      const incCount = window.ysGetIncomingRequests().length;
+      const frCount = window.ysGetFriendsList().length;
+      // Update bottom nav & desktop nav Friends tab badges
+      document.querySelectorAll('[data-mtab="friends"], [data-tab="friends"]').forEach(btn => {
+        btn.style.position = 'relative';
+        let b = btn.querySelector('.ys-nav-fr-badge');
+        if (incCount > 0) {
+          if (!b) {
+            b = document.createElement('span');
+            b.className = 'ys-nav-fr-badge';
+            btn.appendChild(b);
+          }
+          b.textContent = incCount > 99 ? '99+' : String(incCount);
+        } else if (b) {
+          b.remove();
+        }
+      });
+      // Update Menu Friends card subtitle if visible
+      document.querySelectorAll('button[onclick*="switchTab(\'friends\')"], button[onclick*="switchTab(\"friends\")"]').forEach(card => {
+        const sub = card.querySelector('.text-\[11px\]');
+        if (sub && sub.textContent.toLowerCase().includes('request')) {
+          sub.textContent = incCount > 0
+            ? `${frCount} friends · ${incCount} new request${incCount > 1 ? 's' : ''}`
+            : `${frCount} friend${frCount === 1 ? '' : 's'}`;
+        }
+      });
+    }
+
+    // ---- Clean Chat List Fix: Confirming a Friend Request does NOT dump empty thread into Chat List! ----
+    function hasRealConversation(otherUid) {
+      if (!otherUid || typeof loggedInUserId === 'undefined' || !loggedInUserId) return false;
+      const uid = _normId(otherUid);
+      const myId = _normId(loggedInUserId);
+      if (!uid || uid === myId) return false;
+      const list = (state.messages && Array.isArray(state.messages[uid])) ? state.messages[uid] : [];
+      return list.some(m => {
+        if (!m || m.deletedForMe) return false;
+        if (m.to) {
+          return (_normId(m.from) === myId && _normId(m.to) === uid) ||
+                 (_normId(m.from) === uid && _normId(m.to) === myId);
+        }
+        return _normId(m.from) === myId || _normId(m.from) === uid;
+      });
+    }
+
+    const _v293PrevRenderMsg = window.renderMessagesModal;
+    window.renderMessagesModal = function() {
+      syncLegacyFlagsForMe();
+      if (typeof _v293PrevRenderMsg === 'function') _v293PrevRenderMsg();
+      const q = (typeof chatSearchQuery !== 'undefined' ? String(chatSearchQuery || '') : '').trim();
+      if (q) return;
+      const threadsEl = document.getElementById('msg-threads');
+      if (!threadsEl) return;
+
+      // Full-width Inbox Chat List rows: show ONLY people you actually have messages/calls with!
+      const rowBtns = Array.from(threadsEl.querySelectorAll('button[onclick*="openChatWith("]'))
+        .filter(btn => btn.className.includes('w-full'));
+      let visibleRows = 0;
+      rowBtns.forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        const m = oc.match(/openChatWith\(['"]([^'"]+)['"]\)/);
+        const uid = m ? m[1] : '';
+        const keep = hasRealConversation(uid);
+        btn.style.display = keep ? '' : 'none';
+        if (keep) visibleRows++;
+      });
+
+      threadsEl.querySelectorAll('.ys-empty-inbox-hint').forEach(el => el.remove());
+      if (visibleRows === 0) {
+        const hint = document.createElement('div');
+        hint.className = 'ys-empty-inbox-hint text-center py-10 px-4 text-xs text-gray-400';
+        hint.innerHTML = '<div class="text-2xl mb-2">💬</div><div class="font-bold text-gray-200 mb-1">No conversations yet</div><div>Send a message to a friend from the <b>Friends</b> tab or search by <b>ID Code</b> above.</div>';
+        threadsEl.appendChild(hint);
+      }
+    };
+
+    // ---- Wrap renderApp so legacy flags & Friends count/badges ALWAYS stay synced ----
+    const _v293PrevRenderApp = window.renderApp;
+    window.renderApp = function() {
+      syncLegacyFlagsForMe();
+      if (typeof _v293PrevRenderApp === 'function') _v293PrevRenderApp.apply(this, arguments);
+      // Ensure Reels/Pages stay hidden if anything re-renders them
+      if (typeof activeTab !== 'undefined' && (activeTab === 'watch' || activeTab === 'pages' || activeTab === 'reels')) {
+        activeTab = 'feed';
+      }
+      updateFriendsNavBadge();
+      // If on Profile view, ensure displayed Friend count matches real mutual friends count
+      try {
+        const frCount = window.ysGetFriendsList().length;
+        document.querySelectorAll('[data-ys-friends-count]').forEach(el => { el.textContent = String(frCount); });
+      } catch (_) {}
+    };
+
+    // ---- Live Firestore listener for friend requests / friend list updates (real-time across devices!) ----
+    let _v293SocialUnsub = null;
+    function attachRealtimeSocialSync() {
+      if (_v293SocialUnsub || typeof fbDb === 'undefined' || !fbDb) return;
+      try {
+        _v293SocialUnsub = fbDb.collection('users').onSnapshot(snap => {
+          let changed = false;
+          snap.docChanges().forEach(chg => {
+            const d = chg.doc.data();
+            if (!d || !d.id) return;
+            const idx = (state.users || []).findIndex(u => u && _normId(u.id) === _normId(d.id));
+            if (idx >= 0) {
+              const cur = state.users[idx];
+              const nextF = _uniq(d.friends);
+              const nextI = _uniq(d.incomingRequests);
+              const nextS = _uniq(d.sentRequests);
+              if (JSON.stringify(_uniq(cur.friends)) !== JSON.stringify(nextF) ||
+                  JSON.stringify(_uniq(cur.incomingRequests)) !== JSON.stringify(nextI) ||
+                  JSON.stringify(_uniq(cur.sentRequests)) !== JSON.stringify(nextS)) {
+                cur.friends = nextF;
+                cur.incomingRequests = nextI;
+                cur.sentRequests = nextS;
+                changed = true;
+              }
+            }
+          });
+          if (changed) {
+            syncLegacyFlagsForMe();
+            if (typeof saveState === 'function') saveState();
+            updateFriendsNavBadge();
+            if (typeof activeTab !== 'undefined' && activeTab === 'friends' && typeof renderApp === 'function') {
+              renderApp();
+            }
+          }
+        }, () => {});
+      } catch (_) {}
+    }
+
+    // Boot cleanly
+    setTimeout(() => {
+      syncLegacyFlagsForMe();
+      updateFriendsNavBadge();
+      attachRealtimeSocialSync();
+    }, 600);
+    setInterval(attachRealtimeSocialSync, 3500);
   })();
 </script>
 
