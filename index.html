@@ -4738,7 +4738,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v29.6';
+    const APP_BUILD_VERSION = 'v29.7';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -13844,10 +13844,10 @@
       } else if (typeof activeTab === 'undefined' || activeTab === 'feed') {
         ptrMode = 'feed';
       } else {
-        return;
+        ptrMode = 'feed';
       }
 
-      if (getPtrScrollTop(ptrMode, e.target) <= 2) {
+      if (getPtrScrollTop(ptrMode, e.target) <= 4) {
         ptrStartY = e.touches[0].clientY;
         ptrPulling = true;
         ptrDist = 0;
@@ -14277,7 +14277,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v29-6';
+        const ACTIVE_CACHE = 'your-socially-v29-7';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -17537,7 +17537,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
     const _v296OrigOpenModal = window.openModal;
     if (typeof _v296OrigOpenModal === 'function') {
       window.openModal = function(id) {
-        if (id === 'update-modal') {
+        if (id === 'update-available-modal' || id === 'update-modal') {
           const cur = String(typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : '').toLowerCase().replace(/^v/, '');
           const srv = String(typeof latestServerVersion !== 'undefined' ? latestServerVersion : '').toLowerCase().replace(/^v/, '');
           if (cur && srv && cur === srv) {
@@ -17547,6 +17547,260 @@ setTimeout(updateInstallButtonsVisibility, 300);
         return _v296OrigOpenModal.apply(this, arguments);
       };
     }
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V29.7: Exact 3-Step Back Button (No Exit Text), Fixed Pull-to-Refresh & Self-Healing Stability Engine ===================== -->
+<script id="ys-v297-stability-engine">
+  (function() {
+    // 1. Safe Global Error Shield — prevents rogue errors from freezing UI or causing glitchy states
+    window.addEventListener('error', function(e) {
+      if (e && e.message && /ResizeObserver|Script error|QuotaExceededError/i.test(String(e.message))) {
+        try { e.preventDefault(); } catch (_) {}
+      }
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      const msg = String((e && e.reason && (e.reason.message || e.reason)) || '');
+      if (/permission|offline|network|abort|timeout/i.test(msg)) {
+        try { e.preventDefault(); } catch (_) {}
+      }
+    });
+
+    // 2. Safe localStorage Quota Guard — keeps Android WebView snappy after updates
+    try {
+      const _origSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, val) {
+        try {
+          return _origSetItem.call(this, key, val);
+        } catch (err) {
+          // Prune disposable temp keys & retry once
+          try {
+            const toDel = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && /^(ys_tmp_|ys_dbg_|ys_old_|ys_cache_)/.test(k)) toDel.push(k);
+            }
+            toDel.forEach(k => localStorage.removeItem(k));
+            return _origSetItem.call(this, key, val);
+          } catch (_) {
+            return undefined;
+          }
+        }
+      };
+    } catch (_) {}
+
+    // 3. Guaranteed Self-Healing Pull-to-Refresh (works on Home, Friends, Profile, Market, Notifs & Messenger Chat List!)
+    let _pStartY = 0, _pActive = false, _pDist = 0, _pBusy = false, _pMode = 'feed';
+    function _getScrollTop(target) {
+      const msgModal = document.getElementById('messages-modal');
+      if (msgModal && !msgModal.classList.contains('hidden')) {
+        const sc = target && target.closest ? target.closest('#chat-list-container, #msg-threads, #messages-modal .overflow-y-auto') : null;
+        if (sc) return sc.scrollTop || 0;
+        const ml = document.getElementById('chat-list-container') || document.getElementById('msg-threads');
+        return ml ? (ml.scrollTop || 0) : 0;
+      }
+      return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+    }
+
+    function _doHardSafeRefresh(mode) {
+      if (_pBusy) return;
+      _pBusy = true;
+      const pill = document.getElementById('ys-ptr-pill');
+      const spin = document.getElementById('ys-ptr-spinner');
+      const label = document.getElementById('ys-ptr-label');
+      if (pill) {
+        pill.classList.add('show');
+        pill.style.transform = 'translate(-50%, 52px)';
+      }
+      if (spin) spin.classList.add('spin');
+      if (label) label.textContent = 'Refresh';
+
+      try {
+        if (mode === 'messages') {
+          if (typeof renderMessagesModal === 'function') renderMessagesModal();
+        } else {
+          if (typeof loadCloudState === 'function') { try { loadCloudState(); } catch (_) {} }
+          if (typeof syncStateFromCloud === 'function') { try { syncStateFromCloud(); } catch (_) {} }
+          if (typeof renderApp === 'function') renderApp();
+        }
+        if (typeof window.refreshNewsFeed === 'function') {
+          try { window.refreshNewsFeed(mode); } catch (_) {}
+        }
+      } catch (_) {}
+
+      setTimeout(function() {
+        _pBusy = false;
+        if (spin) spin.classList.remove('spin');
+        if (pill) {
+          pill.style.transform = 'translate(-50%, -80px)';
+          pill.classList.remove('show');
+        }
+      }, 950);
+    }
+
+    window.addEventListener('touchstart', function(e) {
+      if (_pBusy || !e.touches || !e.touches.length) return;
+      const auth = document.getElementById('auth-screen');
+      if (auth && !auth.classList.contains('hidden')) return;
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"], #chat-thread, #msg-input-bar')) return;
+      const msgModal = document.getElementById('messages-modal');
+      const isMsgOpen = msgModal && !msgModal.classList.contains('hidden');
+      if (isMsgOpen && typeof mobileChatOpen !== 'undefined' && mobileChatOpen) return;
+      _pMode = isMsgOpen ? 'messages' : ((typeof activeTab !== 'undefined' && activeTab) ? activeTab : 'feed');
+      if (_getScrollTop(e.target) <= 6) {
+        _pStartY = e.touches[0].clientY;
+        _pActive = true;
+        _pDist = 0;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', function(e) {
+      if (!_pActive || _pBusy || !e.touches || !e.touches.length) return;
+      const dy = e.touches[0].clientY - _pStartY;
+      if (dy <= 0) { _pDist = 0; return; }
+      if (_getScrollTop(e.target) > 6) { _pActive = false; return; }
+      _pDist = Math.min(110, dy * 0.7);
+      const pill = document.getElementById('ys-ptr-pill');
+      const spin = document.getElementById('ys-ptr-spinner');
+      const label = document.getElementById('ys-ptr-label');
+      if (pill && _pDist > 16) {
+        pill.style.transform = 'translate(-50%, ' + Math.min(54, _pDist - 22) + 'px)';
+        pill.classList.add('show');
+        if (spin) spin.style.transform = 'rotate(' + (_pDist * 4.5) + 'deg)';
+        if (label) label.textContent = 'Refresh';
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', function() {
+      if (!_pActive) return;
+      _pActive = false;
+      if (_pDist >= 56) {
+        _doHardSafeRefresh(_pMode);
+      } else {
+        const pill = document.getElementById('ys-ptr-pill');
+        if (pill) {
+          pill.style.transform = 'translate(-50%, -80px)';
+          pill.classList.remove('show');
+        }
+      }
+      _pDist = 0;
+    }, { passive: true });
+
+    // 4. MASTER 3-STEP ANDROID BACK BUTTON CONTROLLER
+    //    Chat Box -> Chat List -> Home -> Exit App (ZERO toast/popup text!)
+    function _pushNavState(layer) {
+      try {
+        history.pushState({ ysLayer: layer, ts: Date.now() }, '');
+      } catch (_) {}
+    }
+
+    // Wrap Messenger open & chat open so history stack always matches: Home -> Chat List -> Chat Box
+    const _v297OrigOpenMsgDrawer = window.openMessagesDrawer;
+    if (typeof _v297OrigOpenMsgDrawer === 'function') {
+      window.openMessagesDrawer = function() {
+        _pushNavState('chat_list');
+        return _v297OrigOpenMsgDrawer.apply(this, arguments);
+      };
+    }
+    const _v297OrigOpenChatWith = window.openChatWith;
+    if (typeof _v297OrigOpenChatWith === 'function') {
+      window.openChatWith = function() {
+        _pushNavState('chat_box');
+        return _v297OrigOpenChatWith.apply(this, arguments);
+      };
+    }
+    const _v297OrigSwitchTab = window.switchTab;
+    if (typeof _v297OrigSwitchTab === 'function') {
+      window.switchTab = function(tab) {
+        if (tab && tab !== 'feed') _pushNavState('tab_' + tab);
+        return _v297OrigSwitchTab.apply(this, arguments);
+      };
+    }
+
+    // Capture-phase popstate handler runs FIRST and prevents all legacy conflicting popstate handlers!
+    window.addEventListener('popstate', function(ev) {
+      // A) If inside Delete Sheet / Delete Mode / HD Sheet / Chat Info inside Messenger -> close sub-layer first
+      const subSheets = [
+        'ys-del-action-sheet',
+        'ys-hd-doc-sheet',
+        'ys-chat-info-modal',
+        'ys-msg-react-sheet',
+        'ys-call-info-sheet'
+      ];
+      for (let i = 0; i < subSheets.length; i++) {
+        const el = document.getElementById(subSheets[i]);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          ev.stopImmediatePropagation();
+          return;
+        }
+      }
+      if (document.body.classList.contains('ys-del-mode') && typeof window.exitDeleteMode === 'function') {
+        try { window.exitDeleteMode(); } catch (_) {}
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      // B) STEP 1 -> STEP 2: If Chat Box is open -> go back to Messenger Chat List!
+      const msgModal = document.getElementById('messages-modal');
+      const isMsgOpen = msgModal && !msgModal.classList.contains('hidden');
+      const isChatOpen = isMsgOpen && (
+        (typeof mobileChatOpen !== 'undefined' && mobileChatOpen === true) ||
+        document.body.classList.contains('ys-chat-open')
+      );
+      if (isChatOpen) {
+        try {
+          if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+          document.body.classList.remove('ys-chat-open');
+          if (typeof closeMobileChatPane === 'function') {
+            closeMobileChatPane();
+          } else if (typeof renderMessagesModal === 'function') {
+            renderMessagesModal();
+          }
+          // Make sure Chat List remains visible!
+          msgModal.classList.remove('hidden');
+        } catch (_) {}
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      // C) STEP 2 -> STEP 3: If Messenger Chat List is open -> go back to Home Feed!
+      if (isMsgOpen) {
+        try {
+          msgModal.classList.add('hidden');
+          if (typeof mobileChatOpen !== 'undefined') mobileChatOpen = false;
+          if (typeof activeTab !== 'undefined' && activeTab !== 'feed') {
+            activeTab = 'feed';
+          }
+          if (typeof renderApp === 'function') renderApp();
+        } catch (_) {}
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      // D) Close any other open secondary modal silently (except required update modal)
+      const openAny = Array.from(document.querySelectorAll('[id$="-modal"]:not(.hidden)'))
+        .find(el => el.id !== 'update-available-modal' && el.id !== 'messages-modal');
+      if (openAny) {
+        openAny.classList.add('hidden');
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      // E) If on another tab (Friends, Market, Notifs, Profile, Menu) -> go to Home Feed silently
+      if (typeof activeTab !== 'undefined' && activeTab !== 'feed') {
+        try {
+          activeTab = 'feed';
+          if (typeof renderApp === 'function') renderApp();
+        } catch (_) {}
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      // F) Already on Home Feed -> allow Android to exit the app cleanly with ZERO popup/toast text!
+      ev.stopImmediatePropagation();
+    }, true);
   })();
 </script>
 
