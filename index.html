@@ -2098,10 +2098,10 @@
       });
       if (Array.isArray(window._ysFeedOrder) && window._ysFeedOrder.length > 0) {
         const _orderMap = new Map();
-        window._ysFeedOrder.forEach((id, idx) => _orderMap.set(id, idx));
+        window._ysFeedOrder.forEach((id, idx) => _orderMap.set(String(id), idx));
         posts.sort((a, b) => {
-          const ia = _orderMap.has(a.id) ? _orderMap.get(a.id) : 999999;
-          const ib = _orderMap.has(b.id) ? _orderMap.get(b.id) : 999999;
+          const ia = _orderMap.has(String(a.id)) ? _orderMap.get(String(a.id)) : 999999;
+          const ib = _orderMap.has(String(b.id)) ? _orderMap.get(String(b.id)) : 999999;
           if (ia !== ib) return ia - ib;
           return (window.ysExtractPostTs ? window.ysExtractPostTs(b) : 0) - (window.ysExtractPostTs ? window.ysExtractPostTs(a) : 0);
         });
@@ -2677,17 +2677,19 @@
       return `
         <div class="flex flex-col gap-4">
           <div class="bg-white dark:bg-[#242526] rounded-3xl overflow-hidden border border-gray-200 dark:border-[#3E4042] digital-card">
-            <!-- Facebook-style Full-Bleed Cover Photo -->
-            <div class="h-48 sm:h-56 w-full relative bg-gradient-to-br from-blue-600 to-indigo-800">
+            <!-- Facebook-style Full-Bleed Cover Photo (tap anywhere or camera button to upload!) -->
+            <div class="h-48 sm:h-56 w-full relative bg-gradient-to-br from-blue-600 to-indigo-800 overflow-hidden">
               <img id="my-cover-img" src="${escapeHtml(me.coverPhoto || COVER_IMG)}" alt="Cover" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-              <input id="cover-file-input" type="file" accept="image/*" style="position:fixed;top:-9999px;left:-9999px;opacity:0;" onchange="uploadProfileImage(event, 'coverPhoto')" />
-              <button type="button" onclick="triggerCoverUpload()" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white dark:bg-[#3A3B3C] hover:opacity-90 text-gray-900 dark:text-white flex items-center justify-center shadow-lg transition active:scale-95" title="Edit Cover Photo">
-                <i data-lucide="camera" class="w-5 h-5"></i>
-              </button>
+              <input id="cover-file-input" type="file" accept="image/*" class="sr-only" style="position:fixed;width:1px;height:1px;top:-9999px;left:-9999px;opacity:0;" onchange="uploadProfileImage(event, 'coverPhoto')" />
+              <label for="cover-file-input" class="absolute inset-0 z-10 cursor-pointer flex items-end justify-end p-3" title="Upload Cover Photo">
+                <span class="w-10 h-10 rounded-full bg-white dark:bg-[#3A3B3C] text-gray-900 dark:text-white flex items-center justify-center shadow-lg border border-black/10 dark:border-white/15 active:scale-95 transition">
+                  <i data-lucide="camera" class="w-5 h-5"></i>
+                </span>
+              </label>
             </div>
 
             <!-- Centered Facebook-style Profile Identity -->
-            <div class="px-5 pb-5 relative text-center">
+            <div class="px-5 pb-5 relative z-20 text-center">
               <div class="-mt-16 mb-2.5 flex justify-center">
                 <div class="relative p-1.5 rounded-full bg-white dark:bg-[#242526] shadow-xl">
                   <div class="relative inline-block">${avatarHtml(me, 'w-32 h-32 text-3xl')}<span class="ys-presence-dot absolute bottom-2 right-2 w-5 h-5 rounded-full bg-[#24B44C] ring-4 ring-white dark:ring-[#242526] shadow-sm" data-ys-uid="${escapeHtml(me.id)}" title="Online"></span></div>
@@ -2831,7 +2833,7 @@
         <div class="flex flex-col gap-4">
           <div class="bg-white dark:bg-[#242526] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#3E4042] shadow-sm">
             <div class="h-44 sm:h-52 w-full relative">
-              <img src="${escapeHtml(u.coverPhoto || COVER_IMG)}" alt="Cover" class="w-full h-full object-cover" />
+              <img src="${escapeHtml(u.coverPhoto || COVER_IMG)}" alt="Cover" class="w-full h-full object-cover" onerror="this.style.display='none'" />
               <div class="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 pointer-events-none"></div>
               <button onclick="goBackFromProfile()" aria-label="Back" class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/75 text-white text-xs font-bold backdrop-blur-md border border-white/15 shadow-lg active:scale-95 transition-transform">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -4738,7 +4740,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v30.1';
+    const APP_BUILD_VERSION = 'v30.4';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -7406,7 +7408,9 @@
             id: 'n_cmt_' + Date.now(),
             userId: post.userId,
             actorId: me.id,
+            fromUserId: me.id,
             actorName: me.name,
+            postId: post.id,
             type: 'comment',
             text: `${me.name} commented on your post: "${txt.slice(0, 60)}"`,
             time: 'Just now',
@@ -14277,7 +14281,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v30-1';
+        const ACTIVE_CACHE = 'your-socially-v30-4';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -15816,20 +15820,31 @@ setTimeout(updateInstallButtonsVisibility, 300);
     }
 
     // ---- 4. Mention & Comment Private Notification Helper ----
-    window.ysNotifyUserPrivate = function(toUserId, text, type) {
+    window.ysNotifyUserPrivate = function(toUserId, text, type, extra) {
       if (!toUserId || typeof state === 'undefined') return;
       if (!Array.isArray(state.notifications)) state.notifications = [];
+      const ex = (extra && typeof extra === 'object') ? extra : {};
+      const actorId = String(ex.actorId || ex.fromUserId || (typeof loggedInUserId !== 'undefined' ? loggedInUserId : '') || '');
       const nObj = {
         id: 'n' + Date.now() + Math.random().toString(36).slice(2, 5),
         userId: String(toUserId),
         toUserId: String(toUserId),
+        actorId: actorId,
+        fromUserId: actorId,
+        actorName: String(ex.actorName || ''),
+        postId: ex.postId ? String(ex.postId) : '',
         type: type || 'activity',
+        icon: ex.icon || (type === 'profile_photo' ? 'camera' : (type === 'mention' ? 'at-sign' : 'bell')),
         text: String(text || ''),
         time: 'Just now',
+        createdAt: Date.now(),
         ts: Date.now(),
         read: false
       };
       state.notifications.unshift(nObj);
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('notifications').doc(nObj.id).set(nObj, { merge: true }).catch(() => {}); } catch (_) {}
+      }
       if (typeof saveState === 'function') saveState();
       if (typeof updateBadges === 'function') updateBadges();
     };
@@ -15848,7 +15863,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
               (latest.text.toLowerCase().includes('@' + String(u.handle || '').replace(/^@/, '').toLowerCase()) ||
                latest.text.toLowerCase().includes('@' + String(u.name || '').toLowerCase().split(' ')[0]))
             );
-            mentioned.forEach(u => window.ysNotifyUserPrivate(u.id, `${me.name} mentioned you in a post.`, 'mention'));
+            mentioned.forEach(u => window.ysNotifyUserPrivate(u.id, `${me.name} mentioned you in a post.`, 'mention', { actorId: me.id, fromUserId: me.id, actorName: me.name, postId: latest.id }));
           }
         } catch (_) {}
         return res;
@@ -17041,6 +17056,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
         id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
         userId: _normId(targetUid),
         targetUserId: _normId(targetUid),
+        actorId: _normId(fromUid || loggedInUserId),
         fromUserId: _normId(fromUid || loggedInUserId),
         text: text,
         time: 'Just now',
@@ -17719,8 +17735,11 @@ setTimeout(updateInstallButtonsVisibility, 300);
         if (mode === 'messages') {
           if (typeof renderMessagesModal === 'function') renderMessagesModal();
         } else {
-          if (typeof loadCloudState === 'function') { try { loadCloudState(); } catch (_) {} }
-          if (typeof syncStateFromCloud === 'function') { try { syncStateFromCloud(); } catch (_) {} }
+          if (mode === 'feed') {
+            if (typeof window.ysRotateHomeFeedNow === 'function') {
+              try { window.ysRotateHomeFeedNow(); } catch (_) {}
+            }
+          }
           if (typeof renderApp === 'function') renderApp();
         }
         if (typeof window.refreshNewsFeed === 'function') {
@@ -18231,113 +18250,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
 </script>
 
 
-<!-- ===================== Your Socially V30.0: True Facebook-Style Feed Refresh Rotation & Permanent Stable Baseline ===================== -->
-<script id="ys-v300-feed-rotation">
-  (function() {
-    let _lastTopPostId = '';
-    let _feedOrderMap = null; // Stores shuffled order for Home Feed ONLY (Profile stays Pinned -> Newest!)
 
-    function _shufflePostsForFeed() {
-      if (typeof state === 'undefined' || !Array.isArray(state.posts) || state.posts.length < 2) {
-        return;
-      }
-      // Build list of valid visible post IDs
-      const ids = state.posts.filter(p => p && p.id).map(p => String(p.id));
-      if (ids.length < 2) return;
-
-      // Fisher-Yates shuffle
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = ids[i];
-        ids[i] = ids[j];
-        ids[j] = tmp;
-      }
-
-      // GUARANTEE the same post NEVER stays stuck at position #1 after a Refresh!
-      if (_lastTopPostId && ids[0] === _lastTopPostId) {
-        const swapIdx = 1 + Math.floor(Math.random() * (ids.length - 1));
-        const tmp = ids[0];
-        ids[0] = ids[swapIdx];
-        ids[swapIdx] = tmp;
-      }
-
-      _lastTopPostId = ids[0];
-      _feedOrderMap = new Map();
-      ids.forEach((id, idx) => _feedOrderMap.set(id, idx));
-
-      // Apply the rotated order ONLY in memory for Home Feed rendering
-      // (Profile always sorts explicitly by pinned/createdAt!)
-      const origById = new Map(state.posts.map(p => [String(p.id), p]));
-      const reordered = [];
-      ids.forEach(id => {
-        const p = origById.get(id);
-        if (p) reordered.push(p);
-      });
-      // Append any post without id safety
-      state.posts.forEach(p => {
-        if (p && (!p.id || !origById.has(String(p.id)))) reordered.push(p);
-      });
-      state.posts = reordered;
-    }
-
-    // Wrap refreshNewsFeed so EVERY Pull-to-Refresh on Home Feed rotates new/different posts to the top!
-    const _v300PrevRefresh = window.refreshNewsFeed;
-    window.refreshNewsFeed = function(mode) {
-      const m = mode || ((typeof activeTab !== 'undefined' && activeTab) ? activeTab : 'feed');
-      if (m === 'feed') {
-        // Track current top post before shuffling
-        if (Array.isArray(state.posts) && state.posts[0] && state.posts[0].id && !_lastTopPostId) {
-          _lastTopPostId = String(state.posts[0].id);
-        }
-        _shufflePostsForFeed();
-      }
-      let res;
-      if (typeof _v300PrevRefresh === 'function') {
-        res = _v300PrevRefresh.apply(this, arguments);
-      }
-      if (m === 'feed') {
-        // Re-apply after render in case cloud sync briefly overwrote order
-        if (typeof renderApp === 'function') renderApp();
-        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
-      }
-      return res;
-    };
-
-    // Also allow tapping Home button while already on Home Feed to refresh & rotate posts (like Facebook!)
-    const _v300PrevSwitchTab = window.switchTab;
-    if (typeof _v300PrevSwitchTab === 'function') {
-      window.switchTab = function(tab) {
-        if (tab === 'feed' && typeof activeTab !== 'undefined' && activeTab === 'feed') {
-          const msgModal = document.getElementById('messages-modal');
-          const msgHidden = !msgModal || msgModal.classList.contains('hidden');
-          if (msgHidden && (window.scrollY || 0) <= 20) {
-            window.refreshNewsFeed('feed');
-            return;
-          }
-        }
-        return _v300PrevSwitchTab.apply(this, arguments);
-      };
-    }
-
-    // Remember current top post on initial load so the very first refresh ALWAYS swaps to a different post
-    setTimeout(function() {
-      if (typeof state !== 'undefined' && Array.isArray(state.posts) && state.posts[0] && state.posts[0].id) {
-        _lastTopPostId = String(state.posts[0].id);
-      }
-    }, 500);
-
-    // Expose V30.0 health check helper for quick debugging
-    window.ysHealthCheck = function() {
-      return {
-        version: typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'unknown',
-        posts: (state && Array.isArray(state.posts)) ? state.posts.length : 0,
-        users: (state && Array.isArray(state.users)) ? state.users.length : 0,
-        friends: (typeof window.ysGetFriendsList === 'function') ? window.ysGetFriendsList().length : 0,
-        online: navigator.onLine
-      };
-    };
-  })();
-</script>
 
 
 <!-- ===================== Your Socially V30.1: Smart Home Feed Pagination (Scalable for Large User Bases) ===================== -->
@@ -18396,6 +18309,634 @@ setTimeout(updateInstallButtonsVisibility, 300);
     }
 
     setTimeout(applyFeedPagination, 600);
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.2: Master Home Feed Rotation Engine ===================== -->
+<script id="ys-v302-feed-rotation-master">
+  (function() {
+    let _lastTopPostId = '';
+    let _lastTopAuthorId = '';
+    let _v302Busy = false;
+
+    function _isVisibleFeedPost(p) {
+      if (!p || !p.id) return false;
+      try {
+        if (typeof getUser === 'function') {
+          const author = getUser(p.userId);
+          if (author && author.banned) return false;
+          if (author && typeof isBlockedByMe === 'function' && isBlockedByMe(author.id)) return false;
+        }
+      } catch (_) {}
+      return true;
+    }
+
+    function _getCurrentTopPost() {
+      if (typeof state === 'undefined' || !Array.isArray(state.posts)) return null;
+      if (Array.isArray(window._ysFeedOrder) && window._ysFeedOrder.length > 0) {
+        const firstId = String(window._ysFeedOrder[0]);
+        const found = state.posts.find(p => p && String(p.id) === firstId && _isVisibleFeedPost(p));
+        if (found) return found;
+      }
+      return state.posts.find(_isVisibleFeedPost) || null;
+    }
+
+    function _shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    window.ysRotateHomeFeedNow = function() {
+      if (typeof state === 'undefined' || !Array.isArray(state.posts)) return [];
+      const visible = state.posts.filter(_isVisibleFeedPost);
+      if (visible.length === 0) return [];
+
+      // Capture what is currently on screen BEFORE shuffling
+      const curTop = _getCurrentTopPost();
+      const prevId = _lastTopPostId || (curTop ? String(curTop.id) : '');
+      const prevAuthor = _lastTopAuthorId || (curTop ? String(curTop.userId || '') : '');
+
+      // Separate real people's posts from the Official App Bot announcement
+      const peoplePosts = visible.filter(p => String(p.userId || '') !== 'ys_official_bot');
+      const botPosts = visible.filter(p => String(p.userId || '') === 'ys_official_bot');
+
+      _shuffleArray(peoplePosts);
+      _shuffleArray(botPosts);
+
+      // Prefer a real person's post at #1 whenever people have posted
+      let ordered = peoplePosts.length > 0 ? peoplePosts.concat(botPosts) : botPosts.slice();
+
+      if (ordered.length > 1) {
+        // Guarantee a DIFFERENT post AND (if available) a DIFFERENT author lands at #1!
+        const firstMatchesPrev = (p) => String(p.id) === prevId || (prevAuthor && String(p.userId || '') === prevAuthor);
+        if (firstMatchesPrev(ordered[0])) {
+          let altIdx = ordered.findIndex((p, idx) =>
+            idx > 0 &&
+            String(p.userId || '') !== 'ys_official_bot' &&
+            String(p.id) !== prevId &&
+            (!prevAuthor || String(p.userId || '') !== prevAuthor)
+          );
+          if (altIdx < 0) {
+            altIdx = ordered.findIndex((p, idx) =>
+              idx > 0 && String(p.id) !== prevId && String(p.userId || '') !== 'ys_official_bot'
+            );
+          }
+          if (altIdx < 0) {
+            altIdx = ordered.findIndex((p, idx) => idx > 0 && String(p.id) !== prevId);
+          }
+          if (altIdx > 0) {
+            const tmp = ordered[0];
+            ordered[0] = ordered[altIdx];
+            ordered[altIdx] = tmp;
+          }
+        }
+      }
+
+      const top = ordered[0];
+      _lastTopPostId = top ? String(top.id) : '';
+      _lastTopAuthorId = top ? String(top.userId || '') : '';
+
+      // Update BOTH window._ysFeedOrder (read by renderFeedHtml!) AND state.posts
+      const newOrderIds = ordered.map(p => String(p.id));
+      window._ysFeedOrder = newOrderIds;
+
+      const hiddenOrOther = state.posts.filter(p => !p || !p.id || newOrderIds.indexOf(String(p.id)) === -1);
+      state.posts = ordered.concat(hiddenOrOther);
+
+      // Reset pagination to show the fresh top 15 posts
+      window.__ysFeedLimit = 15;
+      try {
+        sessionStorage.setItem('ys_feed_order_v302', JSON.stringify(newOrderIds.slice(0, 100)));
+      } catch (_) {}
+      return newOrderIds;
+    };
+
+    // Single authoritative window.refreshNewsFeed (no stale _isRefreshing lock, no snap-back!)
+    window.refreshNewsFeed = function(mode) {
+      if (_v302Busy) return;
+      _v302Busy = true;
+
+      const msgModal = document.getElementById('messages-modal');
+      const msgOpen = msgModal && !msgModal.classList.contains('hidden');
+      const targetMode = mode || (
+        msgOpen ? 'messages'
+        : ((typeof activeTab !== 'undefined' && (activeTab === 'profile' || activeTab === 'userprofile')) ? 'profile' : 'feed')
+      );
+
+      const pill = document.getElementById('ys-ptr-pill');
+      const spin = document.getElementById('ys-ptr-spinner');
+      const label = document.getElementById('ys-ptr-label');
+      if (pill && spin && label) {
+        pill.style.transform = 'translate(-50%, 56px)';
+        pill.classList.add('show');
+        spin.classList.add('spin');
+        label.textContent = 'Refresh';
+      }
+      try { if (typeof window.ysPlayRefreshSound === 'function') window.ysPlayRefreshSound(); } catch (_) {}
+      try { if (typeof window.ysVibrate === 'function') window.ysVibrate(15); } catch (_) {}
+
+      try {
+        if (targetMode === 'messages') {
+          if (typeof renderMessagesModal === 'function') renderMessagesModal();
+          if (typeof updateLivePresenceBadges === 'function') updateLivePresenceBadges();
+        } else if (targetMode === 'profile') {
+          if (typeof renderApp === 'function') renderApp();
+          if (typeof updateLiveTimestamps === 'function') updateLiveTimestamps();
+          if (typeof updateLivePresenceBadges === 'function') updateLivePresenceBadges();
+        } else {
+          // 1. Immediately rotate Home Feed so a DIFFERENT person's post lands at #1!
+          window.ysRotateHomeFeedNow();
+          if (typeof renderApp === 'function') renderApp();
+          if (typeof updateLiveTimestamps === 'function') updateLiveTimestamps();
+          if (typeof updateLivePresenceBadges === 'function') updateLivePresenceBadges();
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+
+          // 2. Fetch any genuinely new posts from Firestore in background WITHOUT overwriting _ysFeedOrder!
+          if (typeof fbDb !== 'undefined' && fbDb && navigator.onLine !== false) {
+            try {
+              fbDb.collection('posts').orderBy('createdAt', 'desc').limit(50).get().then(snap => {
+                let addedCount = 0;
+                snap.forEach(doc => {
+                  const cp = doc.data();
+                  if (!cp || !cp.id) return;
+                  const idx = state.posts.findIndex(x => x && String(x.id) === String(cp.id));
+                  if (idx >= 0) {
+                    state.posts[idx] = { ...state.posts[idx], ...cp };
+                  } else {
+                    state.posts.push(cp);
+                    if (Array.isArray(window._ysFeedOrder)) {
+                      // Add brand new posts near the top after current #1
+                      window._ysFeedOrder.splice(1, 0, String(cp.id));
+                    }
+                    addedCount++;
+                  }
+                });
+                if (typeof saveState === 'function') saveState();
+                if (addedCount > 0 && typeof activeTab !== 'undefined' && activeTab === 'feed' && typeof renderApp === 'function') {
+                  renderApp();
+                }
+              }).catch(() => {});
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+
+      setTimeout(() => {
+        if (pill && spin && label) {
+          label.textContent = 'Refreshed ✓';
+          spin.classList.remove('spin');
+          setTimeout(() => {
+            pill.style.transform = 'translate(-50%, -80px)';
+            pill.classList.remove('show');
+            _v302Busy = false;
+          }, 420);
+        } else {
+          _v302Busy = false;
+        }
+      }, 420);
+    };
+
+    // Tapping Home tab while already on Home Feed rotates fresh posts immediately (Facebook style)
+    const _v302PrevSwitchTab = window.switchTab;
+    if (typeof _v302PrevSwitchTab === 'function') {
+      window.switchTab = function(tab) {
+        if (tab === 'feed' && typeof activeTab !== 'undefined' && activeTab === 'feed') {
+          const msgModal = document.getElementById('messages-modal');
+          const msgHidden = !msgModal || msgModal.classList.contains('hidden');
+          if (msgHidden) {
+            window.refreshNewsFeed('feed');
+            return;
+          }
+        }
+        return _v302PrevSwitchTab.apply(this, arguments);
+      };
+    }
+
+    // Track initial top post once loaded so the very first refresh ALWAYS swaps to a different person's post
+    setTimeout(() => {
+      const top = _getCurrentTopPost();
+      if (top) {
+        _lastTopPostId = String(top.id);
+        _lastTopAuthorId = String(top.userId || '');
+      }
+    }, 350);
+
+    // Health check helper
+    window.ysHealthCheck = function() {
+      return {
+        version: typeof APP_BUILD_VERSION !== 'undefined' ? APP_BUILD_VERSION : 'unknown',
+        posts: (typeof state !== 'undefined' && Array.isArray(state.posts)) ? state.posts.length : 0,
+        feedOrderCount: Array.isArray(window._ysFeedOrder) ? window._ysFeedOrder.length : 0,
+        topPostId: Array.isArray(window._ysFeedOrder) && window._ysFeedOrder[0] ? window._ysFeedOrder[0] : '',
+        online: navigator.onLine
+      };
+    };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.3: Smart Notifications + Clickable Posts/Profiles + Profile Photo Auto-Post ===================== -->
+<script id="ys-v303-smart-notifs-profile-post">
+  (function() {
+    // 1. Resolve real user for ANY notification (new or legacy without actorId!)
+    window.ysResolveNotifActor = function(n) {
+      if (!n || typeof state === 'undefined' || !Array.isArray(state.users)) return null;
+      const directId = n.actorId || n.fromUserId || n.senderId || n.authorId || '';
+      if (directId) {
+        const u = state.users.find(x => x && String(x.id) === String(directId));
+        if (u) return u;
+      }
+      const txt = String(n.text || '');
+      // Try matching unique YS-XXXXX ID Code in notification text
+      const codeMatch = txt.match(/\b(YS-[A-Z0-9]{4,16})\b/i);
+      if (codeMatch) {
+        const code = codeMatch[1].toUpperCase();
+        const uByCode = state.users.find(x => x && String(x.idCode || '').toUpperCase() === code);
+        if (uByCode) return uByCode;
+      }
+      // Try extracting actor name from known notification phrasing
+      const patterns = [
+        /^(.+?)\s+sent you a friend request/i,
+        /^Friend request sent to\s+(.+?)(?:\s*\(|\.)/i,
+        /^(.+?)\s+accepted your friend request/i,
+        /^(.+?)\s+commented on your post/i,
+        /^(.+?)\s+replied to/i,
+        /^(.+?)\s+mentioned you/i,
+        /^(.+?)\s+reacted/i,
+        /^(.+?)\s+liked/i,
+        /^(.+?)\s+shared/i,
+        /^(.+?)\s+updated their profile/i,
+        /^(.+?)\s+changed their profile/i
+      ];
+      for (let i = 0; i < patterns.length; i++) {
+        const m = txt.match(patterns[i]);
+        if (m && m[1]) {
+          const name = m[1].trim().toLowerCase();
+          if (name === 'you') {
+            const me = (typeof currentUser === 'function') ? currentUser() : null;
+            if (me) return me;
+          }
+          const uByName = state.users.find(x => x && String(x.name || '').trim().toLowerCase() === name);
+          if (uByName) return uByName;
+          const uPartial = state.users.find(x => x && name.length >= 3 && String(x.name || '').toLowerCase().includes(name));
+          if (uPartial) return uPartial;
+        }
+      }
+      return null;
+    };
+
+    // 2. Resolve target post for comment / mention / reply / profile_photo notifications
+    function _resolveNotifPost(n, actor) {
+      if (!n || typeof state === 'undefined' || !Array.isArray(state.posts)) return null;
+      if (n.postId) {
+        const exact = state.posts.find(p => p && String(p.id) === String(n.postId));
+        if (exact) return exact;
+      }
+      const txt = String(n.text || '');
+      const quoteMatch = txt.match(/[""]([^""]+)[""]/);
+      const quote = quoteMatch ? quoteMatch[1].trim().toLowerCase() : '';
+      // Match post where this actor commented the quoted text
+      if (quote) {
+        for (let i = 0; i < state.posts.length; i++) {
+          const p = state.posts[i];
+          if (!p || !Array.isArray(p.comments)) continue;
+          const hit = p.comments.find(c => {
+            if (!c) return false;
+            const cText = String(c.text || '').toLowerCase();
+            const sameAuthor = !actor || String(c.userId || '') === String(actor.id);
+            return sameAuthor && cText.includes(quote);
+          });
+          if (hit) return p;
+        }
+      }
+      // Match latest post by actor if it's a mention or profile photo update
+      if (actor && (n.type === 'mention' || n.type === 'profile_photo' || txt.toLowerCase().includes('mentioned') || txt.toLowerCase().includes('profile'))) {
+        const byActor = state.posts.filter(p => p && String(p.userId) === String(actor.id));
+        if (byActor.length) {
+          byActor.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+          return byActor[0];
+        }
+      }
+      // Fallback: latest post belonging to current user for comment notifications
+      if (typeof loggedInUserId !== 'undefined' && (n.type === 'comment' || txt.toLowerCase().includes('commented on your post'))) {
+        const mine = state.posts.filter(p => p && String(p.userId) === String(loggedInUserId));
+        if (mine.length) {
+          mine.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+          return mine[0];
+        }
+      }
+      return null;
+    }
+
+    function _goToProfile(uid) {
+      if (!uid) return;
+      try {
+        if (typeof viewingUserId !== 'undefined') viewingUserId = uid;
+        window.viewingUserId = uid;
+        const isMe = (typeof loggedInUserId !== 'undefined' && String(uid) === String(loggedInUserId));
+        if (typeof activeTab !== 'undefined') activeTab = isMe ? 'profile' : 'userprofile';
+        if (typeof renderApp === 'function') renderApp();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+      } catch (_) {}
+    }
+
+    function _goToPost(post) {
+      if (!post || !post.id) return false;
+      const pid = String(post.id);
+      try {
+        // Put target post at the very top of Home Feed so it's immediately visible (even with 15-post pagination!)
+        if (!Array.isArray(window._ysFeedOrder)) {
+          window._ysFeedOrder = (state.posts || []).map(p => p && String(p.id)).filter(Boolean);
+        }
+        window._ysFeedOrder = [pid].concat(window._ysFeedOrder.filter(id => String(id) !== pid));
+        if (typeof activeTab !== 'undefined') activeTab = 'feed';
+        if (typeof renderApp === 'function') renderApp();
+        setTimeout(() => {
+          const mv = document.getElementById('main-view');
+          if (!mv) return;
+          const targetEl = mv.querySelector(`[data-post-id="${pid}"]`) || mv.querySelector('article');
+          if (targetEl) {
+            try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+            targetEl.style.transition = 'box-shadow 0.25s ease';
+            targetEl.style.boxShadow = '0 0 0 3px #1877F2';
+            setTimeout(() => { targetEl.style.boxShadow = ''; }, 2400);
+          }
+        }, 120);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    window.ysOpenNotifProfile = function(event, notifId) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      const n = (state.notifications || []).find(x => x && String(x.id) === String(notifId));
+      if (!n) return;
+      n.read = true;
+      if (typeof saveState === 'function') saveState();
+      if (typeof updateBadges === 'function') updateBadges();
+      const actor = window.ysResolveNotifActor(n);
+      if (actor && actor.id) _goToProfile(actor.id);
+    };
+
+    window.ysOpenNotification = function(notifId) {
+      const n = (state.notifications || []).find(x => x && String(x.id) === String(notifId));
+      if (!n) return;
+      n.read = true;
+      if (typeof saveState === 'function') saveState();
+      if (typeof updateBadges === 'function') updateBadges();
+
+      const actor = window.ysResolveNotifActor(n);
+      const t = String(n.text || '').toLowerCase();
+      const type = String(n.type || '').toLowerCase();
+
+      const isPostNotif =
+        type === 'comment' || type === 'reply' || type === 'mention' || type === 'profile_photo' ||
+        Boolean(n.postId) ||
+        t.includes('comment') || t.includes('mention') || t.includes('replied') ||
+        t.includes('profile picture') || t.includes('profile photo') || t.includes('liked') || t.includes('reacted');
+
+      const isFriendNotif =
+        type === 'friend' || t.includes('friend request') || t.includes('sent you a friend');
+
+      if (isPostNotif && !isFriendNotif) {
+        const post = _resolveNotifPost(n, actor);
+        if (post && _goToPost(post)) return;
+      }
+      if (actor && actor.id) {
+        _goToProfile(actor.id);
+        return;
+      }
+      if (typeof renderApp === 'function') renderApp();
+    };
+
+    // 3. Upgrade renderNotificationsHtml: REAL avatars (never '?'), camera badge, and clickable rows!
+    window.renderNotificationsHtml = function() {
+      const myNotifs = (typeof getMyNotifications === 'function') ? getMyNotifications() : [];
+      const badgeFor = (n) => {
+        const t = String(n.text || '').toLowerCase();
+        if (n.type === 'profile_photo' || t.includes('profile picture') || t.includes('profile photo')) {
+          return '<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-indigo-500 text-white text-[11px] flex items-center justify-center ring-2 ring-white dark:ring-[#242526]">📷</span>';
+        }
+        if (n.type === 'reply' || n.type === 'comment' || n.type === 'mention' || t.includes('replied') || t.includes('comment') || t.includes('mention')) {
+          return '<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-emerald-500 text-white text-[11px] flex items-center justify-center ring-2 ring-white dark:ring-[#242526]">💬</span>';
+        }
+        if (t.includes('love') || t.includes('❤️')) {
+          return '<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-rose-500 text-white text-[11px] flex items-center justify-center ring-2 ring-white dark:ring-[#242526]">❤️</span>';
+        }
+        if (t.includes('friend')) {
+          return '<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#1877F2] text-white text-[11px] flex items-center justify-center ring-2 ring-white dark:ring-[#242526]">👤</span>';
+        }
+        if (t.includes('report')) {
+          return '<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-red-600 text-white text-[11px] flex items-center justify-center ring-2 ring-white dark:ring-[#242526]">🚩</span>';
+        }
+        return '<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#1877F2] text-white text-[11px] flex items-center justify-center ring-2 ring-white dark:ring-[#242526]">🔔</span>';
+      };
+
+      const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s || ''));
+      const timeFn = (typeof window.ysFormatRelTime === 'function') ? window.ysFormatRelTime : (n => n.time || 'Just now');
+
+      const rows = myNotifs.map(n => {
+        const actor = window.ysResolveNotifActor(n);
+        const safeActor = actor || {
+          name: n.actorName || 'Your Socially',
+          initials: (n.actorName || 'YS').slice(0, 2).toUpperCase(),
+          color: '#1877F2'
+        };
+        const safeId = esc(String(n.id || '')).replace(/'/g, "\\'");
+        const displayTime = esc(String(n.time && n.time !== 'Just now' ? n.time : (timeFn(n) || n.time || 'Just now')));
+        return `
+          <div role="button" tabindex="0" onclick="ysOpenNotification('${safeId}')" class="cursor-pointer flex items-start gap-3 p-2.5 rounded-2xl ${n.read ? '' : 'bg-blue-500/10'} hover:bg-gray-100 dark:hover:bg-white/5 active:scale-[0.99] transition">
+            <div class="relative shrink-0" onclick="ysOpenNotifProfile(event, '${safeId}')">
+              ${typeof avatarHtml === 'function' ? avatarHtml(safeActor, 'w-14 h-14 text-sm') : ''}
+              ${badgeFor(n)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm text-gray-900 dark:text-white leading-snug">${esc(n.text || '')}</div>
+              <div class="text-[11px] text-[#1877F2] font-semibold mt-0.5">${displayTime}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 border border-gray-200 dark:border-[#3E4042] shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xl font-extrabold text-gray-900 dark:text-white">Notifications</h2>
+            <button onclick="markAllNotifsRead()" class="text-xs font-bold text-[#1877F2]">Mark all read</button>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            ${rows || '<div class="text-sm text-gray-400 text-center py-10">No notifications yet.</div>'}
+          </div>
+        </div>
+      `;
+    };
+
+    // 4. Profile Photo Update -> AUTO-POST on Profile + Cloud Sync + Notification to Friends & Self!
+    window.uploadProfileImage = function(e, field) {
+      const file = e && e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const maxDim = field === 'coverPhoto' ? 850 : 420;
+      const quality = field === 'coverPhoto' ? 0.72 : 0.80;
+      compressImageFile(file, maxDim, quality, (dataUrl) => {
+        const me = currentUser();
+        if (!me) return;
+        me[field] = dataUrl;
+        if (typeof cloudSaveUser === 'function') {
+          try { cloudSaveUser(me); } catch (_) {}
+        }
+
+        if (field === 'profilePhoto') {
+          const now = Date.now();
+          const dpPost = {
+            id: 'p_dp_' + now + '_' + Math.random().toString(36).slice(2, 6),
+            userId: me.id,
+            text: 'updated their profile picture.',
+            image: dataUrl,
+            bg: '',
+            mood: '',
+            privacy: 'Public',
+            postType: 'profile_photo',
+            isProfilePhotoUpdate: true,
+            likes: [],
+            reactions: {},
+            comments: [],
+            shares: 0,
+            saved: false,
+            createdAt: now,
+            time: 'Just now'
+          };
+          if (!Array.isArray(state.posts)) state.posts = [];
+          state.posts.unshift(dpPost);
+          if (Array.isArray(window._ysFeedOrder)) {
+            window._ysFeedOrder.unshift(String(dpPost.id));
+          }
+          if (typeof fbDb !== 'undefined' && fbDb) {
+            try { fbDb.collection('posts').doc(dpPost.id).set(dpPost, { merge: true }).catch(() => {}); } catch (_) {}
+          }
+
+          // Notify friends + followers + self
+          const recipients = new Set();
+          if (typeof window.ysGetFriendsList === 'function') {
+            try { window.ysGetFriendsList(me.id).forEach(fid => recipients.add(String(fid))); } catch (_) {}
+          }
+          if (Array.isArray(me.followers)) {
+            me.followers.forEach(fid => recipients.add(String(fid)));
+          }
+          // Self notification
+          if (typeof window.ysNotifyUserPrivate === 'function') {
+            window.ysNotifyUserPrivate(me.id, 'You updated your profile picture.', 'profile_photo', {
+              actorId: me.id,
+              fromUserId: me.id,
+              actorName: me.name,
+              postId: dpPost.id,
+              icon: 'camera'
+            });
+            recipients.forEach(rid => {
+              if (!rid || rid === String(me.id)) return;
+              window.ysNotifyUserPrivate(rid, `${me.name} updated their profile picture.`, 'profile_photo', {
+                actorId: me.id,
+                fromUserId: me.id,
+                actorName: me.name,
+                postId: dpPost.id,
+                icon: 'camera'
+              });
+            });
+          }
+        }
+
+        if (typeof saveAccountsOnly === 'function') saveAccountsOnly();
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderApp === 'function') renderApp();
+        if (typeof showToast === 'function') {
+          showToast(field === 'coverPhoto' ? 'Cover photo updated!' : 'Profile picture updated & posted!', 'success');
+        }
+      });
+      e.target.value = '';
+    };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.4: Reliable Cover Photo Upload + Cloud-Safe Compression ===================== -->
+<script id="ys-v304-cover-upload-fix">
+  (function() {
+    const _v304SafeLimit = 190000; // safely below safeCloudMedia's 220,000 char limit
+
+    function _compressCoverSafe(file, cb) {
+      if (!file) return;
+      const attempts = [
+        { maxDim: 720, quality: 0.72 },
+        { maxDim: 620, quality: 0.65 },
+        { maxDim: 520, quality: 0.58 },
+        { maxDim: 440, quality: 0.50 }
+      ];
+      let idx = 0;
+      const tryNext = () => {
+        const cfg = attempts[idx];
+        compressImageFile(file, cfg.maxDim, cfg.quality, (dataUrl) => {
+          if (dataUrl && dataUrl.length > _v304SafeLimit && idx < attempts.length - 1) {
+            idx++;
+            tryNext();
+            return;
+          }
+          cb(dataUrl);
+        });
+      };
+      tryNext();
+    }
+
+    const _v304PrevUpload = window.uploadProfileImage;
+    window.uploadProfileImage = function(e, field) {
+      if (field !== 'coverPhoto') {
+        if (typeof _v304PrevUpload === 'function') return _v304PrevUpload.apply(this, arguments);
+        return;
+      }
+      const file = e && e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      if (typeof showToast === 'function') showToast('Uploading cover photo...', 'info');
+      _compressCoverSafe(file, (dataUrl) => {
+        if (!dataUrl) {
+          if (typeof showToast === 'function') showToast('Could not read image. Try another photo.', 'error');
+          return;
+        }
+        const me = (typeof currentUser === 'function') ? currentUser() : null;
+        if (!me) return;
+        me.coverPhoto = dataUrl;
+        const imgEl = document.getElementById('my-cover-img');
+        if (imgEl) {
+          imgEl.style.display = '';
+          imgEl.src = dataUrl;
+        }
+        if (typeof cloudSaveUser === 'function') {
+          try { cloudSaveUser(me); } catch (_) {}
+        }
+        if (typeof saveAccountsOnly === 'function') {
+          try { saveAccountsOnly(); } catch (_) {}
+        }
+        if (typeof saveState === 'function') {
+          try { saveState(); } catch (_) {}
+        }
+        if (typeof renderApp === 'function') renderApp();
+        if (typeof showToast === 'function') showToast('Cover photo updated!', 'success');
+      });
+      if (e && e.target) e.target.value = '';
+    };
+
+    // Make triggerCoverUpload work cleanly even if invoked programmatically
+    window.triggerCoverUpload = function() {
+      const inp = document.getElementById('cover-file-input');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    };
   })();
 </script>
 
