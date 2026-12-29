@@ -4740,7 +4740,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v30.4';
+    const APP_BUILD_VERSION = 'v30.6';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5083,9 +5083,18 @@
             if (!cp || !cp.id) return;
             const idx = state.posts.findIndex(x => x.id === cp.id);
             if (idx >= 0) {
-              state.posts[idx] = { ...state.posts[idx], ...cp };
+              const prev = state.posts[idx];
+              const myUid = (typeof loggedInUserId !== 'undefined' && loggedInUserId) ? String(loggedInUserId) : '';
+              const nextRxByUser = { ...(prev.reactionsByUser || {}), ...(cp.reactionsByUser || {}) };
+              const mergedUserRx = (myUid && Object.prototype.hasOwnProperty.call(nextRxByUser, myUid)) ? nextRxByUser[myUid] : prev.userReaction;
+              const prevSig = JSON.stringify([prev.reactions, (prev.comments || []).length, prev.shares || 0, prev.text || '', prev.image || '']);
+              const nextSig = JSON.stringify([cp.reactions, (cp.comments || []).length, cp.shares || 0, cp.text || '', cp.image || '']);
+              state.posts[idx] = { ...prev, ...cp, reactionsByUser: nextRxByUser, userReaction: mergedUserRx || null };
+              if (prevSig !== nextSig) changed = true;
             } else {
-              state.posts.unshift(cp);
+              const myUid = (typeof loggedInUserId !== 'undefined' && loggedInUserId) ? String(loggedInUserId) : '';
+              const rxByUser = cp.reactionsByUser || {};
+              state.posts.unshift({ ...cp, reactionsByUser: rxByUser, userReaction: (myUid && rxByUser[myUid]) ? rxByUser[myUid] : null });
               changed = true;
             }
           });
@@ -5094,7 +5103,7 @@
               state.posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             }
             saveState();
-            if (loggedInUserId && activeTab === 'feed') renderApp();
+            if (loggedInUserId && (activeTab === 'feed' || activeTab === 'profile' || activeTab === 'userprofile')) renderApp();
           }
         }, () => {});
 
@@ -14281,7 +14290,7 @@
     //    so refreshing from ANY screen never resurrects an older app version!
     try {
       if ('caches' in window) {
-        const ACTIVE_CACHE = 'your-socially-v30-4';
+        const ACTIVE_CACHE = 'your-socially-v30-6';
         caches.keys().then(keys => {
           keys.forEach(k => {
             if (k !== ACTIVE_CACHE && k.startsWith('your-socially-')) {
@@ -18935,6 +18944,551 @@ setTimeout(updateInstallButtonsVisibility, 300);
       if (inp) {
         inp.value = '';
         inp.click();
+      }
+    };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.5: Upload Animation + Facebook-Style Like + Cover Photo Auto-Post + Real-Time Sync ===================== -->
+<style id="ys-v305-styles">
+  @keyframes ysFbLikePop {
+    0% { transform: scale(1) rotate(0deg); }
+    35% { transform: scale(1.32) rotate(-14deg); }
+    70% { transform: scale(0.92) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .ys-fb-like-pop {
+    animation: ysFbLikePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  @keyframes ysUploadShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+  }
+  @keyframes ysUploadSpin {
+    to { transform: rotate(360deg); }
+  }
+  #ys-upload-anim-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translate(-50%, 24px);
+    z-index: 99999;
+    min-width: 248px;
+    max-width: 90vw;
+    background: rgba(24, 25, 26, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 12px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #ys-upload-anim-overlay.ys-show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .ys-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .ys-upload-ring {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 2.5px solid rgba(255, 255, 255, 0.22);
+    border-top-color: #1877F2;
+    animation: ysUploadSpin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+  .ys-upload-ring.ys-done {
+    border-color: #22c55e;
+    animation: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: #22c55e;
+  }
+  .ys-upload-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    position: relative;
+  }
+  .ys-upload-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 45%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1877F2, #38bdf8, #1877F2);
+    animation: ysUploadShimmer 1.05s ease-in-out infinite;
+  }
+  .ys-upload-bar.ys-done {
+    width: 100%;
+    background: #22c55e;
+    animation: none;
+    transform: translateX(0);
+    transition: width 0.25s ease;
+  }
+</style>
+
+<div id="ys-upload-anim-overlay" aria-live="polite">
+  <div class="ys-upload-row">
+    <div id="ys-upload-ring" class="ys-upload-ring"></div>
+    <span id="ys-upload-text" style="font-size:13px;font-weight:700;">Uploading...</span>
+  </div>
+  <div class="ys-upload-track">
+    <div id="ys-upload-bar" class="ys-upload-bar"></div>
+  </div>
+</div>
+
+<script id="ys-v305-realtime-upload-engine">
+  (function() {
+    let _hideUploadTimer = null;
+
+    // 1. Sleek Upload Progress Animation Helper
+    window.ysShowUploadAnim = function(label) {
+      const box = document.getElementById('ys-upload-anim-overlay');
+      const ring = document.getElementById('ys-upload-ring');
+      const text = document.getElementById('ys-upload-text');
+      const bar = document.getElementById('ys-upload-bar');
+      if (!box || !ring || !text || !bar) return;
+      if (_hideUploadTimer) { clearTimeout(_hideUploadTimer); _hideUploadTimer = null; }
+      ring.className = 'ys-upload-ring';
+      ring.textContent = '';
+      bar.className = 'ys-upload-bar';
+      text.textContent = label || 'Uploading...';
+      box.classList.add('ys-show');
+    };
+
+    window.ysDoneUploadAnim = function(label) {
+      const box = document.getElementById('ys-upload-anim-overlay');
+      const ring = document.getElementById('ys-upload-ring');
+      const text = document.getElementById('ys-upload-text');
+      const bar = document.getElementById('ys-upload-bar');
+      if (!box || !ring || !text || !bar) return;
+      ring.className = 'ys-upload-ring ys-done';
+      ring.textContent = '✓';
+      bar.className = 'ys-upload-bar ys-done';
+      text.textContent = label || 'Uploaded!';
+      if (_hideUploadTimer) clearTimeout(_hideUploadTimer);
+      _hideUploadTimer = setTimeout(() => {
+        box.classList.remove('ys-show');
+      }, 1300);
+    };
+
+    // Helper: notify friends, followers & self about photo update post
+    function _notifyPhotoPost(me, post, isCover) {
+      if (!me || !post || typeof window.ysNotifyUserPrivate !== 'function') return;
+      const selfText = isCover ? 'You updated your cover photo.' : 'You updated your profile picture.';
+      const otherText = isCover ? `${me.name} updated their cover photo.` : `${me.name} updated their profile picture.`;
+      window.ysNotifyUserPrivate(me.id, selfText, 'profile_photo', {
+        actorId: me.id,
+        fromUserId: me.id,
+        actorName: me.name,
+        postId: post.id,
+        icon: 'camera'
+      });
+      const recipients = new Set();
+      if (typeof window.ysGetFriendsList === 'function') {
+        try { window.ysGetFriendsList(me.id).forEach(fid => recipients.add(String(fid))); } catch (_) {}
+      }
+      if (Array.isArray(me.followers)) {
+        me.followers.forEach(fid => recipients.add(String(fid)));
+      }
+      recipients.forEach(rid => {
+        if (!rid || rid === String(me.id)) return;
+        window.ysNotifyUserPrivate(rid, otherText, 'profile_photo', {
+          actorId: me.id,
+          fromUserId: me.id,
+          actorName: me.name,
+          postId: post.id,
+          icon: 'camera'
+        });
+      });
+    }
+
+    // 2. Upgrade uploadProfileImage: BOTH Cover Photo & Profile Photo show upload animation + auto-post to Profile + Firestore sync!
+    const _v305PrevUploadImg = window.uploadProfileImage;
+    window.uploadProfileImage = function(e, field) {
+      const file = e && e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const isCover = field === 'coverPhoto';
+      window.ysShowUploadAnim(isCover ? 'Uploading cover photo...' : 'Uploading profile photo...');
+
+      const maxDim = isCover ? 720 : 420;
+      const quality = isCover ? 0.72 : 0.80;
+      const safeLimit = 190000;
+
+      const doCompress = (dim, q, cb) => {
+        compressImageFile(file, dim, q, (dataUrl) => {
+          if (dataUrl && dataUrl.length > safeLimit && dim > 440) {
+            doCompress(Math.max(440, dim - 100), Math.max(0.50, q - 0.08), cb);
+            return;
+          }
+          cb(dataUrl);
+        });
+      };
+
+      doCompress(maxDim, quality, (dataUrl) => {
+        if (!dataUrl) {
+          window.ysDoneUploadAnim('Upload failed');
+          return;
+        }
+        const me = (typeof currentUser === 'function') ? currentUser() : null;
+        if (!me) {
+          window.ysDoneUploadAnim('Upload failed');
+          return;
+        }
+        me[field] = dataUrl;
+        if (isCover) {
+          const imgEl = document.getElementById('my-cover-img');
+          if (imgEl) { imgEl.style.display = ''; imgEl.src = dataUrl; }
+        }
+        if (typeof cloudSaveUser === 'function') {
+          try { cloudSaveUser(me); } catch (_) {}
+        }
+
+        const now = Date.now();
+        const postObj = {
+          id: (isCover ? 'p_cv_' : 'p_dp_') + now + '_' + Math.random().toString(36).slice(2, 6),
+          userId: me.id,
+          text: isCover ? 'updated their cover photo.' : 'updated their profile picture.',
+          image: dataUrl,
+          bg: '',
+          mood: '',
+          privacy: 'Public',
+          postType: isCover ? 'cover_photo' : 'profile_photo',
+          isCoverPhotoUpdate: isCover,
+          isProfilePhotoUpdate: !isCover,
+          likes: [],
+          reactions: { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 },
+          reactionsByUser: {},
+          comments: [],
+          shares: 0,
+          saved: false,
+          createdAt: now,
+          time: 'Just now'
+        };
+        if (!Array.isArray(state.posts)) state.posts = [];
+        state.posts.unshift(postObj);
+        if (Array.isArray(window._ysFeedOrder)) {
+          window._ysFeedOrder.unshift(String(postObj.id));
+        }
+        if (typeof cloudSavePost === 'function') {
+          try { cloudSavePost(postObj); } catch (_) {}
+        } else if (typeof fbDb !== 'undefined' && fbDb) {
+          try { fbDb.collection('posts').doc(postObj.id).set(postObj, { merge: true }).catch(() => {}); } catch (_) {}
+        }
+
+        _notifyPhotoPost(me, postObj, isCover);
+
+        if (typeof saveAccountsOnly === 'function') { try { saveAccountsOnly(); } catch (_) {} }
+        if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+        if (typeof renderApp === 'function') renderApp();
+
+        window.ysDoneUploadAnim(isCover ? 'Cover photo uploaded ✓' : 'Profile photo uploaded ✓');
+      });
+
+      if (e && e.target) e.target.value = '';
+    };
+
+    // 3. Show Upload Animation when publishing a regular post too
+    const _v305PrevPublishPost = window.publishPost;
+    if (typeof _v305PrevPublishPost === 'function') {
+      window.publishPost = function() {
+        window.ysShowUploadAnim('Uploading post...');
+        const res = _v305PrevPublishPost.apply(this, arguments);
+        setTimeout(() => {
+          window.ysDoneUploadAnim('Post uploaded ✓');
+        }, 480);
+        return res;
+      };
+    }
+
+    // 4. Per-User Real-Time Facebook-Style Like / React Button + Pop Animation
+    window.reactPost = function(postId, rxId) {
+      const p = (state.posts || []).find(x => x && String(x.id) === String(postId));
+      if (!p) return;
+      const myUid = (typeof loggedInUserId !== 'undefined' && loggedInUserId) ? String(loggedInUserId) : '';
+      if (!p.reactions) p.reactions = { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
+      if (!p.reactionsByUser || typeof p.reactionsByUser !== 'object') p.reactionsByUser = {};
+
+      const currentRx = myUid && Object.prototype.hasOwnProperty.call(p.reactionsByUser, myUid)
+        ? p.reactionsByUser[myUid]
+        : (p.userReaction || null);
+
+      const targetRx = rxId || 'like';
+      if (currentRx === targetRx) {
+        p.reactions[targetRx] = Math.max(0, Number(p.reactions[targetRx] || 0) - 1);
+        if (myUid) delete p.reactionsByUser[myUid];
+        p.userReaction = null;
+      } else {
+        if (currentRx) {
+          p.reactions[currentRx] = Math.max(0, Number(p.reactions[currentRx] || 0) - 1);
+        }
+        p.reactions[targetRx] = Number(p.reactions[targetRx] || 0) + 1;
+        if (myUid) p.reactionsByUser[myUid] = targetRx;
+        p.userReaction = targetRx;
+        try { if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like'); } catch (_) {}
+        try { if (typeof window.ysVibrate === 'function') window.ysVibrate(14); } catch (_) {}
+      }
+
+      if (typeof cloudSavePost === 'function') {
+        try { cloudSavePost(p); } catch (_) {}
+      } else if (typeof fbDb !== 'undefined' && fbDb) {
+        try { fbDb.collection('posts').doc(String(p.id)).set({
+          reactions: p.reactions,
+          reactionsByUser: p.reactionsByUser
+        }, { merge: true }).catch(() => {}); } catch (_) {}
+      }
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderApp === 'function') renderApp();
+
+      // Trigger Facebook-style spring-pop animation on the active reaction button
+      if (p.userReaction) {
+        setTimeout(() => {
+          const btn = document.querySelector(`button[onclick*="reactPost('${postId}'"]`);
+          if (btn) {
+            btn.classList.remove('ys-fb-like-pop');
+            void btn.offsetWidth;
+            btn.classList.add('ys-fb-like-pop');
+          }
+        }, 16);
+      }
+    };
+  })();
+</script>
+
+
+<!-- ===================== Your Socially V30.6: Smart @Mentions (Post / Photo / Comment) + Exact Jump & Highlight ===================== -->
+<script id="ys-v306-mentions-engine">
+  (function() {
+    function _findMentionedUsers(text, excludeUid) {
+      if (!text || typeof state === 'undefined' || !Array.isArray(state.users)) return [];
+      const lower = String(text).toLowerCase();
+      if (!lower.includes('@')) return [];
+      const found = [];
+      const seen = new Set();
+      state.users.forEach(u => {
+        if (!u || !u.id) return;
+        const uid = String(u.id);
+        if (excludeUid && uid === String(excludeUid)) return;
+        if (seen.has(uid)) return;
+        const handle = String(u.handle || '').replace(/^@/, '').trim().toLowerCase();
+        const fullName = String(u.name || '').trim().toLowerCase();
+        const firstName = fullName.split(/\s+/)[0] || '';
+        const idCode = String(u.idCode || '').trim().toLowerCase();
+        const hit =
+          (handle && handle.length >= 2 && lower.includes('@' + handle)) ||
+          (fullName && fullName.length >= 2 && lower.includes('@' + fullName)) ||
+          (firstName && firstName.length >= 2 && lower.includes('@' + firstName)) ||
+          (idCode && idCode.length >= 4 && lower.includes('@' + idCode));
+        if (hit) {
+          seen.add(uid);
+          found.push(u);
+        }
+      });
+      return found;
+    }
+
+    window.ysFindMentionedUsers = _findMentionedUsers;
+
+    function _highlightPostAndComment(postId, commentSnippet, isPhoto) {
+      setTimeout(() => {
+        const mv = document.getElementById('main-view');
+        if (!mv) return;
+        const articles = Array.from(mv.querySelectorAll('article'));
+        let targetEl = mv.querySelector(`[data-post-id="${postId}"]`) || articles[0];
+        if (!targetEl) return;
+
+        try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+        targetEl.style.transition = 'box-shadow 0.25s ease';
+        targetEl.style.boxShadow = '0 0 0 3px #1877F2';
+        setTimeout(() => { targetEl.style.boxShadow = ''; }, 3000);
+
+        // If a specific comment snippet exists, highlight that EXACT comment row inside the post!
+        const snip = String(commentSnippet || '').trim().toLowerCase();
+        if (snip) {
+          const allTextNodes = Array.from(targetEl.querySelectorAll('p, div, span'));
+          const hitEl = allTextNodes.find(el => {
+            if (el.children && el.children.length > 3) return false;
+            const t = (el.textContent || '').trim().toLowerCase();
+            return t.length >= 2 && t.length <= 240 && t.includes(snip);
+          });
+          if (hitEl) {
+            const box = hitEl.closest('div') || hitEl;
+            box.style.transition = 'background-color 0.25s ease, box-shadow 0.25s ease';
+            box.style.backgroundColor = 'rgba(24, 119, 242, 0.18)';
+            box.style.boxShadow = '0 0 0 2px #1877F2';
+            box.style.borderRadius = '12px';
+            try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+            setTimeout(() => {
+              box.style.backgroundColor = '';
+              box.style.boxShadow = '';
+            }, 3400);
+          }
+        }
+
+        // Brief clear toast telling user where the mention landed
+        if (typeof showToast === 'function') {
+          if (snip && isPhoto) showToast('Mentioned in a comment on this photo', 'info');
+          else if (snip) showToast('Mentioned in this comment', 'info');
+          else if (isPhoto) showToast('Mentioned in this photo post', 'info');
+        }
+      }, 150);
+    }
+
+    // 1. Hook window.submitComment to detect @Mentions in Comments (on both photo & text posts!)
+    const _v306PrevSubmitComment = window.submitComment;
+    if (typeof _v306PrevSubmitComment === 'function') {
+      window.submitComment = function(e, postId) {
+        const input = document.getElementById(`comment-input-${postId}`);
+        const rawText = input ? String(input.value || '').trim() : '';
+        const res = _v306PrevSubmitComment.apply(this, arguments);
+        try {
+          if (!rawText) return res;
+          const post = (state.posts || []).find(x => x && String(x.id) === String(postId));
+          const me = (typeof currentUser === 'function') ? currentUser() : null;
+          if (!post || !me) return res;
+
+          const latestComment = Array.isArray(post.comments) && post.comments.length
+            ? post.comments[post.comments.length - 1]
+            : null;
+          const isPhoto = Boolean(post.image);
+          const snippet = rawText.slice(0, 60);
+          const mentioned = _findMentionedUsers(rawText, me.id);
+
+          mentioned.forEach(u => {
+            if (typeof window.ysNotifyUserPrivate === 'function') {
+              const msg = isPhoto
+                ? `${me.name} mentioned you in a comment on a photo: "${snippet}"`
+                : `${me.name} mentioned you in a comment: "${snippet}"`;
+              window.ysNotifyUserPrivate(u.id, msg, 'mention', {
+                actorId: me.id,
+                fromUserId: me.id,
+                actorName: me.name,
+                postId: String(post.id),
+                commentId: latestComment ? String(latestComment.id || '') : '',
+                commentSnippet: snippet,
+                mentionTarget: 'comment',
+                isPhotoPost: isPhoto,
+                icon: 'at-sign'
+              });
+            }
+          });
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    // 2. Hook window.publishPost to include exact snippet + photo flag for Post @Mentions
+    const _v306PrevPublishPost = window.publishPost;
+    if (typeof _v306PrevPublishPost === 'function') {
+      window.publishPost = function() {
+        const beforeTopId = (state && Array.isArray(state.posts) && state.posts[0]) ? String(state.posts[0].id) : '';
+        const res = _v306PrevPublishPost.apply(this, arguments);
+        try {
+          const latest = (state && Array.isArray(state.posts) && state.posts[0]) ? state.posts[0] : null;
+          const me = (typeof currentUser === 'function') ? currentUser() : null;
+          if (latest && me && String(latest.id) !== beforeTopId && latest.text) {
+            const isPhoto = Boolean(latest.image);
+            const snippet = String(latest.text).trim().slice(0, 60);
+            const mentioned = _findMentionedUsers(latest.text, me.id);
+            mentioned.forEach(u => {
+              if (typeof window.ysNotifyUserPrivate === 'function') {
+                // Avoid duplicate if older V28.1 mention handler just created an un-enriched one for same user/post
+                const dup = (state.notifications || []).find(n =>
+                  n && String(n.userId) === String(u.id) &&
+                  n.type === 'mention' &&
+                  (Date.now() - Number(n.createdAt || n.ts || 0)) < 2500 &&
+                  !n.postId
+                );
+                const msg = isPhoto
+                  ? `${me.name} mentioned you in a photo post: "${snippet}"`
+                  : `${me.name} mentioned you in a post: "${snippet}"`;
+                if (dup) {
+                  dup.text = msg;
+                  dup.actorId = String(me.id);
+                  dup.fromUserId = String(me.id);
+                  dup.actorName = String(me.name || '');
+                  dup.postId = String(latest.id);
+                  dup.isPhotoPost = isPhoto;
+                  dup.mentionTarget = 'post';
+                  if (typeof fbDb !== 'undefined' && fbDb) {
+                    try { fbDb.collection('notifications').doc(dup.id).set(dup, { merge: true }).catch(() => {}); } catch (_) {}
+                  }
+                } else {
+                  window.ysNotifyUserPrivate(u.id, msg, 'mention', {
+                    actorId: me.id,
+                    fromUserId: me.id,
+                    actorName: me.name,
+                    postId: String(latest.id),
+                    mentionTarget: 'post',
+                    isPhotoPost: isPhoto,
+                    icon: 'at-sign'
+                  });
+                }
+              }
+            });
+          }
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    // 3. Upgrade window.ysOpenNotification so Mention / Comment notifications jump RIGHT TO the exact Post/Photo + highlight the exact Comment!
+    const _v306PrevOpenNotif = window.ysOpenNotification;
+    window.ysOpenNotification = function(notifId) {
+      const n = (state.notifications || []).find(x => x && String(x.id) === String(notifId));
+      if (!n) return;
+      const t = String(n.text || '').toLowerCase();
+      const type = String(n.type || '').toLowerCase();
+      const isMentionOrComment =
+        type === 'mention' || type === 'comment' || type === 'reply' ||
+        t.includes('mentioned you') || t.includes('commented on your') || t.includes('replied');
+
+      if (isMentionOrComment && (n.postId || n.commentSnippet || t.includes('"'))) {
+        n.read = true;
+        if (typeof saveState === 'function') saveState();
+        if (typeof updateBadges === 'function') updateBadges();
+
+        let post = n.postId ? (state.posts || []).find(p => p && String(p.id) === String(n.postId)) : null;
+        const quoteMatch = String(n.text || '').match(/[""]([^""]+)[""]/);
+        const snippet = String(n.commentSnippet || (quoteMatch ? quoteMatch[1] : '') || '').trim();
+
+        if (!post && snippet) {
+          const snipLow = snippet.toLowerCase();
+          post = (state.posts || []).find(p =>
+            p && (
+              String(p.text || '').toLowerCase().includes(snipLow) ||
+              (Array.isArray(p.comments) && p.comments.some(c => c && String(c.text || '').toLowerCase().includes(snipLow)))
+            )
+          );
+        }
+
+        if (post && post.id) {
+          const pid = String(post.id);
+          if (!Array.isArray(window._ysFeedOrder)) {
+            window._ysFeedOrder = (state.posts || []).map(p => p && String(p.id)).filter(Boolean);
+          }
+          window._ysFeedOrder = [pid].concat(window._ysFeedOrder.filter(id => String(id) !== pid));
+          if (typeof activeTab !== 'undefined') activeTab = 'feed';
+          if (typeof renderApp === 'function') renderApp();
+          _highlightPostAndComment(pid, n.mentionTarget === 'post' ? '' : snippet, Boolean(post.image));
+          return;
+        }
+      }
+      if (typeof _v306PrevOpenNotif === 'function') {
+        return _v306PrevOpenNotif.apply(this, arguments);
       }
     };
   })();
