@@ -4771,7 +4771,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v31.7';
+    const APP_BUILD_VERSION = 'v31.8';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -19954,7 +19954,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
         if (typeof showToast === 'function') showToast('Official app account cannot be reported.', 'info');
         return;
       }
-      _pendingPostReportId = String(p.id);
+      _pendingPostReportId = String(p.id); window._ysActiveReportPostId = String(p.id);
       const isPhoto = Boolean(p.image);
       const heading = document.getElementById('ys-fb-rep-heading');
       const body = document.getElementById('ys-fb-rep-body');
@@ -19973,7 +19973,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
         </div>
         <div style="border-top:1px solid rgba(255,255,255,0.08);">
           ${REPORT_REASONS.map((r, i) => `
-            <button type="button" class="ys-rep-row" onclick="window.submitYsFbReport(${i})">
+            <button type="button" class="ys-rep-row" onclick="window.submitYsFbReport(${i}, '${escapeHtml(String(p.id))}')">
               <span>${r.label}</span>
               <span style="color:#9ca3af;font-size:18px;font-weight:700;">›</span>
             </button>
@@ -22214,7 +22214,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
       for (var i = 0; i < L; i++) { if ((x[i]||0) > (y[i]||0)) return true; if ((x[i]||0) < (y[i]||0)) return false; }
       return false;
     };
-    var buildVer = 'v31.7';
+    var buildVer = 'v31.8';
     var saved = localStorage.getItem('ys_installed_ver') || '';
     if (!saved || isNewer(buildVer, saved)) {
       localStorage.setItem('ys_installed_ver', norm(buildVer));
@@ -22333,10 +22333,10 @@ setTimeout(updateInstallButtonsVisibility, 300);
   }
 
   // 3) DIRECTLY override window.submitYsFbReport(reasonIndex) — fixes the 1-arg bypass bug!
-  window.submitYsFbReport = function(reasonIndex) {
+  window.submitYsFbReport = function(reasonIndex, explicitPostId) {
     if (typeof state === 'undefined') return;
     if (!Array.isArray(state.reports)) state.reports = [];
-    const postId = String(window._ysActiveReportPostId || '');
+    const postId = String(explicitPostId || window._ysActiveReportPostId || (typeof _pendingPostReportId !== 'undefined' ? _pendingPostReportId : '') || (typeof _activeRepPostId !== 'undefined' ? _activeRepPostId : '') || '');
     const post = (state.posts || []).find(p => p && String(p.id) === postId);
     if (!post) {
       if (typeof showToast === 'function') showToast('Post not found.', 'error');
@@ -22493,6 +22493,32 @@ setTimeout(updateInstallButtonsVisibility, 300);
       clearInterval(_t);
     }
   }, 1200);
+})();
+</script>
+
+
+<script id="ys-v318-report-postid-guard">
+(function() {
+  'use strict';
+  if (typeof window.reportPost === 'function' && !window.reportPost._v318) {
+    const _origRP = window.reportPost;
+    const _wRP = function(postId) {
+      window._ysActiveReportPostId = String(postId == null ? '' : postId);
+      const res = _origRP.apply(this, arguments);
+      // Guarantee every rendered reason button carries the exact postId directly!
+      try {
+        const body = document.getElementById('ys-fb-rep-body');
+        if (body) {
+          body.querySelectorAll('button.ys-rep-row').forEach((btn, idx) => {
+            btn.setAttribute('onclick', `window.submitYsFbReport(${idx}, ${JSON.stringify(String(postId))})`);
+          });
+        }
+      } catch (_) {}
+      return res;
+    };
+    _wRP._v318 = true;
+    window.reportPost = _wRP;
+  }
 })();
 </script>
 
