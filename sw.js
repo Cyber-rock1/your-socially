@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-socially-v31.3-2';
+const CACHE_NAME = 'your-socially-v31.4-1';
 const PRECACHE_URLS = ['./', './index.html', './cover.jpg', './manifest.json', './icon-192.png', './icon-512.png', './cafe.jpg', './river.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -35,35 +35,44 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 1) ALWAYS fetch version.json live from server
+  // 1) version.json: live check with graceful offline fallback
   if (url.pathname.endsWith('version.json')) {
-    e.respondWith(fetch(req, { cache: 'no-store' }));
-    return;
-  }
-
-  // 2) HTML / Navigation: NETWORK-FIRST with fast 2.5s fallback to cache!
-  //    This guarantees once you update, reopening NEVER serves the old cached version or loops the update popup,
-  //    while offline/slow connections still open smoothly from cache.
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     e.respondWith(
-      fetchWithTimeout(req, 2500)
-        .then(async (res) => {
-          if (res && res.ok) {
-            try {
-              const cache = await caches.open(CACHE_NAME);
-              await cache.put('./index.html', res.clone());
-              await cache.put('./', res.clone());
-            } catch (_) {}
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      fetchWithTimeout(req, 4000).catch(() => new Response('{}', { headers: { 'Content-Type': 'application/json' } }))
     );
     return;
   }
 
-  // 3) Cache-first for static image assets only
-  if (url.origin === self.location.origin && /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(url.pathname)) {
+  // 2) HTML / Navigation: INSTANT STALE-WHILE-REVALIDATE!
+  //    Serves cached index.html in <5ms (zero blank hang on slow 2G/3G/48KBps networks),
+  //    and silently refreshes cache in the background for the next launch.
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    e.respondWith(
+      caches.open(CACHE_NAME).then((cache) => {
+        return cache.match('./index.html').then((cached) => {
+          const networkPromise = fetch(req, { cache: 'no-store' })
+            .then((res) => {
+              if (res && res.ok) {
+                cache.put('./index.html', res.clone()).catch(() => {});
+                cache.put('./', res.clone()).catch(() => {});
+              }
+              return res;
+            })
+            .catch(() => cached);
+
+          if (cached) {
+            e.waitUntil(networkPromise);
+            return cached;
+          }
+          return networkPromise.then((res) => res || cache.match('./'));
+        });
+      })
+    );
+    return;
+  }
+
+  // 3) Cache-first for static image assets & manifest
+  if (url.origin === self.location.origin && /\.(jpg|jpeg|png|webp|gif|svg|json)$/i.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

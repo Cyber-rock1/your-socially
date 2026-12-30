@@ -219,6 +219,33 @@
 
 </head>
 <body class="bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] min-h-screen transition-colors duration-200">
+<!-- V31.4 Instant Boot Splash (eliminates blank dark screen on slow networks) -->
+<div id="ys-instant-boot-splash" style="position:fixed;inset:0;z-index:2147483000;background:#0f1117;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.28s ease;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <img src="./icon-192.png" alt="Your Socially" onerror="this.style.display='none'" style="width:74px;height:74px;border-radius:20px;box-shadow:0 12px 32px rgba(24,119,242,0.35);" />
+  <div style="font-size:21px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;">Your Socially</div>
+  <div style="width:28px;height:28px;border:3px solid rgba(255,255,255,0.14);border-top-color:#1877F2;border-radius:999px;animation:ysBootSpin 0.75s linear infinite;"></div>
+</div>
+<style>@keyframes ysBootSpin{to{transform:rotate(360deg)}}</style>
+<script id="ys-v314-boot-splash">
+(function(){
+  function hideSplash(){
+    var el = document.getElementById('ys-instant-boot-splash');
+    if (!el) return;
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+    setTimeout(function(){ if (el && el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    setTimeout(hideSplash, 180);
+  } else {
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(hideSplash, 180); });
+  }
+  window.addEventListener('load', function(){ setTimeout(hideSplash, 100); });
+  // Hard failsafe so splash can never get stuck
+  setTimeout(hideSplash, 3200);
+})();
+</script>
+
 <div id="ys-instant-boot" aria-label="Loading Your Socially">
   <div class="ys-boot-logo">YS</div>
   <div class="ys-boot-title">Your Socially</div>
