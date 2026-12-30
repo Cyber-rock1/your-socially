@@ -3475,7 +3475,7 @@
           p.comments.push({
             id: 'c_bot_' + Date.now(),
             userId: 'ys_official_bot',
-            text: 'ধন্যবাদ আপনার মন্তব্যের জন্য! নতুন আপডেট ও ফিচারের খবর এখানেই জানানো হবে।',
+            text: 'Thank you for your comment! New updates and feature news will be shared right here.',
             time: 'Just now'
           });
           if (typeof cloudSavePost === 'function') cloudSavePost(p);
@@ -4796,7 +4796,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v32.1';
+    const APP_BUILD_VERSION = 'v32.2';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -9967,7 +9967,7 @@
               <div class="bg-[#F0F2F5] dark:bg-[#242526] rounded-2xl p-3.5 border border-gray-200 dark:border-white/10">
                 <div class="flex items-center justify-between mb-1.5">
                   <div class="text-xs font-extrabold text-[#1877F2]">🚩 ${escapeHtml(pg.name)}</div>
-                  <span class="text-[10px] text-gray-400">${escapeHtml(p.time || 'Just now')}</span>
+                  <span class="text-[10px] text-gray-400">${escapeHtml(typeof formatRelativeTime === 'function' ? formatRelativeTime(window.ysExtractPostTs ? window.ysExtractPostTs(p) : p.createdAt, p.time) : (p.time || 'Just now'))}</span>
                 </div>
                 <p class="text-sm text-gray-900 dark:text-white whitespace-pre-line">${escapeHtml((p.text || '').replace(`[${pg.name}] `, ''))}</p>
               </div>
@@ -10144,7 +10144,7 @@
                     ${avatarHtml(a, 'w-8 h-8 text-[10px]')}
                     <div class="min-w-0">
                       <div class="text-xs font-extrabold text-gray-900 dark:text-white truncate">${escapeHtml(a.name)}</div>
-                      <div class="text-[10px] text-gray-400">${escapeHtml(p.time || 'Suggested')}</div>
+                      <div class="text-[10px] text-gray-400">${escapeHtml(typeof formatRelativeTime === 'function' ? formatRelativeTime(window.ysExtractPostTs ? window.ysExtractPostTs(p) : p.createdAt, p.time) : (p.time || 'Suggested'))}</div>
                     </div>
                   </div>
                   <button onclick="toggleFollowUser('${p.userId}')" class="px-2.5 py-1 rounded-full bg-blue-500/15 text-[#1877F2] text-[10px] font-extrabold shrink-0">+ Follow</button>
@@ -12117,7 +12117,7 @@
                       : `<div class="w-8 h-8 rounded-lg bg-[#1877F2] text-white text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml((pg.name || 'P')[0].toUpperCase())}</div>`}
                     <div class="min-w-0">
                       <div class="text-xs font-extrabold text-gray-900 dark:text-white truncate">${escapeHtml(pg.name)} <span class="text-[#1877F2]">✓</span></div>
-                      <div class="text-[10px] text-gray-400">${escapeHtml(p.time || 'Just now')}${p.location ? ' · 📍 ' + escapeHtml(p.location) : ''}${p.edited ? ' · Edited' : ''}</div>
+                      <div class="text-[10px] text-gray-400">${escapeHtml(typeof formatRelativeTime === 'function' ? formatRelativeTime(window.ysExtractPostTs ? window.ysExtractPostTs(p) : p.createdAt, p.time) : (p.time || 'Just now'))}${p.location ? ' · 📍 ' + escapeHtml(p.location) : ''}${p.edited ? ' · Edited' : ''}</div>
                     </div>
                   </div>
                   ${isOwner ? `<div class="flex items-center gap-1 shrink-0">
@@ -12527,7 +12527,7 @@
           const active = myPosts.filter(p => !p.archived);
           bodyEl.innerHTML = active.length ? active.map(p => `
             <div class="p-3.5 rounded-2xl bg-[#242526] border border-white/10 space-y-2">
-              <div class="flex items-center justify-between text-[11px] text-gray-400"><span>${escapeHtml(p.time || 'Recent')}</span><span>👍 ${(p.likes || []).length} · 💬 ${(p.comments || []).length}</span></div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400"><span>${escapeHtml(typeof formatRelativeTime === 'function' ? formatRelativeTime(window.ysExtractPostTs ? window.ysExtractPostTs(p) : p.createdAt, p.time) : (p.time || 'Recent'))}</span><span>👍 ${(p.likes || []).length} · 💬 ${(p.comments || []).length}</span></div>
               <div class="text-sm text-white line-clamp-3">${escapeHtml(p.text || (p.image ? '📷 Photo post' : 'Post'))}</div>
               <div class="flex gap-2 pt-1">
                 <button type="button" onclick="openBoostModal('${p.id}')" class="px-3 py-1 rounded-lg bg-[#1877F2]/20 text-[#60A5FA] text-xs font-bold">Boost</button>
@@ -13631,7 +13631,7 @@
           id: postId,
           userId: BOT_ID,
           isBotPost: true,
-          text: '🚀 Your Socially নতুন আপডেট (' + ver + ') লাইভ হয়েছে!\n\nকী কী পরিবর্তন করা হয়েছে:\n' + cleanNotes + '\n\n— Your Socially App Team',
+          text: '🚀 Your Socially Update (' + ver + ') is Live!\n\nWhat\'s New:\n' + cleanNotes + '\n\n— Your Socially App Team',
           image: imageUrl || BOT_COVER,
           privacy: 'Public',
           time: 'Just now',
@@ -21876,7 +21876,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
       for (var i = 0; i < L; i++) { if ((x[i]||0) > (y[i]||0)) return true; if ((x[i]||0) < (y[i]||0)) return false; }
       return false;
     };
-    var buildVer = 'v32.1';
+    var buildVer = 'v32.2';
     var saved = localStorage.getItem('ys_installed_ver') || '';
     if (!saved || isNewer(buildVer, saved)) {
       localStorage.setItem('ys_installed_ver', norm(buildVer));
@@ -22532,6 +22532,201 @@ setTimeout(updateInstallButtonsVisibility, 300);
       window.ysRefreshAdminLiveStats();
     }
   }, 5000);
+})();
+</script>
+
+
+<script id="ys-v322-realtime-follow-reactions-english-time">
+(function() {
+  'use strict';
+
+  const RX_KEYS = ['like', 'love', 'care', 'haha', 'wow', 'sad', 'angry'];
+
+  function _getMe() {
+    try {
+      if (typeof currentUser === 'function') {
+        const u = currentUser();
+        if (u && u.id) return u;
+      }
+    } catch (_) {}
+    if (typeof loggedInUserId !== 'undefined' && loggedInUserId && typeof state !== 'undefined' && Array.isArray(state.users)) {
+      return state.users.find(u => u && String(u.id) === String(loggedInUserId)) || null;
+    }
+    return null;
+  }
+
+  function _uniq(arr) {
+    return Array.from(new Set((Array.isArray(arr) ? arr : []).filter(Boolean).map(String)));
+  }
+
+  // 1) Real-Time Per-Account Reactions (5 different accounts = 5 real reactions on the SAME post!)
+  window.ysRecomputePostReactions = function(post) {
+    if (!post) return { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
+    if (!post.reactionsByUser || typeof post.reactionsByUser !== 'object') {
+      post.reactionsByUser = {};
+    }
+    const counts = { like: 0, love: 0, care: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
+    Object.keys(post.reactionsByUser).forEach(uid => {
+      const rx = String(post.reactionsByUser[uid] || '').toLowerCase();
+      if (RX_KEYS.includes(rx)) counts[rx]++;
+    });
+    post.reactions = counts;
+    const me = _getMe();
+    post.userReaction = (me && me.id && post.reactionsByUser[String(me.id)]) ? post.reactionsByUser[String(me.id)] : null;
+    return counts;
+  };
+
+  window.reactPost = function(postId, rxId) {
+    const pid = String(postId == null ? '' : postId);
+    const post = (typeof state !== 'undefined' && Array.isArray(state.posts))
+      ? state.posts.find(x => x && String(x.id) === pid)
+      : null;
+    const me = _getMe();
+    if (!post || !me || !me.id) return;
+
+    const uid = String(me.id);
+    const chosen = RX_KEYS.includes(String(rxId || '').toLowerCase()) ? String(rxId).toLowerCase() : 'like';
+    if (!post.reactionsByUser || typeof post.reactionsByUser !== 'object') {
+      post.reactionsByUser = {};
+    }
+
+    const prev = post.reactionsByUser[uid] || null;
+    if (prev === chosen) {
+      delete post.reactionsByUser[uid];
+    } else {
+      post.reactionsByUser[uid] = chosen;
+      try { if (typeof window.ysPlaySound === 'function') window.ysPlaySound('like'); } catch (_) {}
+      try { if (typeof window.ysVibrate === 'function') window.ysVibrate(14); } catch (_) {}
+    }
+
+    const counts = window.ysRecomputePostReactions(post);
+    const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
+    post.reactionCount = totalCount;
+
+    try { if (typeof saveState === 'function') saveState(); } catch (_) {}
+    try {
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        fbDb.collection('posts').doc(pid).set({
+          reactionsByUser: post.reactionsByUser,
+          reactions: post.reactions,
+          reactionCount: totalCount
+        }, { merge: true }).catch(() => {});
+      }
+    } catch (_) {}
+    try { if (typeof renderApp === 'function') renderApp(); } catch (_) {}
+  };
+
+  // 2) Real-Time Bidirectional Follow / Follower Sync across accounts & Firestore!
+  window.toggleFollowUser = function(targetId) {
+    const me = _getMe();
+    const tid = String(targetId == null ? '' : targetId);
+    const target = (typeof state !== 'undefined' && Array.isArray(state.users))
+      ? state.users.find(u => u && String(u.id) === tid)
+      : null;
+    if (!me || !target || String(target.id) === String(me.id)) return;
+
+    const myId = String(me.id);
+    me.following = _uniq(me.following);
+    target.followers = _uniq(target.followers);
+    const isFollowing = me.following.includes(tid) || target.followers.includes(myId);
+
+    if (isFollowing) {
+      me.following = me.following.filter(id => id !== tid);
+      target.followers = target.followers.filter(id => id !== myId);
+    } else {
+      me.following.push(tid);
+      target.followers.push(myId);
+    }
+
+    me.following = _uniq(me.following);
+    target.followers = _uniq(target.followers);
+    me.followingCount = me.following.length;
+    target.followersCount = target.followers.length;
+
+    try { if (typeof saveState === 'function') saveState(); } catch (_) {}
+    try {
+      if (typeof fbDb !== 'undefined' && fbDb) {
+        fbDb.collection('users').doc(myId).set({
+          following: me.following,
+          followingCount: me.following.length
+        }, { merge: true }).catch(() => {});
+        fbDb.collection('users').doc(tid).set({
+          followers: target.followers,
+          followersCount: target.followers.length
+        }, { merge: true }).catch(() => {});
+      }
+    } catch (_) {}
+    try {
+      if (typeof showToast === 'function') {
+        showToast(isFollowing ? `Unfollowed ${target.name || 'user'}` : `Following ${target.name || 'user'}`, 'success');
+      }
+    } catch (_) {}
+    try { if (typeof renderApp === 'function') renderApp(); } catch (_) {}
+  };
+
+  // 3) Normalize legacy Bengali Bot update posts to English & backfill missing post timestamps!
+  function _normalizePosts() {
+    if (typeof state === 'undefined' || !Array.isArray(state.posts)) return;
+    let changed = false;
+    state.posts.forEach(p => {
+      if (!p) return;
+      // Convert legacy Bengali Bot update header to English
+      if (typeof p.text === 'string' && (p.text.includes('নতুন আপডেট') || p.text.includes('কী কী পরিবর্তন'))) {
+        p.text = p.text
+          .replace(/Your Socially নতুন আপডেট\s*\(([^)]+)\)\s*লাইভ হয়েছে!?/g, 'Your Socially Update ($1) is Live!')
+          .replace(/কী কী পরিবর্তন করা হয়েছে:/g, "What's New:");
+        changed = true;
+      }
+      // Backfill real numeric createdAt so old posts never stay stuck at "Just now"
+      if (!p.createdAt || isNaN(Number(p.createdAt))) {
+        const m = String(p.id || '').match(/(\d{12,13})/);
+        if (m) {
+          p.createdAt = Number(m[1]);
+          changed = true;
+        }
+      }
+      // Keep reactions synced from per-user map
+      if (p.reactionsByUser && typeof p.reactionsByUser === 'object' && Object.keys(p.reactionsByUser).length > 0) {
+        window.ysRecomputePostReactions(p);
+      }
+    });
+    if (changed) {
+      try { if (typeof saveState === 'function') saveState(); } catch (_) {}
+    }
+  }
+
+  // Real-time timestamp formatter (always computes live elapsed time)
+  window.ysFormatTimeAgo = function(ts) {
+    const t = Number(ts || 0);
+    if (!t || isNaN(t)) return 'Just now';
+    const diff = Math.max(0, Date.now() - t);
+    const s = Math.floor(diff / 1000);
+    if (s < 45) return 'Just now';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m === 1 ? '1 min ago' : `${m} mins ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return h === 1 ? '1 hr ago' : `${h} hrs ago`;
+    const d = Math.floor(h / 24);
+    if (d < 7) return d === 1 ? '1 day ago' : `${d} days ago`;
+    const w = Math.floor(d / 7);
+    if (w < 5) return w === 1 ? '1 wk ago' : `${w} wks ago`;
+    const mo = Math.floor(d / 30);
+    return mo <= 1 ? '1 mo ago' : `${mo} mos ago`;
+  };
+
+  // Live ticker: refreshes all [data-ys-ts] timestamps every 30s without reload
+  function _tickLiveTimes() {
+    try {
+      document.querySelectorAll('[data-ys-ts]').forEach(el => {
+        const ts = Number(el.getAttribute('data-ys-ts') || 0);
+        if (ts > 0) el.textContent = window.ysFormatTimeAgo(ts);
+      });
+    } catch (_) {}
+  }
+
+  _normalizePosts();
+  setTimeout(_normalizePosts, 1500);
+  setInterval(_tickLiveTimes, 30000);
 })();
 </script>
 
