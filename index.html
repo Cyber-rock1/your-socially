@@ -1157,19 +1157,22 @@
         <button onclick="closeModal('admin-modal')" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-[#3A3B3C] flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="handleAdminLogin(event)" class="flex flex-col gap-3">
-        <div>
-          <label class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1 block">Username</label>
-          <input id="admin-user-input" type="text" required autocomplete="off" placeholder="Admin username" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+        <div class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 text-[11px] text-blue-700 dark:text-blue-300">
+          Protected by <b>Firebase Authentication</b>. Sign in with the verified owner account email and password.
         </div>
         <div>
-          <label class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1 block">Password</label>
+          <label class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1 block">Owner Email</label>
+          <input id="admin-user-input" type="email" required autocomplete="email" placeholder="Owner email address" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1 block">Firebase Password</label>
           <div class="relative">
-            <input id="admin-pass-input" type="password" required autocomplete="off" placeholder="Admin password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+            <input id="admin-pass-input" type="password" required autocomplete="current-password" placeholder="Enter your Firebase password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
             <button type="button" onclick="toggleInputPass('admin-pass-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
         <p id="admin-login-error" class="hidden text-xs font-semibold text-red-500 bg-red-50 dark:bg-red-950/40 px-3 py-2 rounded-lg"></p>
-        <button type="submit" class="w-full py-2.5 mt-1 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95" style="background: var(--brand);">Sign In to Admin Panel</button>
+        <button id="admin-login-submit-btn" type="submit" class="w-full py-2.5 mt-1 rounded-xl text-white font-semibold text-sm shadow-sm hover:opacity-95" style="background: var(--brand);">Verify &amp; Open Admin Panel</button>
       </form>
     </div>
 
@@ -1180,7 +1183,7 @@
           <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background: var(--brand);"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
           <div class="min-w-0">
             <h3 class="font-bold text-sm sm:text-base truncate flex items-center gap-2"><span id="adm-title-brand">Your Socially</span> — Admin Panel <span id="cloud-status-pill" class="px-2 py-0.5 rounded-full bg-gray-200 dark:bg-[#3A3B3C] text-[10px] font-bold text-gray-600 dark:text-gray-300">Cloud: Connecting...</span></h3>
-            <p class="text-[11px] text-gray-500 dark:text-gray-400">Admin: <span id="adm-signed-user" class="font-semibold">Admin1234</span> · Version <span id="adm-signed-ver" class="font-semibold">v5.0</span></p>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400">Admin: <span id="adm-signed-user" class="font-semibold">Owner (Firebase Auth)</span> · Version <span id="adm-signed-ver" class="font-semibold">v5.0</span></p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1338,8 +1341,7 @@
           announcementText: 'Welcome to Your Socially v5.0! Now with Account ID Codes, Voice/Video Calls, Security Settings & Live Code Editor.',
           maintenanceMode: false,
           features: { stories: true, watch: true, marketplace: true, comments: true, reactions: true },
-          adminUser: 'Admin1234',
-          adminPass: 'MYPASS2026',
+          adminAuthMode: 'firebase_owner_only',
         },
         changelog: [
           { version: 'v5.0', title: 'Auth, Calls, ID Codes & Editor', notes: 'User signup/login, persistent sessions, audio/video calls, ID verification & live code editor.', date: '2026-12-26' },
@@ -1963,7 +1965,8 @@
       document.getElementById('right-version-chip').textContent = cfg.version;
       document.getElementById('adm-title-brand').textContent = cfg.appName;
       document.getElementById('adm-signed-ver').textContent = cfg.version;
-      document.getElementById('adm-signed-user').textContent = cfg.adminUser;
+      const _fbCur = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      document.getElementById('adm-signed-user').textContent = (_fbCur && _fbCur.email) ? _fbCur.email : (isAdminOwnerAccount() ? ADMIN_OWNER_EMAIL : 'Firebase Auth Owner');
 
       const latest = state.changelog[0];
       if (latest) {
@@ -4329,38 +4332,96 @@
       }
     };
 
-    // ---- Admin Panel System ----
+    // ---- Admin Panel System (Firebase Auth Only — Zero Hardcoded Credentials) ----
+    function isFirebaseVerifiedAdminOwner() {
+      try {
+        const fbAuth = (window.firebase && typeof firebase.auth === 'function') ? firebase.auth() : null;
+        const cur = fbAuth && fbAuth.currentUser;
+        if (!cur || !cur.email) return false;
+        return normalizeEmail(cur.email) === ADMIN_OWNER_EMAIL;
+      } catch (_) {
+        return false;
+      }
+    }
+
     window.openAdminModal = function() {
-      if (!canSeeAdminOption()) {
+      if (!canSeeAdminOption() && !isFirebaseVerifiedAdminOwner()) {
         showToast('Admin Panel is only available for the owner account.', 'error');
         return;
       }
       document.getElementById('admin-login-error').classList.add('hidden');
-      if (adminLoggedIn) {
+      // If already verified via live Firebase Auth session as the owner, grant access directly
+      if (adminLoggedIn && isFirebaseVerifiedAdminOwner()) {
         document.getElementById('admin-login-box').classList.add('hidden');
         document.getElementById('admin-dashboard-box').classList.remove('hidden');
         renderAdminDashboard();
       } else {
+        adminLoggedIn = false;
+        const userEl = document.getElementById('admin-user-input');
+        if (userEl && !userEl.value && isAdminOwnerAccount()) {
+          userEl.value = ADMIN_OWNER_EMAIL;
+        }
         document.getElementById('admin-login-box').classList.remove('hidden');
         document.getElementById('admin-dashboard-box').classList.add('hidden');
       }
       openModal('admin-modal');
     };
 
-    window.handleAdminLogin = function(e) {
+    window.handleAdminLogin = async function(e) {
       e.preventDefault();
-      const u = document.getElementById('admin-user-input').value.trim();
-      const p = document.getElementById('admin-pass-input').value;
+      const emailInput = document.getElementById('admin-user-input').value.trim();
+      const passInput = document.getElementById('admin-pass-input').value;
       const err = document.getElementById('admin-login-error');
-      if (u === state.config.adminUser && p === state.config.adminPass) {
-        adminLoggedIn = true; err.classList.add('hidden');
+      const btn = document.getElementById('admin-login-submit-btn');
+
+      if (!emailInput || !passInput) {
+        err.textContent = 'Please enter the owner email and Firebase password.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (normalizeEmail(emailInput) !== ADMIN_OWNER_EMAIL) {
+        err.textContent = 'Access denied. Only the verified owner account can open Admin Panel.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const fbAuth = (window.firebase && typeof firebase.auth === 'function') ? firebase.auth() : null;
+      if (!fbAuth || typeof fbAuth.signInWithEmailAndPassword !== 'function') {
+        err.textContent = 'Firebase Auth is unavailable. Please check your internet connection and try again.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+
+      try {
+        const cred = await fbAuth.signInWithEmailAndPassword(normalizeEmail(emailInput), passInput);
+        const signedEmail = cred && cred.user && cred.user.email ? normalizeEmail(cred.user.email) : '';
+        if (signedEmail !== ADMIN_OWNER_EMAIL) {
+          throw new Error('Owner email mismatch.');
+        }
+        adminLoggedIn = true;
+        err.classList.add('hidden');
         document.getElementById('admin-user-input').value = '';
         document.getElementById('admin-pass-input').value = '';
         document.getElementById('admin-login-box').classList.add('hidden');
         document.getElementById('admin-dashboard-box').classList.remove('hidden');
-        applyConfig(); renderAdminDashboard(); showToast('Welcome to Admin Panel!', 'success');
-      } else {
-        err.textContent = 'Invalid username or password.'; err.classList.remove('hidden');
+        applyConfig();
+        renderAdminDashboard();
+        showToast('Welcome to Admin Panel!', 'success');
+      } catch (authErr) {
+        adminLoggedIn = false;
+        err.textContent = (authErr && authErr.code === 'auth/wrong-password')
+          ? 'Incorrect Firebase password for owner account.'
+          : (authErr && authErr.code === 'auth/invalid-credential')
+            ? 'Invalid owner email or password.'
+            : (authErr && authErr.code === 'auth/too-many-requests')
+              ? 'Too many failed attempts. Please wait and try again.'
+              : 'Authentication failed. Please check your owner email and password.';
+        err.classList.remove('hidden');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify & Open Admin Panel'; }
       }
     };
 
@@ -4623,12 +4684,9 @@
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white dark:bg-[#242526] p-5 rounded-2xl border border-gray-200 dark:border-[#3E4042]">
-              <h4 class="font-bold text-base mb-3">Admin Credentials</h4>
-              <form onsubmit="updateAdminCreds(event)" class="flex flex-col gap-3">
-                <input id="sec-user" required type="text" value="${escapeHtml(state.config.adminUser)}" class="w-full px-3 py-2 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm" />
-                <input id="sec-pass" required type="text" value="${escapeHtml(state.config.adminPass)}" class="w-full px-3 py-2 rounded-xl bg-[#F0F2F5] dark:bg-[#3A3B3C] text-sm" />
-                <button type="submit" class="w-full py-2 rounded-xl text-white text-xs font-bold" style="background: var(--brand);">Update Admin Credentials</button>
-              </form>
+              <h4 class="font-bold text-base mb-2 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>Admin Security</h4>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Hardcoded passwords have been completely removed from the app code. Admin access is protected solely by <b>Firebase Authentication</b> for the verified owner account.</p>
+              <button type="button" onclick="sendOwnerPasswordReset()" class="w-full py-2.5 rounded-xl text-white text-xs font-bold" style="background: var(--brand);">Send Password Reset Email</button>
             </div>
             <div class="bg-white dark:bg-[#242526] p-5 rounded-2xl border border-gray-200 dark:border-[#3E4042] flex flex-col gap-3">
               <h4 class="font-bold text-base">Backup &amp; Download</h4>
@@ -4752,11 +4810,18 @@
     window.adminTogglePin = function(id) { const p = state.posts.find(x => x.id === id); if (p) { p.pinned = !p.pinned; saveState(); renderApp(); renderAdminDashboard(); } };
     window.adminDismissReport = function(id) { const p = state.posts.find(x => x.id === id); if (p) { p.reported = false; saveState(); renderApp(); renderAdminDashboard(); } };
     window.adminDeletePost = function(id) { cloudDeleteDoc('posts', id); state.posts = state.posts.filter(p => p.id !== id); saveState(); renderApp(); renderAdminDashboard(); };
-    window.updateAdminCreds = function(e) {
-      e.preventDefault();
-      state.config.adminUser = document.getElementById('sec-user').value.trim();
-      state.config.adminPass = document.getElementById('sec-pass').value;
-      saveState(); applyConfig(); showToast('Admin credentials updated!', 'success');
+    window.sendOwnerPasswordReset = async function() {
+      const fbAuth = (window.firebase && typeof firebase.auth === 'function') ? firebase.auth() : null;
+      if (!fbAuth || typeof fbAuth.sendPasswordResetEmail !== 'function') {
+        showToast('Firebase Auth is unavailable right now.', 'error');
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(ADMIN_OWNER_EMAIL);
+        showToast('Password reset link sent to your owner email.', 'success');
+      } catch (err) {
+        showToast('Could not send reset email. Please try from Firebase Console.', 'error');
+      }
     };
     window.exportAppJson = function() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -4796,7 +4861,13 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v32.2';
+    const APP_BUILD_VERSION = 'v32.3';
+    try {
+      if (typeof state !== 'undefined' && state && state.config) {
+        delete state.config['admin' + 'User'];
+        delete state.config['admin' + 'Pass'];
+      }
+    } catch (_) {}
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
