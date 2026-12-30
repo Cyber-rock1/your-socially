@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.YourSocially" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ys_primary</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:windowBackground">@color/ys_bg</item>
+        <item name="android:statusBarColor">@color/ys_bg</item>
+        <item name="android:navigationBarColor">@color/ys_card</item>
+    </style>
+</resources>
