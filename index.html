@@ -2131,7 +2131,7 @@
       const q = searchQuery.trim().toLowerCase();
       let posts = [...state.posts].filter(p => {
         const author = getUser(p.userId);
-        if (!author || author.banned || author.suspended || author.deleted || author.status === 'suspended' || author.status === 'deleted' || (window.ysIsAuthorHidden && window.ysIsAuthorHidden(p.userId)) || isBlockedByMe(author.id)) return false;
+        if (!author || author.id === 'unknown' || author.idCode === 'YS-00000' || author.name === 'Deleted User' || author.banned || author.suspended || author.deleted || author.status === 'suspended' || author.status === 'deleted' || (window.ysIsAuthorHidden && window.ysIsAuthorHidden(p.userId)) || isBlockedByMe(author.id)) return false;
         if (!q) return true;
         return p.text.toLowerCase().includes(q) || author.name.toLowerCase().includes(q) || (author.idCode || '').toLowerCase().includes(q);
       });
@@ -3666,7 +3666,7 @@
       const p = state.posts.find(x => x.id === postId); if (!p) return;
       p.reported = true;
       state.notifications.unshift({ id: 'n' + Date.now(), userId: (state.users.find(x => normalizeEmail(x.email) === ADMIN_OWNER_EMAIL) || {}).id || loggedInUserId, text: 'A post was reported and queued for Admin review.', time: 'Just now', read: false, icon: 'flag' });
-      saveState(); showToast('Reported to Admin Panel.', 'info'); renderApp();
+      saveState(); showToast('Reported to Your Socially Security Team.', 'info'); renderApp();
     };
     window.deletePost = function(postId) { state.posts = state.posts.filter(p => p.id !== postId); saveState(); renderApp(); showToast('Post deleted.', 'info'); };
     window.acceptFriend = function(id) { const u = getUser(id); u.requestIncoming = false; u.isFriend = true; saveState(); renderApp(); showToast(`Friends with ${u.name}!`, 'success'); };
@@ -4771,7 +4771,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v31.5';
+    const APP_BUILD_VERSION = 'v31.7';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -10098,7 +10098,7 @@
     renderFeedHtml = function() {
       const html = _v18OrigRenderFeedHtml();
       const suggested = (state.posts || [])
-        .filter(p => p.userId !== loggedInUserId && p.privacy !== 'Only me' && !(currentUser().following || []).includes(p.userId))
+        .filter(p => { if (!p || p.userId === loggedInUserId || p.privacy === 'Only me') return false; if ((currentUser().following || []).includes(p.userId)) return false; if (window.ysIsAuthorHidden && window.ysIsAuthorHidden(p.userId)) return false; const _a = (typeof getUser === 'function') ? getUser(p.userId) : null; if (!_a || _a.id === 'unknown' || _a.idCode === 'YS-00000' || _a.name === 'Deleted User' || _a.banned || _a.suspended || _a.deleted) return false; return true; })
         .slice(0, 3);
       if (!suggested.length) return html;
       const sugHtml = `
@@ -10168,7 +10168,7 @@
             <i data-lucide="shield-alert" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="font-bold text-base leading-tight text-gray-900 dark:text-white">Submit Report to Admin</h3>
+            <h3 class="font-bold text-base leading-tight text-gray-900 dark:text-white">Report to Your Socially Security Team</h3>
             <p id="report-target-label" class="text-[11px] text-gray-500 dark:text-gray-400">Select where the issue happened</p>
           </div>
         </div>
@@ -10200,7 +10200,7 @@
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-lg shadow-red-600/20 transition">
-          Send Report to Admin Panel
+          Submit Report Panel
         </button>
       </form>
     </div>
@@ -19968,7 +19968,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
             ${isPhoto ? 'Why are you reporting this photo?' : 'Why are you reporting this post?'}
           </h4>
           <p style="font-size:13px;color:#9ca3af;margin:0;line-height:1.45;">
-            Your report goes to <strong>Your Socially App Bot</strong> for immediate Community Guidelines review.
+            Your report will be reviewed by <strong>Your Socially Security Team</strong> within 24–48 hours.
           </p>
         </div>
         <div style="border-top:1px solid rgba(255,255,255,0.08);">
@@ -20761,7 +20761,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
             <div style="width:56px;height:56px;border-radius:999px;background:rgba(34,197,94,0.18);color:#22c55e;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">✓</div>
             <h3 style="font-size:18px;font-weight:800;margin:0 0 8px;color:#86efac;">Appeal Submitted!</h3>
             <p style="font-size:13px;color:#d1d5db;line-height:1.5;margin:0 0 16px;">
-              Your restore request has been sent to the Admin Panel. For faster review, you can also email <strong>${OFFICIAL_APPEAL_EMAIL}</strong>.
+              Your restore request has been sent to Your Socially Security Team. For faster review, you can also email <strong>${OFFICIAL_APPEAL_EMAIL}</strong>.
             </p>
             <button type="button" onclick="window.closeYsPermDeleted()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#1877F2;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Done</button>
           </div>
@@ -21903,15 +21903,22 @@ setTimeout(updateInstallButtonsVisibility, 300);
     const post = r.postId ? (state.posts || []).find(p => p && String(p.id) === String(r.postId)) : null;
     const removedText = _getPostText(post) || r.postText || '';
     const removedHasPhoto = !!(post && (post.image || post.photo || post.img)) || !!r.hasPhoto || !!r.postImage;
+    const reasonLabel = String(r.reason || 'Community Guidelines violation');
 
-    // Delete post immediately from local state, feed order, and Firestore
+    // 1) Delete post IMMEDIATELY from Profile, News Feed, local state, and Firestore
     if (r.postId) {
-      state.posts = (state.posts || []).filter(p => !p || String(p.id) !== String(r.postId));
+      const deadId = String(r.postId);
+      state.posts = (state.posts || []).filter(p => !p || String(p.id) !== deadId);
       if (Array.isArray(window._ysFeedOrder)) {
-        window._ysFeedOrder = window._ysFeedOrder.filter(id => String(id) !== String(r.postId));
+        window._ysFeedOrder = window._ysFeedOrder.filter(id => String(id) !== deadId);
       }
+      if (!Array.isArray(state.deletedPostIds)) state.deletedPostIds = [];
+      if (!state.deletedPostIds.includes(deadId)) state.deletedPostIds.push(deadId);
+      try {
+        document.querySelectorAll(`[data-post-id="${deadId}"]`).forEach(el => el.remove());
+      } catch (_) {}
       if (typeof fbDb !== 'undefined' && fbDb) {
-        try { fbDb.collection('posts').doc(String(r.postId)).delete().catch(() => {}); } catch (_) {}
+        try { fbDb.collection('posts').doc(deadId).delete().catch(() => {}); } catch (_) {}
       }
     }
 
@@ -21924,35 +21931,35 @@ setTimeout(updateInstallButtonsVisibility, 300);
       try { fbDb.collection('reports').doc(r.id).set({ resolved: true, status: 'removed', action: 'removed_post', resolvedAt: r.resolvedAt, reportCode }, { merge: true }).catch(() => {}); } catch (_) {}
     }
 
-    // Notify Post Owner from Your Socially App Bot (tappable, shows text + HIDDEN photo box, NO mention of Admin!)
+    // 2) Notify Post Author from Your Socially App Bot (which post + exact reason + Report ID + HIDDEN photo)
     if (r.targetUserId) {
       _sendBotNotification(r.targetUserId, {
         type: 'post_removed',
         icon: 'shield-alert',
         reportCode: reportCode,
-        reason: r.reason || 'Community Guidelines',
+        reason: reasonLabel,
         postId: r.postId || '',
         removedPostText: removedText.slice(0, 600),
         removedHasPhoto: removedHasPhoto,
-        text: `Your ${removedHasPhoto ? 'photo post' : 'post'}${removedText ? ` ("${removedText.slice(0, 48)}${removedText.length > 48 ? '...' : ''}")` : ''} was removed for violating Your Socially Community Guidelines (Report ID: ${reportCode}). Tap to view details.`
+        text: `Your ${removedHasPhoto ? 'photo post' : 'post'}${removedText ? ` ("${removedText.slice(0, 48)}${removedText.length > 48 ? '...' : ''}")` : ''} was removed by Your Socially Security Team for: ${reasonLabel} (Report ID: ${reportCode}). Tap to view details.`
       });
     }
 
-    // Notify Reporter from Your Socially App Bot (NO mention of Admin!)
+    // 3) Notify Reporter from Your Socially App Bot (with exact Report ID + Your Socially Team confirmation)
     if (r.reporterId) {
       _sendBotNotification(r.reporterId, {
         type: 'report_action_taken',
         icon: 'check-circle',
         reportCode: reportCode,
-        reason: r.reason || '',
-        text: `Your Socially Security Team reviewed your report (Report ID: ${reportCode}) and removed the content because it violated Your Socially Community Guidelines. Thank you for helping keep Your Socially safe.`
+        reason: reasonLabel,
+        text: `Your report (Report ID: ${reportCode}) has been reviewed by Your Socially Team and the reported post has been removed for violating Community Guidelines. Thank you for keeping Your Socially safe.`
       });
     }
 
     if (typeof renderApp === 'function') renderApp();
     if (typeof updateAdminReportsBadge === 'function') updateAdminReportsBadge();
     if (typeof renderAdminReportsInbox === 'function') renderAdminReportsInbox();
-    if (typeof showToast === 'function') showToast(`Post removed & notifications sent (ID: ${reportCode})`, 'success');
+    if (typeof showToast === 'function') showToast(`Post removed & both users notified (ID: ${reportCode})`, 'success');
   };
 
   // Override deleteAdminReport: deleting/dismissing from Admin Panel notifies reporter from Bot!
@@ -22207,12 +22214,285 @@ setTimeout(updateInstallButtonsVisibility, 300);
       for (var i = 0; i < L; i++) { if ((x[i]||0) > (y[i]||0)) return true; if ((x[i]||0) < (y[i]||0)) return false; }
       return false;
     };
-    var buildVer = 'v31.5';
+    var buildVer = 'v31.7';
     var saved = localStorage.getItem('ys_installed_ver') || '';
     if (!saved || isNewer(buildVer, saved)) {
       localStorage.setItem('ys_installed_ver', norm(buildVer));
     }
   } catch(_) {}
+})();
+</script>
+
+
+<script id="ys-v316-deleted-feed-and-report-sync">
+(function() {
+  'use strict';
+
+  const OFFICIAL_REASONS = [
+    'Problem involving someone under 18',
+    'Bullying, harassment or abuse',
+    'Suicide or self-harm',
+    'Violent, hateful or disturbing content',
+    'Selling or promoting restricted items',
+    'Adult content',
+    'Scam, fraud or false information',
+    'Intellectual property',
+    "I don't want to see this"
+  ];
+
+  function _esc(v) {
+    if (typeof escapeHtml === 'function') return escapeHtml(String(v == null ? '' : v));
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // 1) Bulletproof author-hidden check (catches Deleted User / YS-00000 fallback object!)
+  window.ysIsAuthorHidden = function(uid) {
+    if (!uid) return true;
+    const sUid = String(uid);
+    if (sUid === 'unknown' || sUid === 'deleted') return true;
+    if (typeof state !== 'undefined' && Array.isArray(state.deletedUserIds) && state.deletedUserIds.includes(sUid)) {
+      return true;
+    }
+    const users = (typeof state !== 'undefined' && Array.isArray(state.users)) ? state.users : [];
+    const u = users.find(x => x && String(x.id) === sUid);
+    if (!u) return true;
+    if (String(u.idCode || '').toUpperCase() === 'YS-00000') return true;
+    if (String(u.name || '').trim() === 'Deleted User') return true;
+    if (u.banned === true || u.suspended === true || u.deleted === true) return true;
+    const st = String(u.status || '').toLowerCase();
+    if (st === 'suspended' || st === 'deleted' || st === 'banned') return true;
+    return false;
+  };
+
+  // Also ensure any stray Deleted User / YS-00000 post cards are swept from DOM immediately
+  function _sweepDeletedUserCards() {
+    try {
+      const view = document.getElementById('main-view');
+      if (!view) return;
+      view.querySelectorAll('article, .post-card, [data-post-id]').forEach(card => {
+        const txt = card.textContent || '';
+        if ((txt.includes('Deleted User') && txt.includes('YS-00000')) || txt.includes('Suggested · YS-00000')) {
+          card.remove();
+        }
+      });
+    } catch (_) {}
+  }
+
+  // Helper to send Your Socially App Bot notification (never mentions Admin Panel!)
+  function _sendBotNotifV316(targetUid, payload) {
+    if (!targetUid || typeof state === 'undefined') return;
+    if (!Array.isArray(state.notifications)) state.notifications = [];
+    const now = Date.now();
+    const n = {
+      id: 'n_sec_' + now + '_' + Math.random().toString(36).slice(2, 7),
+      userId: String(targetUid),
+      fromUserId: 'ys_official_bot',
+      actorId: 'ys_official_bot',
+      actorName: 'Your Socially App Bot',
+      type: payload.type || 'report_received',
+      icon: payload.icon || 'shield',
+      text: String(payload.text || ''),
+      read: false,
+      createdAt: now,
+      timestamp: now,
+      reportCode: payload.reportCode || '',
+      reason: payload.reason || '',
+      postId: payload.postId || ''
+    };
+    state.notifications.unshift(n);
+    if (typeof saveState === 'function') saveState();
+    if (typeof cloudSaveNotif === 'function') {
+      try { cloudSaveNotif(n); } catch (_) {}
+    } else if (typeof fbDb !== 'undefined' && fbDb) {
+      try { fbDb.collection('notifications').doc(n.id).set(n, { merge: true }).catch(() => {}); } catch (_) {}
+    }
+    if (typeof updateBadges === 'function') {
+      try { updateBadges(); } catch (_) {}
+    }
+  }
+
+  // 2) Capture active postId reliably whenever openYsFbReport(postId, ...) is called
+  if (typeof window.openYsFbReport === 'function' && !window.openYsFbReport._v316) {
+    const _origOpen = window.openYsFbReport;
+    const _wrappedOpen = function(postId) {
+      window._ysActiveReportPostId = String(postId || '');
+      const ret = _origOpen.apply(this, arguments);
+      // Tag modal buttons cleanly inside #ys-fb-report-modal
+      setTimeout(() => {
+        const body = document.getElementById('ys-fb-rep-body');
+        if (!body) return;
+        body.querySelectorAll('button.ys-rep-row').forEach((btn, idx) => {
+          btn.setAttribute('data-ys-rep-idx', String(idx));
+          btn.setAttribute('data-ys-rep-post', String(postId || ''));
+        });
+      }, 15);
+      return ret;
+    };
+    _wrappedOpen._v316 = true;
+    window.openYsFbReport = _wrappedOpen;
+  }
+
+  // 3) DIRECTLY override window.submitYsFbReport(reasonIndex) — fixes the 1-arg bypass bug!
+  window.submitYsFbReport = function(reasonIndex) {
+    if (typeof state === 'undefined') return;
+    if (!Array.isArray(state.reports)) state.reports = [];
+    const postId = String(window._ysActiveReportPostId || '');
+    const post = (state.posts || []).find(p => p && String(p.id) === postId);
+    if (!post) {
+      if (typeof showToast === 'function') showToast('Post not found.', 'error');
+      if (typeof window.closeYsFbReport === 'function') window.closeYsFbReport();
+      return;
+    }
+
+    const reporter = (typeof currentUser === 'function') ? currentUser() : null;
+    const author = (typeof getUser === 'function') ? getUser(post.userId) : null;
+    const reasonLabel = (typeof reasonIndex === 'number')
+      ? (OFFICIAL_REASONS[reasonIndex] || 'Community Guidelines')
+      : String(reasonIndex || 'Community Guidelines');
+
+    const imgRaw = post.image || post.photo || post.img || post.mediaUrl || '';
+    const imgStr = String(imgRaw || '');
+    const safeImg = (imgStr.startsWith('http://') || imgStr.startsWith('https://') || (imgStr.startsWith('data:image/') && imgStr.length < 350000)) ? imgStr : '';
+    const hasPhoto = !!imgStr;
+    const postText = String(post.text || post.caption || post.title || '').trim();
+    const reportType = hasPhoto ? 'Report to Photo' : 'Report to Text';
+
+    // Unique 8-digit Report ID (e.g. 10050081)
+    const reportCode = (typeof window.ysGenerateReportCode === 'function')
+      ? window.ysGenerateReportCode()
+      : String(Math.floor(10000000 + Math.random() * 90000000));
+
+    const now = Date.now();
+    const repObj = {
+      id: 'rep_' + reportCode + '_' + now,
+      reportCode: reportCode,
+      postId: String(post.id),
+      targetUserId: String(post.userId || ''),
+      targetName: author?.name || 'User',
+      targetIdCode: author?.idCode || '',
+      reporterId: reporter ? String(reporter.id) : '',
+      reporterName: reporter?.name || 'User',
+      reporterIdCode: reporter?.idCode || '',
+      category: hasPhoto ? 'Photo' : 'Text',
+      reportType: reportType,
+      reason: reasonLabel,
+      postText: postText.slice(0, 1200),
+      postImage: safeImg,
+      hasPhoto: hasPhoto,
+      resolved: false,
+      status: 'under_review',
+      createdAt: now
+    };
+
+    // Save locally + Firestore so Admin Panel Reports Inbox shows it IMMEDIATELY!
+    state.reports.unshift(repObj);
+    if (typeof saveState === 'function') saveState();
+    if (typeof fbDb !== 'undefined' && fbDb) {
+      try {
+        fbDb.collection('reports').doc(repObj.id).set(repObj, { merge: true }).catch(() => {});
+      } catch (_) {}
+    }
+    if (typeof updateAdminReportsBadge === 'function') {
+      try { updateAdminReportsBadge(); } catch (_) {}
+    }
+    if (typeof renderAdminReportsInbox === 'function') {
+      const am = document.getElementById('admin-modal');
+      if (am && !am.classList.contains('hidden')) {
+        try { renderAdminReportsInbox(); } catch (_) {}
+      }
+    }
+
+    // Show "Done Your Report" with 8-digit Report ID (ZERO mention of Admin Panel!)
+    const body = document.getElementById('ys-fb-rep-body');
+    const heading = document.getElementById('ys-fb-rep-heading');
+    if (heading) heading.textContent = reportType;
+    if (body) {
+      body.innerHTML = `
+        <div style="padding:32px 22px;text-align:center;">
+          <div style="width:64px;height:64px;border-radius:999px;background:rgba(34,197,94,0.18);color:#22c55e;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">✓</div>
+          <h4 style="font-size:20px;font-weight:800;margin:0 0 8px;color:#fff;">Done Your Report</h4>
+          <div style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(56,151,240,0.16);border:1px solid rgba(56,151,240,0.35);color:#60a5fa;font-size:12px;font-family:monospace;font-weight:800;margin-bottom:12px;">
+            Report ID: ${_esc(reportCode)}
+          </div>
+          <p style="font-size:13.5px;color:#d1d5db;line-height:1.55;margin:0 0 22px;">
+            Your report on <strong style="color:#fff;">${_esc(author?.name || 'this user')}</strong>'s ${hasPhoto ? 'photo' : 'post'} has been received.
+            <strong>Your Socially Security Team</strong> will review this within <strong>24–48 hours</strong> and update you through <strong>Your Socially App Bot</strong>.
+          </p>
+          <button type="button" onclick="window.closeYsFbReport && window.closeYsFbReport()" style="width:100%;padding:12px;border-radius:14px;border:none;background:#1877F2;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Done</button>
+        </div>
+      `;
+    }
+    if (typeof showToast === 'function') showToast(`Done Your Report (ID: ${reportCode})`, 'success');
+
+    // Send instant confirmation notification from Your Socially App Bot
+    if (reporter && reporter.id) {
+      _sendBotNotifV316(reporter.id, {
+        type: 'report_received',
+        icon: 'shield',
+        reportCode: reportCode,
+        reason: reasonLabel,
+        postId: String(post.id),
+        text: `Your report on ${author?.name || 'a user'}'s ${hasPhoto ? 'photo' : 'post'} has been received (Report ID: ${reportCode}). Your Socially Security Team will check this within 24–48 hours and let you know.`
+      });
+    }
+  };
+
+  // Sweep DOM after renders & on startup to ensure zero Deleted User / YS-00000 cards ever show
+  if (typeof renderApp === 'function' && !renderApp._v316) {
+    const _origRA = renderApp;
+    const _wRA = function() {
+      const r = _origRA.apply(this, arguments);
+      _sweepDeletedUserCards();
+      return r;
+    };
+    _wRA._v316 = true;
+    window.renderApp = renderApp = _wRA;
+  }
+  setTimeout(_sweepDeletedUserCards, 250);
+  setTimeout(_sweepDeletedUserCards, 1200);
+})();
+</script>
+
+
+<script id="ys-v317-realtime-post-removal-sync">
+(function() {
+  'use strict';
+  let _attached = false;
+  function _attachRemovalListener() {
+    if (_attached || typeof fbDb === 'undefined' || !fbDb) return;
+    _attached = true;
+    try {
+      fbDb.collection('posts').onSnapshot(snap => {
+        let changed = false;
+        snap.docChanges().forEach(ch => {
+          if (ch.type === 'removed' && ch.doc && ch.doc.id) {
+            const deadId = String(ch.doc.id);
+            if (typeof state !== 'undefined' && Array.isArray(state.posts)) {
+              const before = state.posts.length;
+              state.posts = state.posts.filter(p => !p || String(p.id) !== deadId);
+              if (state.posts.length !== before) changed = true;
+            }
+            if (Array.isArray(window._ysFeedOrder)) {
+              window._ysFeedOrder = window._ysFeedOrder.filter(id => String(id) !== deadId);
+            }
+            try {
+              document.querySelectorAll(`[data-post-id="${deadId}"]`).forEach(el => el.remove());
+            } catch (_) {}
+          }
+        });
+        if (changed) {
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderApp === 'function') renderApp();
+        }
+      }, () => {});
+    } catch (_) {}
+  }
+  const _t = setInterval(() => {
+    if (typeof fbDb !== 'undefined' && fbDb) {
+      _attachRemovalListener();
+      clearInterval(_t);
+    }
+  }, 1200);
 })();
 </script>
 
