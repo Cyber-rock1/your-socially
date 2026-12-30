@@ -4771,7 +4771,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v31.8';
+    const APP_BUILD_VERSION = 'v31.9';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -5060,16 +5060,19 @@
     function cloudSaveNotif(n) {
       if (!fbDb || !n || !n.id) return;
       try {
-        fbDb.collection('notifications').doc(String(n.id)).set({
-          id: n.id,
-          userId: n.userId || '',
+        const docData = Object.assign({}, n, {
+          id: String(n.id),
+          userId: String(n.userId || n.toUserId || ''),
+          toUserId: String(n.toUserId || n.userId || ''),
           global: !!n.global,
-          text: n.text || '',
+          text: String(n.text || ''),
           time: n.time || 'Just now',
           icon: n.icon || 'bell',
           read: !!n.read,
-          createdAt: Date.now()
-        }, { merge: true }).catch(() => {});
+          createdAt: Number(n.createdAt || Date.now()),
+          timestamp: Number(n.timestamp || n.createdAt || Date.now())
+        });
+        fbDb.collection('notifications').doc(String(n.id)).set(docData, { merge: true }).catch(() => {});
       } catch (_) {}
     }
 
@@ -22214,7 +22217,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
       for (var i = 0; i < L; i++) { if ((x[i]||0) > (y[i]||0)) return true; if ((x[i]||0) < (y[i]||0)) return false; }
       return false;
     };
-    var buildVer = 'v31.8';
+    var buildVer = 'v31.9';
     var saved = localStorage.getItem('ys_installed_ver') || '';
     if (!saved || isNewer(buildVer, saved)) {
       localStorage.setItem('ys_installed_ver', norm(buildVer));
@@ -22519,6 +22522,140 @@ setTimeout(updateInstallButtonsVisibility, 300);
     _wRP._v318 = true;
     window.reportPost = _wRP;
   }
+})();
+</script>
+
+
+<script id="ys-v319-report-confirm-and-notif-fix">
+(function() {
+  'use strict';
+
+  function _esc(v) {
+    if (typeof escapeHtml === 'function') return escapeHtml(String(v == null ? '' : v));
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function _pushGuaranteedBotNotif(targetUid, payload) {
+    if (!targetUid || typeof state === 'undefined') return null;
+    if (!Array.isArray(state.notifications)) state.notifications = [];
+    const uidStr = String(targetUid);
+    const now = Date.now();
+    const n = {
+      id: 'n_rep_' + now + '_' + Math.random().toString(36).slice(2, 7),
+      userId: uidStr,
+      toUserId: uidStr,
+      fromUserId: 'ys_official_bot',
+      actorId: 'ys_official_bot',
+      actorName: 'Your Socially App Bot',
+      type: payload.type || 'report_received',
+      icon: payload.icon || 'shield',
+      text: String(payload.text || ''),
+      time: 'Just now',
+      read: false,
+      createdAt: now,
+      timestamp: now,
+      reportCode: String(payload.reportCode || ''),
+      reason: String(payload.reason || ''),
+      postId: String(payload.postId || '')
+    };
+    state.notifications.unshift(n);
+    if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+    if (typeof cloudSaveNotif === 'function') { try { cloudSaveNotif(n); } catch (_) {} }
+    if (typeof fbDb !== 'undefined' && fbDb) {
+      try { fbDb.collection('notifications').doc(n.id).set(n, { merge: true }).catch(() => {}); } catch (_) {}
+    }
+    if (typeof updateBadges === 'function') { try { updateBadges(); } catch (_) {} }
+    try {
+      if (typeof activeTab !== 'undefined' && activeTab === 'notifications') {
+        const mv = document.getElementById('main-view');
+        if (mv && typeof renderNotificationsHtml === 'function') {
+          mv.innerHTML = renderNotificationsHtml();
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    } catch (_) {}
+    return n;
+  }
+
+  // Wrap window.submitYsFbReport so Done Your Report screen + Bot notification are 100% GUARANTEED visible!
+  const _prevSubmit = window.submitYsFbReport;
+  window.submitYsFbReport = function(reasonIndex, explicitPostId) {
+    const beforeCount = (typeof state !== 'undefined' && Array.isArray(state.reports)) ? state.reports.length : 0;
+    const beforeNotifs = (typeof state !== 'undefined' && Array.isArray(state.notifications)) ? state.notifications.length : 0;
+
+    if (typeof _prevSubmit === 'function') {
+      try { _prevSubmit.apply(this, arguments); } catch (err) { console.error('submitYsFbReport error:', err); }
+    }
+
+    const afterCount = (typeof state !== 'undefined' && Array.isArray(state.reports)) ? state.reports.length : 0;
+    const afterNotifs = (typeof state !== 'undefined' && Array.isArray(state.notifications)) ? state.notifications.length : 0;
+    const latestRep = (afterCount > beforeCount && state.reports[0]) ? state.reports[0] : (state.reports && state.reports[0] ? state.reports[0] : null);
+    const reporter = (typeof currentUser === 'function') ? currentUser() : null;
+    const reporterId = reporter ? String(reporter.id) : (typeof loggedInUserId !== 'undefined' && loggedInUserId ? String(loggedInUserId) : '');
+
+    if (afterCount > beforeCount && latestRep) {
+      const repCode = String(latestRep.reportCode || Math.floor(10000000 + Math.random() * 90000000));
+      latestRep.reportCode = repCode;
+      const isPhoto = !!(latestRep.hasPhoto || latestRep.category === 'Photo');
+      const authorName = latestRep.targetName || 'this user';
+
+      // Guarantee modal stays OPEN & scrolled to top showing "Done Your Report" + Report ID!
+      const modal = document.getElementById('ys-fb-report-modal');
+      const heading = document.getElementById('ys-fb-rep-heading');
+      const body = document.getElementById('ys-fb-rep-body');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        try { modal.scrollTop = 0; } catch (_) {}
+      }
+      if (heading) heading.textContent = isPhoto ? 'Report to Photo' : 'Report to Text';
+      if (body) {
+        body.innerHTML = `
+          <div style="padding:36px 22px;text-align:center;">
+            <div style="width:68px;height:68px;border-radius:999px;background:rgba(34,197,94,0.2);color:#22c55e;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 0 6px rgba(34,197,94,0.08);">✓</div>
+            <h4 style="font-size:21px;font-weight:800;margin:0 0 10px;color:#fff;">Done Your Report</h4>
+            <div style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(56,151,240,0.18);border:1px solid rgba(56,151,240,0.4);color:#60a5fa;font-size:13px;font-family:monospace;font-weight:800;margin-bottom:14px;">
+              Report ID: ${_esc(repCode)}
+            </div>
+            <p style="font-size:13.5px;color:#d1d5db;line-height:1.55;margin:0 0 24px;">
+              Your report on <strong style="color:#fff;">${_esc(authorName)}</strong>'s ${isPhoto ? 'photo' : 'post'} has been submitted successfully.<br/>
+              <strong>Your Socially Security Team</strong> will check this within <strong>24–48 hours</strong> and notify you from <strong>Your Socially App Bot</strong>.
+            </p>
+            <button type="button" onclick="window.closeYsFbReport && window.closeYsFbReport()" style="width:100%;padding:13px;border-radius:14px;border:none;background:#1877F2;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">Done</button>
+          </div>
+        `;
+      }
+
+      // Guarantee Reporter receives Bot Notification with BOTH userId & toUserId + time='Just now'
+      if (reporterId) {
+        if (afterNotifs === beforeNotifs) {
+          _pushGuaranteedBotNotif(reporterId, {
+            type: 'report_received',
+            icon: 'shield',
+            reportCode: repCode,
+            reason: latestRep.reason || '',
+            postId: latestRep.postId || '',
+            text: `Your report on ${authorName}'s ${isPhoto ? 'photo' : 'post'} has been received (Report ID: ${repCode}). Your Socially Security Team will check this within 24–48 hours and let you know.`
+          });
+        } else {
+          // Ensure the newly pushed notification has BOTH toUserId & userId & time='Just now'
+          const topN = state.notifications[0];
+          if (topN) {
+            topN.userId = reporterId;
+            topN.toUserId = reporterId;
+            topN.time = topN.time || 'Just now';
+            topN.read = false;
+            if (typeof saveState === 'function') { try { saveState(); } catch (_) {} }
+            if (typeof cloudSaveNotif === 'function') { try { cloudSaveNotif(topN); } catch (_) {} }
+            if (typeof updateBadges === 'function') { try { updateBadges(); } catch (_) {} }
+          }
+        }
+      }
+      if (typeof showToast === 'function') {
+        showToast(`Done Your Report · ID: ${repCode}`, 'success');
+      }
+    }
+  };
 })();
 </script>
 
