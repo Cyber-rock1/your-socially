@@ -4771,7 +4771,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v31.2';
+    const APP_BUILD_VERSION = 'v31.5';
     let latestServerVersion = null;
     let latestUpdateSizeBytes = 278000;
     let updateInProgress = false;
@@ -4819,7 +4819,15 @@
           return false;
         };
         const _ysInstalledVer = (() => { try { return localStorage.getItem('ys_installed_ver') || ''; } catch (_) { return ''; } })();
-        if (data && data.version && _ysIsNewer(data.version, APP_BUILD_VERSION)) {
+        const _ysEffectiveVer = (_ysInstalledVer && _ysIsNewer(_ysInstalledVer, APP_BUILD_VERSION)) ? _ysInstalledVer : APP_BUILD_VERSION;
+        const _ysJustUpdated = (() => { try { const u = new URL(location.href); return u.searchParams.get('updated') === '1' && _ysNormVer(u.searchParams.get('v') || '') === _ysNormVer(data && data.version || ''); } catch (_) { return false; } })();
+        if (_ysJustUpdated && data && data.version) {
+          try { localStorage.setItem('ys_installed_ver', _ysNormVer(data.version)); } catch (_) {}
+          try { const cu = new URL(location.href); cu.searchParams.delete('updated'); cu.searchParams.delete('r'); history.replaceState(null, '', cu.toString()); } catch (_) {}
+          if (manual) showToast(`You are on the latest version (${data.version})!`, 'success');
+          return;
+        }
+        if (data && data.version && _ysIsNewer(data.version, _ysEffectiveVer)) {
           latestServerVersion = data.version;
           latestUpdateSizeBytes = Number(data.sizeBytes) || (Number(data.sizeKB) ? Number(data.sizeKB) * 1024 : 278000);
           const sizeText = data.sizeLabel || formatBytesSize(latestUpdateSizeBytes);
@@ -22184,6 +22192,27 @@ setTimeout(updateInstallButtonsVisibility, 300);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _boot);
   else _boot();
   setTimeout(_boot, 400);
+})();
+</script>
+
+
+<script id="ys-v315-ver-sync">
+(function(){
+  try {
+    var norm = function(v){ return String(v || '').trim().replace(/^v/i, ''); };
+    var isNewer = function(a, b){
+      var x = norm(a).split('.').map(function(n){ return parseInt(n, 10) || 0; });
+      var y = norm(b).split('.').map(function(n){ return parseInt(n, 10) || 0; });
+      var L = Math.max(x.length, y.length);
+      for (var i = 0; i < L; i++) { if ((x[i]||0) > (y[i]||0)) return true; if ((x[i]||0) < (y[i]||0)) return false; }
+      return false;
+    };
+    var buildVer = 'v31.5';
+    var saved = localStorage.getItem('ys_installed_ver') || '';
+    if (!saved || isNewer(buildVer, saved)) {
+      localStorage.setItem('ys_installed_ver', norm(buildVer));
+    }
+  } catch(_) {}
 })();
 </script>
 
