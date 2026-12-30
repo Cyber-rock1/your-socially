@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cyber-rock1.github.io/your-socially/sitemap.xml

@@ -1,8 +1,9 @@
 {
-  "version": "v32.3",
-  "title": "Your Socially V32.3",
-  "sizeBytes": 1284743,
-  "sizeKB": 1255,
-  "sizeLabel": "1255 KB",
+  "version": "v32.4",
+  "title": "Your Socially V32.4",
+  "notes": "Built on your latest V32.3: added Google SEO meta tags, Open Graph, Twitter Cards, Schema.org JSON-LD (SoftwareApplication + Person: Diba Biswas, App Developer, Jashore, Bangladesh), owner.jpg developer badge, robots.txt, Google Image Sitemap, and direct YourSocially.apk download.",
+  "sizeBytes": 1287948,
+  "sizeKB": 1258,
+  "sizeLabel": "1258 KB",
   "forceUpdate": true
 }

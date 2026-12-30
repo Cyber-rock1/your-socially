@@ -3,7 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Your Socially — Online Social Media App</title>
+  <title>Your Socially — Social Media App by Diba Biswas (DIBA)</title>
+  <meta name="description" content="Your Socially (DIBA App) is a social media app created by Diba Biswas, an App Developer from Jashore, Bangladesh. Connect, share moments, message, and make voice &amp; video calls." />
+  <meta name="keywords" content="Your Socially, Your Socially App, DIBA App, Diba Biswas, Diba Biswas Jashore, App Developer Bangladesh, Cyber-rock1" />
+  <meta name="author" content="Diba Biswas (DIBA)" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://cyber-rock1.github.io/your-socially/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Your Socially" />
+  <meta property="og:title" content="Your Socially — Social Media App by Diba Biswas (DIBA)" />
+  <meta property="og:description" content="Your Socially (DIBA App) — developed by Diba Biswas, App Developer from Jashore, Bangladesh. Chat, share posts, and make voice &amp; video calls." />
+  <meta property="og:url" content="https://cyber-rock1.github.io/your-socially/" />
+  <meta property="og:image" content="https://cyber-rock1.github.io/your-socially/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Your Socially — by Diba Biswas (DIBA)" />
+  <meta name="twitter:description" content="Your Socially (DIBA App) created by Diba Biswas, App Developer from Jashore, Bangladesh." />
+  <meta name="twitter:image" content="https://cyber-rock1.github.io/your-socially/icon-512.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Your Socially",
+        "alternateName": ["Your Socially App", "DIBA App"],
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "Android, Web",
+        "url": "https://cyber-rock1.github.io/your-socially/",
+        "downloadUrl": "https://cyber-rock1.github.io/your-socially/YourSocially.apk",
+        "image": "https://cyber-rock1.github.io/your-socially/icon-512.png",
+        "description": "Social media app for sharing moments, messaging, and HD voice & video calls, created by Diba Biswas (DIBA) from Jashore, Bangladesh.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BDT"
+        },
+        "author": {
+          "@id": "https://cyber-rock1.github.io/your-socially/#developer"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://cyber-rock1.github.io/your-socially/#developer",
+        "name": "Diba Biswas",
+        "alternateName": ["DIBA", "Diba"],
+        "jobTitle": "App Developer",
+        "description": "App Developer and creator of Your Socially (DIBA App), based in Jashore, Bangladesh.",
+        "homeLocation": {
+          "@type": "Place",
+          "name": "Jashore, Bangladesh"
+        },
+        "url": "https://cyber-rock1.github.io/your-socially/",
+        "image": "https://cyber-rock1.github.io/your-socially/owner.jpg"
+      }
+    ]
+  }
+  </script>
   <meta name="theme-color" content="#1877F2" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -532,8 +587,9 @@
         <button onclick="ysTriggerInstallApp()" class="ys-install-app-btn hover:underline mr-3 font-semibold text-blue-400">Download App</button>
         <span>© 2026 Your Socially</span>
       </div>
-      <div class="font-semibold text-gray-500 dark:text-gray-300 tracking-wide">
-        App create And owner By DIBA
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 dark:bg-[#242526] border border-gray-200 dark:border-[#3E4042] shadow-sm">
+        <img src="./owner.jpg" alt="Diba Biswas — App Developer, Jashore, Bangladesh" class="w-6 h-6 rounded-full object-cover object-right ring-1 ring-blue-500/40" />
+        <span class="font-semibold text-gray-700 dark:text-gray-200 tracking-wide">Created by <strong>Diba Biswas</strong> (DIBA) · App Developer, Jashore, Bangladesh</span>
       </div>
     </div>
   </div>
@@ -4861,7 +4917,7 @@
     };
 
     // ---- Play Store-Style Online Auto-Update Checker (reads ./version.json + live KB/MB download) ----
-    const APP_BUILD_VERSION = 'v32.3';
+    const APP_BUILD_VERSION = 'v32.4';
     try {
       if (typeof state !== 'undefined' && state && state.config) {
         delete state.config['admin' + 'User'];
@@ -15032,25 +15088,22 @@
       if (gm) gm.classList.add('hidden');
     });
 
-    window.ysTriggerInstallApp = async function() {
+    window.ysTriggerInstallApp = function() {
       if (isAlreadyInstalled()) {
         if (typeof showToast === 'function') showToast('অ্যাপটি আগেই ইনস্টল করা আছে! ✓', 'info');
         return;
       }
-      if (window._ysDeferredInstallPrompt) {
-        try {
-          window._ysDeferredInstallPrompt.prompt();
-          const choice = await window._ysDeferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            window._ysDeferredInstallPrompt = null;
-            if (typeof showToast === 'function') showToast('ইনস্টল হচ্ছে... আপনার হোম স্ক্রিনে চেক করুন ✓', 'success');
-            return;
-          }
-        } catch (_) {}
+      const apkUrl = './YourSocially.apk';
+      const a = document.createElement('a');
+      a.href = apkUrl;
+      a.setAttribute('download', 'YourSocially.apk');
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { a.remove(); } catch (_) {} }, 1000);
+      if (typeof showToast === 'function') {
+        showToast('YourSocially.apk ডাউনলোড শুরু হয়েছে... শেষ হলে Install করুন ✓', 'success');
       }
-      // Show friendly Bengali Install Guide modal (for iPhone Safari, in-app browsers, or when prompt unavailable)
-      const gm = document.getElementById('ys-install-guide-modal');
-      if (gm) gm.classList.remove('hidden');
     };
 
     window.ysCopyAppLink = function() {
@@ -21947,7 +22000,7 @@ setTimeout(updateInstallButtonsVisibility, 300);
       for (var i = 0; i < L; i++) { if ((x[i]||0) > (y[i]||0)) return true; if ((x[i]||0) < (y[i]||0)) return false; }
       return false;
     };
-    var buildVer = 'v32.2';
+    var buildVer = 'v32.4';
     var saved = localStorage.getItem('ys_installed_ver') || '';
     if (!saved || isNewer(buildVer, saved)) {
       localStorage.setItem('ys_installed_ver', norm(buildVer));
